@@ -300,5 +300,99 @@ class TestMultiscaleBiology(unittest.TestCase):
             self.assertAlmostEqual(rec["features"][7], 0.92, places=4)
 
 
+from murshid804.outcome_labeling import (
+    classify_why_stopped,
+    detect_phase_progressions,
+    parse_pvalue,
+    resolve_trial_outcome_tier1,
+)
+
+
+class TestOutcomeLabeling(unittest.TestCase):
+    def test_why_stopped_and_pvalue_parsing(self):
+        self.assertEqual(classify_why_stopped("Terminated due to lack of efficacy")[0], 0)
+        self.assertEqual(classify_why_stopped("Closed early due to COVID-19 pandemic"), (None, "why_stopped_administrative_censored"))
+        self.assertEqual(classify_why_stopped("Poor accrual and slow enrollment")[0], 0)
+        self.assertLess(parse_pvalue("<0.001"), 0.001)
+        self.assertAlmostEqual(parse_pvalue("= 0.24"), 0.24, places=4)
+
+    def test_phase_progression_and_censoring(self):
+        rows = [
+            {
+                "nctid": "NCT100",
+                "status": "completed",
+                "why_stop": "",
+                "phase": "phase 1",
+                "drugs": "['osimertinib']",
+                "diseases": "['non-small cell lung cancer']",
+                "start_date": "2018-01",
+            },
+            {
+                "nctid": "NCT200",
+                "status": "recruiting",
+                "why_stop": "",
+                "phase": "phase 2",
+                "drugs": "['osimertinib']",
+                "diseases": "['non-small cell lung cancer']",
+                "start_date": "2023-05",
+            },
+            {
+                "nctid": "NCT300",
+                "status": "terminated",
+                "why_stop": "Business decision by sponsor",
+                "phase": "phase 1",
+                "drugs": "['drugx']",
+                "diseases": "['melanoma']",
+                "start_date": "2021-03",
+            },
+        ]
+        prog = detect_phase_progressions(rows)
+        self.assertEqual(prog.get("NCT100"), "NCT200")
+
+        r100 = resolve_trial_outcome_tier1(rows[0], prog)
+        self.assertEqual(r100.label, 1)
+        self.assertEqual(r100.tier, "tier1_verified")
+
+        r200 = resolve_trial_outcome_tier1(rows[1], prog)
+        self.assertIsNone(r200.label)
+        self.assertEqual(r200.censor_status, "right_censored_ongoing")
+
+        r300 = resolve_trial_outcome_tier1(rows[2], prog)
+        self.assertIsNone(r300.label)
+        self.assertEqual(r300.censor_status, "admin_censored")
+
+    def test_label_extended_trials_cli(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            inp = tmp_path / "ext.csv"
+            inp.write_text(
+                "nctid,status,why_stop,phase,diseases,drugs,start_date\n"
+                "NCT100,completed,,phase 1,['lung cancer'],['osimertinib'],2019-01\n"
+                "NCT200,recruiting,,phase 2,['lung cancer'],['osimertinib'],2023-06\n"
+                "NCT300,terminated,lack of efficacy,phase 1,['breast cancer'],['drugz'],2022-02\n"
+                "NCT400,terminated,COVID-19 pandemic,phase 1,['melanoma'],['drugy'],2021-04\n",
+                encoding="utf-8",
+            )
+            out_dir = tmp_path / "out"
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(PROJECT_DIR / "scripts" / "label_extended_trials.py"),
+                    "--input-csv",
+                    str(inp),
+                    "--output-dir",
+                    str(out_dir),
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            summary = json.loads((out_dir / "labeling_summary.json").read_text(encoding="utf-8"))
+            self.assertEqual(summary["tier1_verified_count"], 2)  # NCT100=1, NCT300=0
+            self.assertEqual(summary["tier1_positive_count"], 1)
+            self.assertEqual(summary["censor_status_counts"]["right_censored_ongoing"], 1)
+            self.assertEqual(summary["censor_status_counts"]["admin_censored"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

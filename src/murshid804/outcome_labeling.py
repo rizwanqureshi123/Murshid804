@@ -1,0 +1,462 @@
+"""Automated Tiered Outcome Labeling & Missing-Label Handling for Extended-Timeline Trials.
+
+Assigns every clinical trial an explicit outcome label, provenance tier, confidence weight,
+and censoring status instead of dropping or noisily labeling post-2021 trials:
+
+  - Tier 1 (Verified Gold, weight=1.0):
+      * Positive (1): Cross-trial phase progression (same drug + disease advanced to higher
+        phase later) OR ClinicalTrials.gov v2 posted primary endpoint statistical p < 0.05.
+      * Negative (0): TERMINATED/WITHDRAWN/SUSPENDED with biological/efficacy/safety/accrual
+        failure in `whyStopped`, OR posted primary endpoint p >= 0.05.
+  - Tier 2 (Kev/Jev Adjudicated Weak Label, weight=confidence in [0.5, 0.95]):
+      * Ambiguous `whyStopped` or `COMPLETED` trials with linked PubMed readout abstracts
+        classified by local open-source Kev (or TypeSafe Jev) System One model.
+  - Tier 3 (Unlabeled / Right-Censored, label=None, weight=0.0):
+      * Ongoing (`RECRUITING`, `ACTIVE_NOT_RECRUITING`, `ENROLLING_BY_INVITATION`),
+        administrative stops (`COVID-19`, sponsor business pivot, funding), or
+        `COMPLETED` trials with no posted results, no PubMed readout, and no phase progression.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import time
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+from urllib.parse import quote
+
+try:
+    import requests
+except ImportError:  # pragma: no cover
+    requests = None  # type: ignore
+
+from murshid804.protein_mapping import normalize_drug_names
+
+
+CTGOV_V2_STUDY = "https://clinicaltrials.gov/api/v2/studies"
+PUBMED_EFETCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
+
+_PHASE_RANK = {
+    "early phase 1": 0.5,
+    "early_phase1": 0.5,
+    "phase 1": 1.0,
+    "phase1": 1.0,
+    "phase 1/phase 2": 1.5,
+    "phase1/phase2": 1.5,
+    "phase 2": 2.0,
+    "phase2": 2.0,
+    "phase 2/phase 3": 2.5,
+    "phase2/phase3": 2.5,
+    "phase 3": 3.0,
+    "phase3": 3.0,
+    "phase 4": 4.0,
+    "phase4": 4.0,
+}
+
+_ADMIN_CENSOR_RE = re.compile(
+    r"\b(?:covid|pandemic|sars-cov-2|business decision|strategic|sponsor decision|"
+    r"funding|financial|budget|pi left|investigator left|relocat|administrative|"
+    r"company decision|portfolio|merger|acquisition|replaced by|superseded)\b",
+    flags=re.IGNORECASE,
+)
+
+_BIO_FAIL_RE = re.compile(
+    r"\b(?:lack of efficacy|inefficac|futility|did not meet|failed to meet|"
+    r"no efficacy|insufficient efficacy|toxicity|adverse event|safety concern|"
+    r"safety issue|unsafe|side effect|dose[- ]limiting|dlt|tolerability|"
+    r"unacceptable toxicity|benefit[- ]risk|negative interim|stopped early for futility)\b",
+    flags=re.IGNORECASE,
+)
+
+_ACCRUAL_FAIL_RE = re.compile(
+    r"\b(?:poor accrual|slow accrual|low accrual|poor enrollment|slow enrollment|"
+    r"low enrollment|lack of accrual|lack of enrollment|unable to recruit|"
+    r"insufficient enrollment|recruitment)\b",
+    flags=re.IGNORECASE,
+)
+
+_PVALUE_RE = re.compile(r"([<>≤≥=]?\s*0?\.\d+(?:e-?\d+)?|[<>≤≥=]?\s*\d+(?:\.\d+)?e-\d+)", re.IGNORECASE)
+_WORD_RE = re.compile(r"[a-z0-9]{4,}")
+
+
+@dataclass
+class TrialOutcomeLabel:
+    nctid: str
+    label: Optional[int]  # 1, 0, or None (unlabeled / censored)
+    soft_label: Optional[float]  # continuous probability in [0, 1] when available
+    tier: str  # "tier1_verified", "tier2_kev_adjudicated", "tier3_censored"
+    reason: str
+    sample_weight: float
+    censor_status: str  # "observed", "right_censored_ongoing", "admin_censored", "unreported_completed"
+    start_year: Optional[int] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+def parse_phase_rank(phase_text: str) -> Optional[float]:
+    if not phase_text:
+        return None
+    norm = re.sub(r"[\[\]'\"_]+", " ", phase_text.lower()).strip()
+    norm = re.sub(r"\s+", " ", norm)
+    if norm in _PHASE_RANK:
+        return _PHASE_RANK[norm]
+    nums = [int(x) for x in re.findall(r"phase\s*([1-4])", norm)]
+    if nums:
+        return sum(nums) / len(nums)
+    return None
+
+
+def parse_year(date_text: str) -> Optional[int]:
+    if not date_text:
+        return None
+    m = re.search(r"\b(19\d{2}|20\d{2})\b", str(date_text))
+    return int(m.group(1)) if m else None
+
+
+def parse_pvalue(text: str) -> Optional[float]:
+    """Parse a ClinicalTrials.gov pValue string like '<0.001', '0.032', '= 0.41'."""
+    if not text:
+        return None
+    cleaned = text.strip().replace(" ", "")
+    m = _PVALUE_RE.search(cleaned)
+    if not m:
+        return None
+    raw = m.group(1).strip()
+    lt = raw.startswith("<") or raw.startswith("≤")
+    gt = raw.startswith(">") or raw.startswith("≥")
+    num_str = raw.lstrip("<>≤≥=")
+    try:
+        val = float(num_str)
+    except ValueError:
+        return None
+    if lt:
+        return max(val * 0.5, 1e-12)
+    if gt:
+        return min(val + 0.05, 1.0)
+    return val
+
+
+def classify_why_stopped(why_stopped: str) -> Tuple[Optional[int], str]:
+    """Deterministically classify ClinicalTrials.gov `whyStopped` text."""
+    text = (why_stopped or "").strip()
+    if not text:
+        return None, "empty_why_stopped"
+    if _BIO_FAIL_RE.search(text):
+        return 0, "why_stopped_efficacy_or_safety_failure"
+    if _ADMIN_CENSOR_RE.search(text):
+        return None, "why_stopped_administrative_censored"
+    if _ACCRUAL_FAIL_RE.search(text):
+        return 0, "why_stopped_recruitment_failure"
+    return None, "why_stopped_ambiguous"
+
+
+def _disease_key_tokens(diseases_text: str) -> set:
+    return set(_WORD_RE.findall((diseases_text or "").lower()))
+
+
+def detect_phase_progressions(rows: Sequence[Dict[str, Any]]) -> Dict[str, str]:
+    """Detect trials whose drug + disease pair progressed to a higher phase later.
+
+    Returns `{nctid: progressing_later_nctid}` for trials that clearly advanced.
+    """
+    # Index trials by normalized drug name
+    drug_index: Dict[str, List[Tuple[str, float, Optional[int], set]]] = {}
+    for row in rows:
+        nctid = str(row.get("nctid") or "").strip()
+        phase_rank = parse_phase_rank(str(row.get("phase") or ""))
+        if not nctid or phase_rank is None:
+            continue
+        start_yr = parse_year(str(row.get("start_date") or row.get("start_year") or ""))
+        dis_toks = _disease_key_tokens(str(row.get("diseases") or ""))
+        drugs = normalize_drug_names(str(row.get("drugs") or ""))
+        for drug in drugs:
+            drug_index.setdefault(drug, []).append((nctid, phase_rank, start_yr, dis_toks))
+
+    progressed: Dict[str, str] = {}
+    for drug, entries in drug_index.items():
+        if len(entries) < 2:
+            continue
+        for nct_a, rank_a, yr_a, dis_a in entries:
+            if nct_a in progressed or rank_a >= 3.5:
+                continue
+            for nct_b, rank_b, yr_b, dis_b in entries:
+                if nct_b == nct_a:
+                    continue
+                # Must advance by at least 0.5 phase (e.g., Phase I -> Phase II)
+                if rank_b < rank_a + 0.5:
+                    continue
+                # Temporal order check when years exist
+                if yr_a is not None and yr_b is not None and yr_b < yr_a:
+                    continue
+                # Indication overlap check
+                if dis_a and dis_b and len(dis_a & dis_b) == 0:
+                    continue
+                progressed[nct_a] = nct_b
+                break
+
+    return progressed
+
+
+def extract_primary_pvalues_from_ctgov_study(study_json: Dict[str, Any]) -> List[float]:
+    """Extract statistical p-values for primary outcome measures from ClinicalTrials.gov v2 JSON."""
+    results_sec = study_json.get("resultsSection") or {}
+    om_mod = results_sec.get("outcomeMeasuresModule") or {}
+    measures = om_mod.get("outcomeMeasures") or []
+    pvals: List[float] = []
+    for measure in measures:
+        if (measure.get("type") or "").upper() != "PRIMARY":
+            continue
+        for analysis in measure.get("analyses") or []:
+            pv = parse_pvalue(str(analysis.get("pValue") or ""))
+            if pv is not None:
+                pvals.append(pv)
+    return pvals
+
+
+def extract_pmids_from_ctgov_study(study_json: Dict[str, Any]) -> List[str]:
+    """Extract RESULT-type (preferred) or general PubMed IDs from a ClinicalTrials.gov v2 study."""
+    refs = (
+        ((study_json.get("protocolSection") or {}).get("referencesModule") or {}).get("references") or []
+    )
+    result_pmids = [str(r["pmid"]) for r in refs if r.get("pmid") and (r.get("type") or "").upper() == "RESULT"]
+    if result_pmids:
+        return result_pmids[:3]
+    return [str(r["pmid"]) for r in refs if r.get("pmid")][:2]
+
+
+class CTGovEnricher:
+    """Cached bulk fetcher for ClinicalTrials.gov v2 study metadata/results and PubMed abstracts."""
+
+    def __init__(self, cache_dir: Path, timeout: float = 20.0, max_workers: int = 6) -> None:
+        self.cache_dir = Path(cache_dir)
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
+        self.timeout = timeout
+        self.max_workers = max_workers
+        self.study_cache_path = self.cache_dir / "ctgov_v2_outcomes_cache.json"
+        self.pubmed_cache_path = self.cache_dir / "pubmed_abstracts_cache.json"
+        self.study_cache: Dict[str, Dict[str, Any]] = self._load_json(self.study_cache_path)
+        self.pubmed_cache: Dict[str, str] = self._load_json(self.pubmed_cache_path)
+
+    @staticmethod
+    def _load_json(path: Path) -> Dict[str, Any]:
+        if path.exists():
+            try:
+                return json.loads(path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                return {}
+        return {}
+
+    def save_caches(self) -> None:
+        self.study_cache_path.write_text(json.dumps(self.study_cache, indent=2), encoding="utf-8")
+        self.pubmed_cache_path.write_text(json.dumps(self.pubmed_cache, indent=2), encoding="utf-8")
+
+    def fetch_studies(self, nctids: Sequence[str], offline: bool = False) -> None:
+        if offline or requests is None:
+            return
+        missing = sorted({nid for nid in nctids if nid and nid not in self.study_cache})
+        if not missing:
+            return
+
+        def fetch_one(nctid: str) -> Tuple[str, Dict[str, Any]]:
+            for attempt in range(3):
+                try:
+                    resp = requests.get(f"{CTGOV_V2_STUDY}/{quote(nctid)}", timeout=self.timeout)
+                    if resp.status_code == 200:
+                        data = resp.json()
+                        proto = data.get("protocolSection") or {}
+                        status_mod = proto.get("statusModule") or {}
+                        return nctid, {
+                            "overall_status": status_mod.get("overallStatus") or "",
+                            "why_stopped": status_mod.get("whyStopped") or "",
+                            "start_date": (status_mod.get("startDateStruct") or {}).get("date") or "",
+                            "completion_date": (status_mod.get("completionDateStruct") or {}).get("date") or "",
+                            "has_results": bool(data.get("hasResults")),
+                            "primary_pvalues": extract_primary_pvalues_from_ctgov_study(data),
+                            "result_pmids": extract_pmids_from_ctgov_study(data),
+                        }
+                    if resp.status_code == 404:
+                        return nctid, {}
+                    time.sleep(0.5 * (2**attempt))
+                except Exception:
+                    time.sleep(0.5 * (2**attempt))
+            return nctid, {}
+
+        with ThreadPoolExecutor(max_workers=self.max_workers) as pool:
+            for nctid, rec in pool.map(fetch_one, missing):
+                self.study_cache[nctid] = rec
+        self.save_caches()
+
+    def fetch_pubmed_abstracts(self, pmids: Sequence[str], offline: bool = False) -> None:
+        if offline or requests is None:
+            return
+        missing = sorted({p for p in pmids if p and p not in self.pubmed_cache})
+        if not missing:
+            return
+
+        for start in range(0, len(missing), 40):
+            batch = missing[start : start + 40]
+            try:
+                resp = requests.get(
+                    PUBMED_EFETCH,
+                    params={"db": "pubmed", "id": ",".join(batch), "retmode": "xml"},
+                    timeout=self.timeout,
+                )
+                if resp.status_code == 200:
+                    # Lightweight XML regex extraction (zero extra deps)
+                    for art in re.findall(r"<PubmedArticle>.*?</PubmedArticle>", resp.text, flags=re.S):
+                        pmid_m = re.search(r"<PMID[^>]*>(\d+)</PMID>", art)
+                        if not pmid_m:
+                            continue
+                        pmid = pmid_m.group(1)
+                        abs_parts = re.findall(r"<AbstractText[^>]*>(.*?)</AbstractText>", art, flags=re.S)
+                        clean_abs = re.sub(r"<[^>]+>", " ", " ".join(abs_parts))
+                        clean_abs = re.sub(r"\s+", " ", clean_abs).strip()
+                        self.pubmed_cache[pmid] = clean_abs[:2000]
+                time.sleep(0.35)
+            except Exception:
+                continue
+        for pmid in missing:
+            self.pubmed_cache.setdefault(pmid, "")
+        self.save_caches()
+
+
+def resolve_trial_outcome_tier1(
+    row: Dict[str, Any],
+    progressed_map: Dict[str, str],
+    ctgov_record: Optional[Dict[str, Any]] = None,
+    maturity_cutoff_year: Optional[int] = None,
+) -> TrialOutcomeLabel:
+    """Resolve deterministic Tier 1 outcome or explicit censoring status for one trial."""
+    nctid = str(row.get("nctid") or "").strip()
+    ct = ctgov_record or {}
+
+    status = str(ct.get("overall_status") or row.get("status") or "").strip().lower().replace("_", " ")
+    why_stop = str(ct.get("why_stopped") or row.get("why_stop") or "").strip()
+    start_year = parse_year(str(ct.get("start_date") or row.get("start_date") or row.get("start_year") or ""))
+    pvals: List[float] = list(ct.get("primary_pvalues") or [])
+
+    # 1. Right-censored ongoing trials
+    if any(tok in status for tok in ("recruiting", "not yet recruiting", "enrolling", "active, not recruiting", "active not recruiting")):
+        return TrialOutcomeLabel(
+            nctid=nctid,
+            label=None,
+            soft_label=None,
+            tier="tier3_censored",
+            reason=f"ongoing_status:{status}",
+            sample_weight=0.0,
+            censor_status="right_censored_ongoing",
+            start_year=start_year,
+        )
+
+    # 2. Cross-trial phase progression (strong positive surrogate)
+    if nctid in progressed_map:
+        return TrialOutcomeLabel(
+            nctid=nctid,
+            label=1,
+            soft_label=1.0,
+            tier="tier1_verified",
+            reason=f"phase_progression_to:{progressed_map[nctid]}",
+            sample_weight=1.0,
+            censor_status="observed",
+            start_year=start_year,
+        )
+
+    # 3. Posted primary endpoint p-values from ClinicalTrials.gov v2 resultsSection
+    if pvals:
+        min_p = min(pvals)
+        if min_p < 0.05:
+            return TrialOutcomeLabel(
+                nctid=nctid,
+                label=1,
+                soft_label=1.0,
+                tier="tier1_verified",
+                reason=f"ctgov_primary_pvalue_significant:{min_p:.4g}",
+                sample_weight=1.0,
+                censor_status="observed",
+                start_year=start_year,
+            )
+        return TrialOutcomeLabel(
+            nctid=nctid,
+            label=0,
+            soft_label=0.0,
+            tier="tier1_verified",
+            reason=f"ctgov_primary_pvalue_nonsignificant:{min_p:.4g}",
+            sample_weight=1.0,
+            censor_status="observed",
+            start_year=start_year,
+        )
+
+    # 4. Terminated / Withdrawn / Suspended -> inspect whyStopped carefully
+    if any(tok in status for tok in ("terminated", "withdrawn", "suspended")):
+        lbl, reason = classify_why_stopped(why_stop)
+        if lbl == 0:
+            return TrialOutcomeLabel(
+                nctid=nctid,
+                label=0,
+                soft_label=0.0,
+                tier="tier1_verified",
+                reason=reason,
+                sample_weight=1.0,
+                censor_status="observed",
+                start_year=start_year,
+            )
+        if reason == "why_stopped_administrative_censored":
+            return TrialOutcomeLabel(
+                nctid=nctid,
+                label=None,
+                soft_label=None,
+                tier="tier3_censored",
+                reason=reason,
+                sample_weight=0.0,
+                censor_status="admin_censored",
+                start_year=start_year,
+            )
+        return TrialOutcomeLabel(
+            nctid=nctid,
+            label=None,
+            soft_label=None,
+            tier="tier3_censored",
+            reason=reason,
+            sample_weight=0.0,
+            censor_status="ambiguous_termination",
+            start_year=start_year,
+        )
+
+    # 5. Completed without posted results or phase progression -> unreported (candidate for Tier-2 Kev/PubMed)
+    if "completed" in status:
+        if maturity_cutoff_year is not None and start_year is not None and start_year > maturity_cutoff_year:
+            return TrialOutcomeLabel(
+                nctid=nctid,
+                label=None,
+                soft_label=None,
+                tier="tier3_censored",
+                reason="completed_within_maturity_buffer",
+                sample_weight=0.0,
+                censor_status="unreported_completed",
+                start_year=start_year,
+            )
+        return TrialOutcomeLabel(
+            nctid=nctid,
+            label=None,
+            soft_label=None,
+            tier="tier3_censored",
+            reason="completed_no_posted_results_or_progression",
+            sample_weight=0.0,
+            censor_status="unreported_completed",
+            start_year=start_year,
+        )
+
+    return TrialOutcomeLabel(
+        nctid=nctid,
+        label=None,
+        soft_label=None,
+        tier="tier3_censored",
+        reason=f"unknown_status:{status}",
+        sample_weight=0.0,
+        censor_status="unknown",
+        start_year=start_year,
+    )
