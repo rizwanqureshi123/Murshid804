@@ -376,7 +376,8 @@ if nn is not None:
                 self.train()
             return total_loss, nctid2predict, nctid2signals, labels_all, probs_all
 
-        def fit_temperature(self, valid_loader: Any, max_iter: int = 50) -> float:
+        def fit_temperature(self, valid_loader: Any, grid_steps: int = 96) -> float:
+            """Fit scalar temperature on validation logits via exact 1D grid search (cannot hang)."""
             self.eval()
             logits_list: List[torch.Tensor] = []
             labels_list: List[torch.Tensor] = []
@@ -388,21 +389,16 @@ if nn is not None:
 
             all_logits = torch.cat(logits_list, dim=0)
             all_labels = torch.cat(labels_list, dim=0)
-
-            log_temp = torch.zeros(1, requires_grad=True)
-            optimizer = torch.optim.LBFGS([log_temp], lr=0.1, max_iter=max_iter)
             criterion = nn.BCEWithLogitsLoss()
 
-            def closure() -> torch.Tensor:
-                optimizer.zero_grad()
-                t = torch.exp(log_temp).clamp(min=0.25, max=5.0)
-                loss = criterion(all_logits / t, all_labels)
-                loss.backward()
-                return loss
-
-            optimizer.step(closure)
-            best_temp = float(torch.exp(log_temp).clamp(min=0.25, max=5.0).item())
+            best_temp = 1.0
+            best_nll = float("inf")
             with torch.no_grad():
+                for t in torch.linspace(0.25, 5.0, steps=grid_steps).tolist():
+                    nll = float(criterion(all_logits / t, all_labels).item())
+                    if math.isfinite(nll) and nll < best_nll:
+                        best_nll = nll
+                        best_temp = float(t)
                 self.temperature.fill_(best_temp)
             return best_temp
 
@@ -413,7 +409,7 @@ if nn is not None:
             history: Dict[str, List[float]] = {"train_loss": [], "valid_loss": [best_valid_loss]}
 
             iterator = tqdm(range(self.epoch), desc="Training Protein-HINT v2") if tqdm else range(self.epoch)
-            for _ in iterator:
+            for ep in iterator:
                 self.train()
                 epoch_loss = 0.0
                 num_batches = 0
@@ -430,12 +426,18 @@ if nn is not None:
                     epoch_loss += float(loss.item())
                     num_batches += 1
 
-                history["train_loss"].append(epoch_loss / max(num_batches, 1))
+                avg_train = epoch_loss / max(num_batches, 1)
+                history["train_loss"].append(avg_train)
                 valid_loss, _, _, _, _ = self.predict_with_signals(valid_loader)
                 history["valid_loss"].append(valid_loss)
                 if valid_loss < best_valid_loss:
                     best_valid_loss = valid_loss
                     best_state = deepcopy(self.state_dict())
+                print(
+                    f"  Epoch {ep + 1}/{self.epoch} | train_loss={avg_train:.4f} | "
+                    f"valid_loss={valid_loss:.4f} | best={best_valid_loss:.4f}",
+                    flush=True,
+                )
 
             self.load_state_dict(best_state)
             fitted_temp = self.fit_temperature(valid_loader)

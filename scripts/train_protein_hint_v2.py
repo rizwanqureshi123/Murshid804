@@ -174,6 +174,10 @@ def main() -> None:
     args = parse_args()
     set_seed(args.seed)
 
+    if args.device == "cpu":
+        num_threads = int(os.environ.get("HINT_NUM_THREADS", "4"))
+        torch.set_num_threads(max(1, num_threads))
+
     args.output_dir = args.output_dir.resolve()
     args.data_dir = args.data_dir.resolve()
     args.sentence_embeddings = args.sentence_embeddings.resolve()
