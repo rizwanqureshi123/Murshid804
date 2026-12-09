@@ -11,7 +11,7 @@ fi
 
 PHASE="${PHASE:-I}"
 DEVICE="${DEVICE:-cpu}"
-EPOCHS="${EPOCHS:-10}"
+EPOCHS="${EPOCHS:-5}"
 SENTENCE_EMB="${SENTENCE_EMB:-vendor/hint/data/sentence2embedding_phase_${PHASE}_pubmedbert.pkl}"
 PROTEIN_EMB="${PROTEIN_EMB:-vendor/hint/data/nctid2protein_embedding_phase_${PHASE}.pkl}"
 OUT_DIR="results/multiseed/protein_hint_phase_${PHASE}"

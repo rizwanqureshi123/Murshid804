@@ -170,7 +170,10 @@ def main() -> None:
     args = parse_args()
     set_seed(args.seed)
 
-    os.environ["HINT_SENTENCE_EMBEDDINGS"] = str(args.sentence_embeddings.resolve())
+    args.output_dir = args.output_dir.resolve()
+    args.data_dir = args.data_dir.resolve()
+    args.sentence_embeddings = args.sentence_embeddings.resolve()
+    os.environ["HINT_SENTENCE_EMBEDDINGS"] = str(args.sentence_embeddings)
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
     device = torch.device(args.device if (args.device == "cpu" or torch.cuda.is_available()) else "cpu")
@@ -180,7 +183,11 @@ def main() -> None:
     valid_csv = args.data_dir / f"phase_{args.phase}_valid.csv"
     test_csv = args.data_dir / f"phase_{args.phase}_test.csv"
 
-    protein_pkl = args.protein_embeddings or (args.data_dir / f"nctid2protein_embedding_phase_{args.phase}.pkl")
+    protein_pkl = (
+        args.protein_embeddings.resolve()
+        if args.protein_embeddings is not None
+        else (args.data_dir / f"nctid2protein_embedding_phase_{args.phase}.pkl").resolve()
+    )
     protein_embeddings, protein_dim = load_trial_protein_embeddings(protein_pkl)
     print(f"Loaded protein embeddings: {len(protein_embeddings):,} trials, dim={protein_dim}")
 
