@@ -152,8 +152,14 @@ def fit_train_protein_pca(
     return compressed, k
 
 
-if nn is not None:
+try:
     from HINT.model import HINTModel, HINT_nograph
+except ImportError:  # pragma: no cover
+    HINTModel = None  # type: ignore
+    HINT_nograph = None  # type: ignore
+
+
+if nn is not None and HINTModel is not None:
 
     class ProteinHINTv2Model(nn.Module):
         """Lean 13-node HINT backbone + zero-init gated residual Protein/DTI/Prior branch."""

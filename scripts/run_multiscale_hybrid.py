@@ -27,6 +27,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 HINT_DIR = PROJECT_DIR / "vendor" / "hint"
 sys.path.insert(0, str(PROJECT_DIR / "src"))
+sys.path.insert(0, str(HINT_DIR))
 
 import numpy as np
 from sklearn.ensemble import ExtraTreesClassifier, HistGradientBoostingClassifier
