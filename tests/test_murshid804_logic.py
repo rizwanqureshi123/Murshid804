@@ -211,5 +211,35 @@ class TestJevClassifierAndEvaluation(unittest.TestCase):
             self.assertEqual(report["Jev Zero-Shot"]["trials"], 25)
 
 
+from murshid804.protein_hint_v2 import (
+    compute_train_target_priors,
+    extract_trial_prior_vector,
+    select_validation_f1_threshold,
+)
+
+
+class TestProteinHINTv2Helpers(unittest.TestCase):
+    def test_train_only_target_priors_and_threshold(self):
+        meta = {
+            "NCT1": [{"uniprot_id": "P1"}],
+            "NCT2": [{"uniprot_id": "P1"}],
+            "NCT3": [{"uniprot_id": "P2"}],
+            "NCT_TEST": [{"uniprot_id": "P1"}],
+            "NCT_UNMAPPED": [],
+        }
+        priors = compute_train_target_priors(["NCT1", "NCT2", "NCT3"], [1, 1, 0], meta, smoothing_m=2.0)
+        vec_p1 = extract_trial_prior_vector("NCT_TEST", meta, priors, has_embedding=True)
+        vec_un = extract_trial_prior_vector("NCT_UNMAPPED", meta, priors, has_embedding=False)
+        self.assertEqual(vec_p1[0], 1.0)
+        self.assertEqual(vec_un[0], 0.0)
+        self.assertGreater(vec_p1[2], 0.0)  # P1 succeeded 2/2 > global 2/3
+        self.assertAlmostEqual(vec_un[2], 0.0, places=6)
+
+        thr, f1 = select_validation_f1_threshold([1, 1, 0, 0], [0.42, 0.45, 0.30, 0.35])
+        self.assertAlmostEqual(f1, 1.0, places=4)
+        self.assertGreater(thr, 0.35)
+        self.assertLessEqual(thr, 0.42)
+
+
 if __name__ == "__main__":
     unittest.main()
