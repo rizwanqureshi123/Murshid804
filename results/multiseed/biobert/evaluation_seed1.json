@@ -1,0 +1,49 @@
+{
+  "phase": "I",
+  "trials": 627,
+  "positive_prevalence": 0.5534290271132376,
+  "threshold": 0.5,
+  "bootstrap_samples": 1000,
+  "seed": 20260802,
+  "metrics": {
+    "pr_auc": 0.6344439085703032,
+    "roc_auc": 0.5749279538904899,
+    "f1_at_0_5": 0.6415094339622641,
+    "precision_at_0_5": 0.5691964285714286,
+    "recall_at_0_5": 0.7348703170028819,
+    "brier_score": 0.2485601129109521
+  },
+  "confidence_intervals": {
+    "pr_auc": {
+      "lower_95": 0.5799799286654816,
+      "upper_95": 0.6911505745048352
+    },
+    "roc_auc": {
+      "lower_95": 0.5258228799099266,
+      "upper_95": 0.6197840256859009
+    },
+    "f1_at_0_5": {
+      "lower_95": 0.5987257037189233,
+      "upper_95": 0.6782619538111243
+    },
+    "precision_at_0_5": {
+      "lower_95": 0.5221294578437435,
+      "upper_95": 0.6113659216272121
+    },
+    "recall_at_0_5": {
+      "lower_95": 0.6856245224684163,
+      "upper_95": 0.7787362679279829
+    },
+    "brier_score": {
+      "lower_95": 0.23753472315411617,
+      "upper_95": 0.26062650997671966
+    }
+  },
+  "baselines": {
+    "positive_prevalence": 0.5534290271132376,
+    "constant_probability_pr_auc": 0.5534290271132376,
+    "constant_probability_roc_auc": 0.5,
+    "constant_probability_brier_score": 0.24714533906173292,
+    "all_positive_f1": 0.7125256673511293
+  }
+}

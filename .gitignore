@@ -1,0 +1,12 @@
+.venv/
+tmp/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.ckpt
+*.pt
+*.pth
+*.pkl
+vendor/hint/data/raw_data.csv
+vendor/hint/save_model/

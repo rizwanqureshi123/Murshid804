@@ -1,0 +1,8 @@
+Evaluation files found: 5
+
+Five-seed biobert summary
+-------------------------
+pr_auc          mean: 0.6429 SD: 0.0104
+roc_auc         mean: 0.5775 SD: 0.0173
+f1_at_0_5       mean: 0.6591 SD: 0.0143
+brier_score     mean: 0.2496 SD: 0.0056

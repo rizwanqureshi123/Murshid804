@@ -1,0 +1,8 @@
+Evaluation files found: 5
+
+Five-seed pubmedbert summary
+----------------------------
+pr_auc          mean: 0.6472 SD: 0.0091
+roc_auc         mean: 0.5842 SD: 0.0116
+f1_at_0_5       mean: 0.6645 SD: 0.0262
+brier_score     mean: 0.2508 SD: 0.0067

@@ -1,0 +1,6 @@
+PyTorch: 2.13.0+cu130
+CUDA: 13.0
+GPU: NVIDIA RTX PRO 4500 Blackwell
+RDKit: 2026.03.4
+scikit-learn: 1.9.0
+pandas: 3.0.5

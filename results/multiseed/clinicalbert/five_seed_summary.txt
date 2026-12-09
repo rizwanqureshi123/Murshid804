@@ -1,0 +1,8 @@
+Evaluation files found: 5
+
+Five-seed clinicalbert summary
+------------------------------
+pr_auc          mean: 0.6431 SD: 0.0090
+roc_auc         mean: 0.5770 SD: 0.0093
+f1_at_0_5       mean: 0.6523 SD: 0.0154
+brier_score     mean: 0.2487 SD: 0.0038
