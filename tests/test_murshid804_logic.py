@@ -394,5 +394,43 @@ class TestOutcomeLabeling(unittest.TestCase):
             self.assertEqual(summary["censor_status_counts"]["admin_censored"], 1)
 
 
+from murshid804.multiscale_hybrid import (
+    aggregate_multiseed_signals,
+    compute_train_icd_priors,
+    extract_clinical_protocol_features,
+    extract_icd_prefixes,
+)
+
+
+class TestMultiscaleHybridHelpers(unittest.TestCase):
+    def test_icd_priors_protocol_complexity_and_signal_aggregation(self):
+        train_rows = [
+            {"nctid": "N1", "label": "1", "icdcodes": "[['C34.1', 'C34.9']]"},
+            {"nctid": "N2", "label": "1", "icdcodes": "[['C34.0']]"},
+            {"nctid": "N3", "label": "0", "icdcodes": "[['E11.9']]"},
+        ]
+        self.assertEqual(extract_icd_prefixes("[['C34.1', 'c34.9', 'E11.2']]"), ["C34", "E11"])
+        priors = compute_train_icd_priors(train_rows, smoothing_m=2.0)
+        row = {
+            "nctid": "N_TEST",
+            "icdcodes": "[['C34.1']]",
+            "diseases": "['lung cancer']",
+            "criteria": "Inclusion Criteria:\nAge >= 18\nStage IV\nExclusion Criteria:\nPregnant",
+        }
+        feats = extract_clinical_protocol_features(row, priors)
+        self.assertEqual(len(feats), 7)
+        self.assertGreater(feats[0], 0.0)  # C34 rate > global rate
+
+        agg = aggregate_multiseed_signals(
+            [
+                {"N_TEST": {"prob_calibrated": 0.60, "cos_dti": 0.5}},
+                {"N_TEST": {"prob_calibrated": 0.80, "cos_dti": 0.7}},
+            ],
+            ["N_TEST"],
+        )
+        self.assertAlmostEqual(agg["N_TEST"]["gnn_prob_mean"], 0.70, places=4)
+        self.assertAlmostEqual(agg["N_TEST"]["gnn_prob_std"], 0.10, places=4)
+
+
 if __name__ == "__main__":
     unittest.main()
