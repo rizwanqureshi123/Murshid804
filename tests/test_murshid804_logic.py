@@ -1,0 +1,165 @@
+"""Verification tests for Murshid804 core logic (runs with stdlib only)."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+PROJECT_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_DIR / "src"))
+
+from murshid804.evaluation import (
+    compute_binary_metrics_pure,
+    compute_ece,
+    compute_triage_curve,
+    evaluate_predictions_report,
+)
+from murshid804.jev_classifier import (
+    JevTrialClassifier,
+    apply_convex_fusion,
+    build_trial_state,
+    fit_convex_fusion_weight,
+)
+from murshid804.protein_hint_model import (
+    PROTEIN_HINT_EDGES,
+    PROTEIN_HINT_NODES,
+    build_protein_hint_adjacency_spec,
+)
+from murshid804.protein_mapping import (
+    ProteinTargetMapper,
+    load_custom_protein_map,
+    normalize_drug_names,
+    parse_list_field,
+)
+
+
+class TestProteinMapping(unittest.TestCase):
+    def test_normalize_combination_drugs(self):
+        raw = "['regorafenib (bay73-4506) - sequential / cisplatin / pemetrexed', 'cisplatin + placebo']"
+        names = normalize_drug_names(raw)
+        self.assertIn("regorafenib", names)
+        self.assertIn("cisplatin", names)
+        self.assertIn("pemetrexed", names)
+        self.assertNotIn("placebo", names)
+
+    def test_parse_list_field(self):
+        self.assertEqual(parse_list_field("['CCO', 'CCN']"), ["CCO", "CCN"])
+
+    def test_custom_protein_map_and_offline_resolver(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            tsv = tmp_path / "custom.tsv"
+            tsv.write_text(
+                "drug_name\tuniprot_id\tgene_symbol\tprotein_name\tsequence\tmechanism_of_action\n"
+                "regorafenib\tP35968\tKDR\tVEGFR2\tMQSKVLLAVALWLCVETRA\tVEGFR2 inhibitor\n",
+                encoding="utf-8",
+            )
+            cmap = load_custom_protein_map(tsv)
+            mapper = ProteinTargetMapper(cache_dir=tmp_path / "cache", custom_map=cmap)
+            targets = mapper.resolve_trial_targets(
+                nctid="NCT01187615",
+                raw_drugs="['regorafenib (bay73-4506) - sequential / cisplatin']",
+                raw_smiles="['CCO']",
+                offline=True,
+            )
+            self.assertEqual(len(targets), 1)
+            self.assertEqual(targets[0].uniprot_id, "P35968")
+            self.assertEqual(targets[0].gene_symbol, "KDR")
+
+
+class TestProteinHINTTopology(unittest.TestCase):
+    def test_16_node_symmetric_adjacency(self):
+        nodes, adj, str2num = build_protein_hint_adjacency_spec()
+        self.assertEqual(len(nodes), 16)
+        self.assertEqual(nodes[-1], "final")
+        for key in ("protein", "DTI", "protein_disease"):
+            self.assertIn(key, str2num)
+
+        n = len(nodes)
+        for i in range(n):
+            self.assertEqual(adj[i][i], float(n))
+            for j in range(n):
+                self.assertEqual(adj[i][j], adj[j][i])
+
+        for u, v in PROTEIN_HINT_EDGES:
+            self.assertEqual(adj[str2num[u]][str2num[v]], 1.0)
+
+
+class TestJevClassifierAndEvaluation(unittest.TestCase):
+    def test_state_builder_and_dry_run_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_file = Path(tmp) / "cache.jsonl"
+            clf = JevTrialClassifier(cache_path=cache_file, dry_run=True)
+            row = {
+                "nctid": "NCT00000001",
+                "phase": "phase 1",
+                "diseases": "['lung cancer']",
+                "icdcodes": "[['C34']]",
+                "drugs": "['osimertinib']",
+                "criteria": "Inclusion Criteria: EGFR mutation positive.",
+            }
+            signal = {"prob_calibrated": 0.78, "has_protein_target": True, "attn_dti_to_final": 0.82}
+            state = build_trial_state(row, [{"uniprot_id": "P00533", "gene_symbol": "EGFR"}], signal)
+            self.assertIn("protein_hint_assessment", state)
+            self.assertEqual(state["target_proteins"][0]["gene_symbol"], "EGFR")
+
+            r1 = clf.classify_trial(row, [{"uniprot_id": "P00533"}], signal, mode="hybrid")
+            self.assertEqual(r1.decision, "PASS")
+            self.assertAlmostEqual(r1.pass_probability, 0.78, places=4)
+
+            # Reloading from cache returns identical result
+            clf2 = JevTrialClassifier(cache_path=cache_file, dry_run=True)
+            r2 = clf2.classify_trial(row, [{"uniprot_id": "P00533"}], signal, mode="hybrid")
+            self.assertEqual(r1.to_dict(), r2.to_dict())
+
+    def test_convex_fusion_and_metrics(self):
+        y = [1, 1, 0, 0, 1, 0]
+        p_hint = [0.85, 0.70, 0.25, 0.30, 0.80, 0.20]
+        p_jev = [0.60, 0.55, 0.45, 0.50, 0.55, 0.45]
+        w, score = fit_convex_fusion_weight(y, p_hint, p_jev, objective="brier")
+        self.assertGreater(w, 0.7)
+        self.assertLess(score, 0.10)
+
+        blended = apply_convex_fusion(p_hint, p_jev, w)
+        metrics = compute_binary_metrics_pure(y, blended)
+        self.assertAlmostEqual(metrics["roc_auc"], 1.0, places=4)
+        self.assertAlmostEqual(metrics["pr_auc"], 1.0, places=4)
+        self.assertLess(compute_ece(y, blended), 0.30)
+
+        triage = compute_triage_curve(y, blended, [abs(p - 0.5) * 2 for p in blended])
+        self.assertEqual(triage[0]["coverage"], 1.0)
+
+        report = evaluate_predictions_report("I", y, blended, bootstrap=50)
+        self.assertEqual(report["trials"], 6)
+        self.assertIn("brier_score", report["confidence_intervals"])
+
+    def test_jev_cli_dry_run_end_to_end_on_real_phase1_csv(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "jev_out"
+            cmd = [
+                sys.executable,
+                str(PROJECT_DIR / "scripts" / "run_jev_decision_layer.py"),
+                "--phase",
+                "I",
+                "--dry-run",
+                "--limit",
+                "25",
+                "--bootstrap",
+                "50",
+                "--output-dir",
+                str(out_dir),
+            ]
+            proc = subprocess.run(cmd, capture_output=True, text=True, check=True)
+            self.assertIn("Phase I Decision Layer Comparison", proc.stdout)
+            report = json.loads((out_dir / "jev_comparison_report.json").read_text(encoding="utf-8"))
+            self.assertIn("Jev Zero-Shot", report)
+            self.assertIn("Jev Hybrid Direct", report)
+            self.assertEqual(report["Jev Zero-Shot"]["trials"], 25)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -10,3 +10,5 @@ __pycache__/
 *.pkl
 vendor/hint/data/raw_data.csv
 vendor/hint/save_model/
+*.pkl.tmp
+results/protein_cache/uniprot_sequence_cache.json

@@ -1,0 +1,4 @@
+# Additional dependencies for Murshid804 (Protein-HINT + TypeSafe Jev)
+# Assumes base HINT environment (torch, transformers, rdkit, scikit-learn, pandas, tqdm, icd10) is installed.
+requests>=2.31.0
+typesafe-sdk>=0.7.5
