@@ -70,6 +70,56 @@ class TestProteinMapping(unittest.TestCase):
             self.assertEqual(targets[0].uniprot_id, "P35968")
             self.assertEqual(targets[0].gene_symbol, "KDR")
 
+    def test_batched_prefetch_flow(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            mapper = ProteinTargetMapper(cache_dir=Path(tmp), request_delay=0.0, max_workers=2)
+
+            def fake_get_json(url: str):
+                if "pref_name__in=" in url:
+                    return {"molecules": [{"molecule_chembl_id": "CHEMBL1946170", "pref_name": "REGORAFENIB"}]}
+                if "mechanism.json" in url:
+                    return {
+                        "mechanisms": [
+                            {
+                                "molecule_chembl_id": "CHEMBL1946170",
+                                "target_chembl_id": "CHEMBL279",
+                                "mechanism_of_action": "VEGFR2 inhibitor",
+                            }
+                        ]
+                    }
+                if "target.json" in url:
+                    return {
+                        "targets": [
+                            {
+                                "target_chembl_id": "CHEMBL279",
+                                "target_components": [{"accession": "P35968", "component_description": "VEGFR2"}],
+                            }
+                        ]
+                    }
+                if "uniprotkb/accessions" in url:
+                    return {
+                        "results": [
+                            {
+                                "primaryAccession": "P35968",
+                                "sequence": {"value": "MQSKVLLAVALWLCVETRA"},
+                                "genes": [{"geneName": {"value": "KDR"}}],
+                                "proteinDescription": {
+                                    "recommendedName": {"fullName": {"value": "VEGFR-2"}}
+                                },
+                            }
+                        ]
+                    }
+                return {}
+
+            mapper._get_json = fake_get_json  # type: ignore[method-assign]
+            rows = [{"nctid": "NCT01187615", "drugs": "['regorafenib']", "smiless": "['CCO']"}]
+            mapper.prefetch_dataset_targets(rows, offline=False, verbose=False)
+            targets = mapper.resolve_trial_targets("NCT01187615", "['regorafenib']", "['CCO']", offline=True)
+            self.assertEqual(len(targets), 1)
+            self.assertEqual(targets[0].uniprot_id, "P35968")
+            self.assertEqual(targets[0].gene_symbol, "KDR")
+            self.assertEqual(targets[0].mechanism_of_action, "VEGFR2 inhibitor")
+
 
 class TestProteinHINTTopology(unittest.TestCase):
     def test_16_node_symmetric_adjacency(self):

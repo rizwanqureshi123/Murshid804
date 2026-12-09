@@ -55,7 +55,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--device", type=str, default=None, help="cuda or cpu (auto if omitted)")
     parser.add_argument("--max-targets-per-drug", type=int, default=8)
-    parser.add_argument("--request-delay", type=float, default=0.10)
+    parser.add_argument("--request-delay", type=float, default=0.05)
+    parser.add_argument("--api-batch-size", type=int, default=40)
+    parser.add_argument("--workers", type=int, default=4)
     parser.add_argument(
         "--custom-protein-map",
         type=Path,
@@ -89,15 +91,20 @@ def main() -> None:
         cache_dir=args.cache_dir,
         request_delay=args.request_delay,
         max_targets_per_drug=args.max_targets_per_drug,
+        batch_size=args.api_batch_size,
+        max_workers=args.workers,
         custom_map=custom_map,
     )
+
+    # Bulk-prefetch all unique InChIKeys, drug names, and UniProt sequences in parallel batches
+    mapper.prefetch_dataset_targets(rows, offline=args.offline, verbose=True)
 
     from tqdm import tqdm
 
     trial_targets: Dict[str, List[ProteinTarget]] = {}
     unique_sequences: Dict[str, str] = {}
 
-    for row in tqdm(rows, desc=f"Mapping Phase {args.phase} drug targets"):
+    for row in tqdm(rows, desc=f"Assembling Phase {args.phase} drug targets"):
         nctid = row["nctid"]
         if nctid in trial_targets:
             continue
@@ -105,7 +112,7 @@ def main() -> None:
             nctid=nctid,
             raw_drugs=row.get("drugs", ""),
             raw_smiles=row.get("smiless", ""),
-            offline=args.offline,
+            offline=True,
         )
         trial_targets[nctid] = targets
         for tgt in targets:
