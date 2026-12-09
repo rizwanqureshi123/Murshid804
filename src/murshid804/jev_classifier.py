@@ -22,11 +22,12 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 DEFAULT_JEV_MODEL = "jev-latest"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+DEFAULT_LOCAL_KEV_URL = "http://127.0.0.1:8000"
 
 
 @dataclass
 class JevDecisionResult:
-    """Structured decision returned by Jev for a single clinical trial."""
+    """Structured decision returned by Jev / local Kev for a single clinical trial."""
 
     nctid: str
     mode: str
@@ -39,6 +40,7 @@ class JevDecisionResult:
     primary_risk_probabilities: Dict[str, float]
     feasibility_score: float
     hint_probability: Optional[float] = None
+    multiscale_scores: Optional[Dict[str, float]] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -48,9 +50,10 @@ def build_trial_state(
     trial_row: Dict[str, str],
     protein_meta: Optional[List[Dict[str, Any]]] = None,
     hint_signal: Optional[Dict[str, Any]] = None,
+    multiscale_dossier: Optional[Dict[str, Any]] = None,
     max_criteria_chars: int = 2400,
 ) -> Dict[str, Any]:
-    """Assemble a concise, structured state payload for Jev System One evaluation."""
+    """Assemble a concise, structured 5-scale state payload for Jev / Kev evaluation."""
     criteria_text = (trial_row.get("criteria") or "").strip()
     if len(criteria_text) > max_criteria_chars:
         criteria_text = criteria_text[:max_criteria_chars] + " ...[truncated]"
@@ -72,9 +75,23 @@ def build_trial_state(
         "diseases": trial_row.get("diseases", ""),
         "icdcodes": trial_row.get("icdcodes", ""),
         "drugs": trial_row.get("drugs", ""),
-        "target_proteins": targets_summary if targets_summary else "unmapped",
-        "eligibility_criteria": criteria_text,
+        "scale2_target_proteins": targets_summary if targets_summary else "unmapped",
+        "scale5_eligibility_criteria": criteria_text,
     }
+
+    if multiscale_dossier:
+        state["multiscale_biology"] = {
+            "scale3_reactome_pathways": multiscale_dossier.get("scale3_pathways", []),
+            "scale3_pathway_count": multiscale_dossier.get("scale3_pathway_count", 0),
+            "scale3_string_ppi_degree": multiscale_dossier.get("scale3_ppi_degree", 0),
+            "scale4_safety_liability_count": multiscale_dossier.get("scale4_safety_liability_count", 0),
+            "scale4_safety_liabilities": multiscale_dossier.get("scale4_safety_liabilities", []),
+            "scale4_gnomad_lof_oe": multiscale_dossier.get("scale4_lof_oe"),
+            "scale5_sm_tractability": multiscale_dossier.get("scale5_sm_tractability", 0.0),
+            "scale5_ab_tractability": multiscale_dossier.get("scale5_ab_tractability", 0.0),
+            "scale5_genetic_disease_match": multiscale_dossier.get("scale5_genetic_disease_match", 0.0),
+            "scale5_matched_disease": multiscale_dossier.get("scale5_matched_disease", ""),
+        }
 
     if hint_signal is not None:
         p_cal = float(hint_signal.get("prob_calibrated", hint_signal.get("prob_raw", 0.5)))
@@ -186,7 +203,11 @@ class JevTrialClassifier:
             ) from exc
 
         kwargs: Dict[str, Any] = {}
-        if self.provider == "openrouter":
+        if self.provider == "local":
+            # Free local open-source System One server (e.g., jaredpalmer/kev or Cloudflare Clef)
+            kwargs["api_key"] = api_key or os.environ.get("LOCAL_KEV_API_KEY", "local-open-source")
+            kwargs["base_url"] = base_url or os.environ.get("LOCAL_KEV_BASE_URL", DEFAULT_LOCAL_KEV_URL)
+        elif self.provider == "openrouter":
             resolved_key = api_key or os.environ.get("OPENROUTER_API_KEY")
             if not resolved_key:
                 raise RuntimeError("Set OPENROUTER_API_KEY or pass --api-key for provider=openrouter.")
@@ -241,9 +262,13 @@ class JevTrialClassifier:
         if hint_signal is not None:
             base_p = float(hint_signal.get("prob_calibrated", hint_signal.get("prob_raw", 0.5)))
         else:
-            # Simple deterministic score from target availability & criteria richness
-            has_targets = isinstance(state.get("target_proteins"), list) and len(state["target_proteins"]) > 0
-            base_p = 0.58 if has_targets else 0.48
+            has_targets = isinstance(state.get("scale2_target_proteins"), list) and len(
+                state["scale2_target_proteins"]
+            ) > 0
+            ms = state.get("multiscale_biology") or {}
+            gen_bonus = 0.08 * float(ms.get("scale5_genetic_disease_match", 0.0))
+            safety_pen = 0.02 * min(int(ms.get("scale4_safety_liability_count", 0)), 5)
+            base_p = (0.56 if has_targets else 0.48) + gen_bonus - safety_pen
 
         base_p = max(0.02, min(0.98, base_p))
         if base_p >= 0.62:
@@ -270,6 +295,13 @@ class JevTrialClassifier:
             primary_risk_probabilities={"low_risk": round(base_p, 4), "efficacy_risk": round(1.0 - base_p, 4)},
             feasibility_score=round(base_p, 4),
             hint_probability=None if hint_signal is None else float(hint_signal.get("prob_calibrated", 0.5)),
+            multiscale_scores={
+                "scale1_molecular_pk": round(base_p, 3),
+                "scale2_target_protein": round(base_p, 3),
+                "scale3_pathway_network": round(base_p, 3),
+                "scale4_organ_safety": round(base_p, 3),
+                "scale5_clinical_genetics": round(base_p, 3),
+            },
         )
 
     def classify_trial(
@@ -277,6 +309,7 @@ class JevTrialClassifier:
         trial_row: Dict[str, str],
         protein_meta: Optional[List[Dict[str, Any]]] = None,
         hint_signal: Optional[Dict[str, Any]] = None,
+        multiscale_dossier: Optional[Dict[str, Any]] = None,
         mode: str = "hybrid",
     ) -> JevDecisionResult:
         nctid = trial_row["nctid"]
@@ -289,6 +322,7 @@ class JevTrialClassifier:
             trial_row=trial_row,
             protein_meta=protein_meta,
             hint_signal=hint_signal if mode == "hybrid" else None,
+            multiscale_dossier=multiscale_dossier,
         )
 
         if self.dry_run:
@@ -298,37 +332,58 @@ class JevTrialClassifier:
 
         from typesafe_sdk import Choice, Noul, Score
 
+        rubric_5 = ["very_weak", "weak", "uncertain", "strong", "very_strong"]
         questions = {
             "pass_trial": Noul(
                 instructions=(
-                    "Based on the trial phase, target disease, drug intervention, mapped protein "
-                    "targets, eligibility criteria, and any quantitative Protein-HINT risk signals "
-                    "in state, will this clinical trial successfully meet its primary endpoints?"
+                    "Using multiscale biological reasoning across molecular PK/safety, drug-target "
+                    "protein mechanism, Reactome/STRING pathway context, organ safety liabilities "
+                    "and gnomAD essentiality, human genetic disease support, clinical eligibility "
+                    "criteria, and any Protein-HINT risk scores in state, will this trial pass?"
                 )
             ),
             "decision": Choice(
-                instructions=(
-                    "Select the final clinical trial go/no-go decision based on all available evidence."
-                ),
+                instructions="Select the final clinical trial go/no-go decision from all multiscale evidence.",
                 criteria={
-                    "PASS": "Strong biological, protocol, and risk evidence supporting trial success.",
-                    "FAIL": "Clear safety, efficacy, target, or recruitment red flags indicating likely failure.",
-                    "BORDERLINE_REVIEW": "Evidence is mixed or uncertain and warrants human clinical review.",
+                    "PASS": "Strong biological, genetic, safety, and protocol evidence supporting success.",
+                    "FAIL": "Clear molecular, safety, pathway, genetic, or recruitment red flags.",
+                    "BORDERLINE_REVIEW": "Mixed or uncertain multiscale signals requiring human clinical review.",
                 },
             ),
             "primary_risk": Choice(
-                instructions="Identify the dominant risk factor affecting this clinical trial's outcome.",
+                instructions="Identify the primary biological or clinical scale driving failure risk.",
                 criteria={
-                    "low_risk": "Well-validated drug-target-disease fit with feasible protocol criteria.",
-                    "efficacy_risk": "Uncertain therapeutic efficacy or hard-to-treat indication (e.g., advanced oncology).",
-                    "safety_toxicity_risk": "Elevated toxicity, narrow therapeutic window, or ADMET/safety concerns.",
-                    "recruitment_eligibility_risk": "Overly restrictive or complex inclusion/exclusion criteria.",
-                    "target_validation_risk": "Weak or unmapped drug-protein target linkage to the target disease.",
+                    "low_risk": "Coherent multiscale support across target, pathway, safety, and trial design.",
+                    "scale1_molecular_pk_toxicity": "Chemistry, PK/ADMET, or dose-limiting toxicity risk.",
+                    "scale2_target_engagement": "Weak, unmapped, or non-selective drug-protein target fit.",
+                    "scale3_pathway_redundancy": "High PPI hubness or pathway bypass/resistance liability.",
+                    "scale4_organ_safety_essentiality": "Curated organ safety liabilities or essential-gene toxicity.",
+                    "scale5_clinical_genetics_recruitment": "Weak target-disease genetics or overly restrictive cohort criteria.",
                 },
             ),
             "feasibility": Score(
-                instructions="Score overall clinical trial success likelihood on the 5-point rubric.",
+                instructions="Rate overall likelihood of meeting primary endpoints.",
                 criteria=["very_unlikely", "unlikely", "uncertain", "likely", "very_likely"],
+            ),
+            "scale1_molecular_pk": Score(
+                instructions="Rate Scale 1 (Molecular chemistry & ADMET/PK safety) support for trial success.",
+                criteria=rubric_5,
+            ),
+            "scale2_target_protein": Score(
+                instructions="Rate Scale 2 (Drug-target protein mechanism coherence) support for trial success.",
+                criteria=rubric_5,
+            ),
+            "scale3_pathway_network": Score(
+                instructions="Rate Scale 3 (Reactome pathway & STRING PPI network) support vs bypass/hub risk.",
+                criteria=rubric_5,
+            ),
+            "scale4_organ_safety": Score(
+                instructions="Rate Scale 4 (Organ safety liabilities & gnomAD essentiality) tolerability.",
+                criteria=rubric_5,
+            ),
+            "scale5_clinical_genetics": Score(
+                instructions="Rate Scale 5 (Open Targets genetic evidence, tractability & eligibility feasibility).",
+                criteria=rubric_5,
             ),
         }
 
@@ -347,9 +402,20 @@ class JevTrialClassifier:
                     response.choices["decision"], default_label="PASS" if pass_prob >= 0.5 else "FAIL"
                 )
                 primary_risk, _, risk_probs = _extract_choice(
-                    response.choices["primary_risk"], default_label="efficacy_risk"
+                    response.choices["primary_risk"], default_label="scale5_clinical_genetics_recruitment"
                 )
                 feasibility = _extract_score(response.scores["feasibility"])
+                scale_scores = {
+                    k: round(_extract_score(response.scores[k]), 4)
+                    for k in (
+                        "scale1_molecular_pk",
+                        "scale2_target_protein",
+                        "scale3_pathway_network",
+                        "scale4_organ_safety",
+                        "scale5_clinical_genetics",
+                    )
+                    if k in getattr(response, "scores", {})
+                }
 
                 result = JevDecisionResult(
                     nctid=nctid,
@@ -367,6 +433,7 @@ class JevTrialClassifier:
                         if hint_signal is None
                         else float(hint_signal.get("prob_calibrated", hint_signal.get("prob_raw", 0.5)))
                     ),
+                    multiscale_scores=scale_scores or None,
                 )
                 self._append_cache(result)
                 return result
@@ -374,7 +441,7 @@ class JevTrialClassifier:
                 last_err = exc
                 time.sleep(1.0 * (2**attempt))
 
-        raise RuntimeError(f"Jev API call failed for {nctid} after {self.max_retries} retries: {last_err}")
+        raise RuntimeError(f"Jev/Kev API call failed for {nctid} after {self.max_retries} retries: {last_err}")
 
     def close(self) -> None:
         if self._client is not None and hasattr(self._client, "close"):

@@ -12,7 +12,7 @@ import random
 import sys
 from collections import defaultdict
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 HINT_DIR = PROJECT_DIR / "vendor" / "hint"
@@ -72,6 +72,8 @@ class ProteinV2Dataset(data.Dataset):
         pca_dim: int,
         protein_metadata: Dict[str, List[Dict[str, Any]]],
         priors: Dict[str, Any],
+        multiscale_features: Optional[Dict[str, Dict[str, Any]]] = None,
+        multiscale_dim: int = 0,
     ) -> None:
         with csv_path.open("r", encoding="utf-8") as stream:
             rows = list(csv.reader(stream))[1:]
@@ -85,6 +87,8 @@ class ProteinV2Dataset(data.Dataset):
         self.pca_dim = pca_dim
         self.protein_metadata = protein_metadata
         self.priors = priors
+        self.multiscale_features = multiscale_features or {}
+        self.multiscale_dim = multiscale_dim
 
     def __len__(self) -> int:
         return len(self.nctid_lst)
@@ -93,10 +97,16 @@ class ProteinV2Dataset(data.Dataset):
         nctid = self.nctid_lst[index]
         has_emb = nctid in self.pca_embeddings
         pvec = self.pca_embeddings[nctid] if has_emb else torch.zeros(self.pca_dim, dtype=torch.float32)
-        prior_vec = torch.tensor(
-            extract_trial_prior_vector(nctid, self.protein_metadata, self.priors, has_embedding=has_emb),
-            dtype=torch.float32,
+        base_prior = extract_trial_prior_vector(
+            nctid, self.protein_metadata, self.priors, has_embedding=has_emb
         )
+        if self.multiscale_dim > 0:
+            ms_rec = self.multiscale_features.get(nctid) or {}
+            ms_feats = list(ms_rec.get("features") or [0.0] * self.multiscale_dim)
+            if len(ms_feats) < self.multiscale_dim:
+                ms_feats.extend([0.0] * (self.multiscale_dim - len(ms_feats)))
+            base_prior = base_prior + ms_feats[: self.multiscale_dim]
+        prior_vec = torch.tensor(base_prior, dtype=torch.float32)
         return (
             nctid,
             self.label_lst[index],
@@ -126,7 +136,7 @@ def make_collate_fn(sentence2vec: Dict[str, torch.Tensor]):
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Train & evaluate Protein-HINT v2.")
+    parser = argparse.ArgumentParser(description="Train & evaluate Protein-HINT v2 (with optional multiscale biology).")
     parser.add_argument("--phase", choices=["I", "II", "III"], default="I")
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--epochs", type=int, default=5)
@@ -144,6 +154,13 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--protein-embeddings", type=Path, default=None)
     parser.add_argument("--protein-metadata", type=Path, default=None)
+    parser.add_argument(
+        "--multiscale-features",
+        type=Path,
+        default=None,
+        help="Optional phase_<PHASE>_multiscale.json from build_multiscale_features.py (auto-detected if present).",
+    )
+    parser.add_argument("--disable-multiscale", action="store_true", help="Ignore multiscale features even if cached.")
     parser.add_argument(
         "--output-dir",
         type=Path,
@@ -180,9 +197,25 @@ def main() -> None:
         if args.protein_metadata is not None
         else (PROJECT_DIR / "results" / "protein_cache" / f"phase_{args.phase}_protein_metadata.json").resolve()
     )
+    ms_path = (
+        args.multiscale_features.resolve()
+        if args.multiscale_features is not None
+        else (PROJECT_DIR / "results" / "multiscale_cache" / f"phase_{args.phase}_multiscale.json").resolve()
+    )
 
     raw_protein_embeddings, raw_dim = load_trial_protein_embeddings(protein_pkl)
     protein_metadata = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+
+    multiscale_features: Dict[str, Dict[str, Any]] = {}
+    multiscale_dim = 0
+    if not args.disable_multiscale and ms_path.exists():
+        multiscale_features = json.loads(ms_path.read_text(encoding="utf-8"))
+        sample = next(iter(multiscale_features.values()), None)
+        if sample and sample.get("features"):
+            multiscale_dim = len(sample["features"])
+        print(f"Loaded multiscale Scales 3-5 features: {len(multiscale_features):,} trials, dim={multiscale_dim}")
+    else:
+        print("Multiscale Scales 3-5 features: disabled or not built yet (running Scale 2 protein priors only)")
 
     with train_csv.open("r", encoding="utf-8") as stream:
         train_rows = list(csv.reader(stream))[1:]
@@ -215,9 +248,15 @@ def main() -> None:
         )
 
         collate_fn = make_collate_fn(sentence2vec)
-        train_ds = ProteinV2Dataset(train_csv, pca_embeddings, pca_dim, protein_metadata, priors)
-        valid_ds = ProteinV2Dataset(valid_csv, pca_embeddings, pca_dim, protein_metadata, priors)
-        test_ds = ProteinV2Dataset(test_csv, pca_embeddings, pca_dim, protein_metadata, priors)
+        train_ds = ProteinV2Dataset(
+            train_csv, pca_embeddings, pca_dim, protein_metadata, priors, multiscale_features, multiscale_dim
+        )
+        valid_ds = ProteinV2Dataset(
+            valid_csv, pca_embeddings, pca_dim, protein_metadata, priors, multiscale_features, multiscale_dim
+        )
+        test_ds = ProteinV2Dataset(
+            test_csv, pca_embeddings, pca_dim, protein_metadata, priors, multiscale_features, multiscale_dim
+        )
 
         train_loader = data.DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, collate_fn=collate_fn)
         valid_loader = data.DataLoader(valid_ds, batch_size=args.batch_size, shuffle=False, collate_fn=collate_fn)
@@ -252,7 +291,7 @@ def main() -> None:
             disease_encoder=gram_model,
             protocol_encoder=protocol_model,
             protein_pca_dim=pca_dim,
-            prior_dim=4,
+            prior_dim=4 + multiscale_dim,
             device=device,
             epoch=args.epochs,
             lr=args.lr,

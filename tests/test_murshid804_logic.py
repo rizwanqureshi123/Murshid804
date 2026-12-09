@@ -153,9 +153,16 @@ class TestJevClassifierAndEvaluation(unittest.TestCase):
                 "criteria": "Inclusion Criteria: EGFR mutation positive.",
             }
             signal = {"prob_calibrated": 0.78, "has_protein_target": True, "attn_dti_to_final": 0.82}
-            state = build_trial_state(row, [{"uniprot_id": "P00533", "gene_symbol": "EGFR"}], signal)
+            state = build_trial_state(
+                row,
+                [{"uniprot_id": "P00533", "gene_symbol": "EGFR"}],
+                signal,
+                multiscale_dossier={"scale3_pathways": ["Signaling by EGFR"], "scale5_genetic_disease_match": 0.91},
+            )
             self.assertIn("protein_hint_assessment", state)
-            self.assertEqual(state["target_proteins"][0]["gene_symbol"], "EGFR")
+            self.assertIn("multiscale_biology", state)
+            self.assertEqual(state["scale2_target_proteins"][0]["gene_symbol"], "EGFR")
+            self.assertAlmostEqual(state["multiscale_biology"]["scale5_genetic_disease_match"], 0.91, places=4)
 
             r1 = clf.classify_trial(row, [{"uniprot_id": "P00533"}], signal, mode="hybrid")
             self.assertEqual(r1.decision, "PASS")
@@ -239,6 +246,58 @@ class TestProteinHINTv2Helpers(unittest.TestCase):
         self.assertAlmostEqual(f1, 1.0, places=4)
         self.assertGreater(thr, 0.35)
         self.assertLessEqual(thr, 0.42)
+
+
+from murshid804.multiscale_bio import (
+    MULTISCALE_FEATURE_NAMES,
+    MultiscaleBioFetcher,
+    match_target_disease_scores,
+)
+
+
+class TestMultiscaleBiology(unittest.TestCase):
+    def test_disease_matching_and_trial_aggregation(self):
+        assoc = [
+            {
+                "score": 0.88,
+                "disease": {"name": "non-small cell lung carcinoma"},
+                "datatypeScores": [{"id": "somatic_mutation", "score": 0.92}],
+            },
+            {
+                "score": 0.40,
+                "disease": {"name": "type 2 diabetes mellitus"},
+                "datatypeScores": [{"id": "genetic_association", "score": 0.35}],
+            },
+        ]
+        ov, gen, matched = match_target_disease_scores("['small cell lung carcinoma']", assoc)
+        self.assertEqual(matched, "non-small cell lung carcinoma")
+        self.assertAlmostEqual(ov, 0.88, places=4)
+        self.assertAlmostEqual(gen, 0.92, places=4)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fetcher = MultiscaleBioFetcher(cache_dir=Path(tmp))
+            fetcher.ot_cache["P00533"] = {
+                "ensembl_id": "ENSG00000146648",
+                "approved_symbol": "EGFR",
+                "pathway_count": 24,
+                "top_level_pathways": ["Signal Transduction"],
+                "safety_liability_count": 2,
+                "safety_events": ["cardiotoxicity", "rash"],
+                "sm_tractability": 1.0,
+                "ab_tractability": 1.0,
+                "lof_oe": 0.25,
+                "associated_diseases": assoc,
+            }
+            fetcher.string_cache["P00533"] = {"ppi_degree": 25, "mean_ppi_score": 0.95}
+            rec = fetcher.build_trial_multiscale_record(
+                nctid="NCT01187615",
+                diseases_text="['small cell lung carcinoma']",
+                protein_targets=[{"uniprot_id": "P00533"}],
+            )
+            self.assertTrue(rec["has_multiscale"])
+            self.assertEqual(len(rec["features"]), len(MULTISCALE_FEATURE_NAMES))
+            self.assertGreater(rec["features"][4], 0.7)  # 1 - 0.25 = 0.75 LoF intolerance
+            self.assertAlmostEqual(rec["features"][7], 0.92, places=4)
 
 
 if __name__ == "__main__":

@@ -67,7 +67,19 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Path to Protein-HINT test_signals JSON for hybrid mode & fusion evaluation.",
     )
-    parser.add_argument("--provider", choices=["typesafe", "openrouter"], default="typesafe")
+    parser.add_argument(
+        "--multiscale-features",
+        type=Path,
+        default=None,
+        help="Optional phase_<PHASE>_multiscale.json from build_multiscale_features.py (auto-detected if present).",
+    )
+    parser.add_argument("--provider", choices=["typesafe", "openrouter", "local"], default="typesafe")
+    parser.add_argument(
+        "--base-url",
+        type=str,
+        default=None,
+        help="Custom endpoint URL (e.g., http://127.0.0.1:8000 for local open-source Kev/Clef).",
+    )
     parser.add_argument("--model", type=str, default=DEFAULT_JEV_MODEL)
     parser.add_argument("--modes", nargs="+", choices=["zeroshot", "hybrid"], default=["zeroshot", "hybrid"])
     parser.add_argument("--fusion-objective", choices=["brier", "logloss"], default="brier")
@@ -82,6 +94,7 @@ def run_split(
     classifier: JevTrialClassifier,
     rows: List[Dict[str, str]],
     protein_meta: Dict[str, Any],
+    multiscale_data: Dict[str, Any],
     signals: Dict[str, Any],
     mode: str,
 ) -> List[JevDecisionResult]:
@@ -89,16 +102,18 @@ def run_split(
     try:
         from tqdm import tqdm
 
-        iterator = tqdm(rows, desc=f"Jev ({mode})")
+        iterator = tqdm(rows, desc=f"Jev/Kev ({mode})")
     except ImportError:
         iterator = rows
 
     for row in iterator:
         nctid = row["nctid"]
+        ms_dossier = (multiscale_data.get(nctid) or {}).get("dossier")
         res = classifier.classify_trial(
             trial_row=row,
             protein_meta=protein_meta.get(nctid),
             hint_signal=signals.get(nctid),
+            multiscale_dossier=ms_dossier,
             mode=mode,
         )
         results.append(res)
@@ -115,13 +130,18 @@ def main() -> None:
     meta_path = args.protein_metadata or (
         PROJECT_DIR / "results" / "protein_cache" / f"phase_{args.phase}_protein_metadata.json"
     )
+    ms_path = args.multiscale_features or (
+        PROJECT_DIR / "results" / "multiscale_cache" / f"phase_{args.phase}_multiscale.json"
+    )
     protein_meta = load_optional_json(meta_path)
+    multiscale_data = load_optional_json(ms_path)
     valid_signals = load_optional_json(args.valid_signals)
     test_signals = load_optional_json(args.test_signals)
 
     classifier = JevTrialClassifier(
         model=args.model,
         provider=args.provider,
+        base_url=args.base_url,
         cache_path=args.output_dir / "jev_responses_cache.jsonl",
         dry_run=args.dry_run,
     )
@@ -143,9 +163,9 @@ def main() -> None:
                 bootstrap=args.bootstrap,
             )
 
-        # 2. Jev Zero-Shot
+        # 2. Jev/Kev Zero-Shot (Multiscale)
         if "zeroshot" in args.modes:
-            zs_test = run_split(classifier, test_rows, protein_meta, {}, mode="zeroshot")
+            zs_test = run_split(classifier, test_rows, protein_meta, multiscale_data, {}, mode="zeroshot")
             summary_reports["Jev Zero-Shot"] = evaluate_predictions_report(
                 phase=args.phase,
                 labels=test_labels,
@@ -157,12 +177,12 @@ def main() -> None:
                 json.dumps([r.to_dict() for r in zs_test], indent=2), encoding="utf-8"
             )
 
-        # 3. Jev Hybrid + Validation-Fitted Calibrated Fusion
+        # 3. Jev/Kev Hybrid + Validation-Fitted Calibrated Fusion
         if "hybrid" in args.modes:
             if not test_signals:
                 print("Warning: --test-signals not provided; hybrid mode will run without Protein-HINT inputs.")
-            hyb_val = run_split(classifier, valid_rows, protein_meta, valid_signals, mode="hybrid")
-            hyb_test = run_split(classifier, test_rows, protein_meta, test_signals, mode="hybrid")
+            hyb_val = run_split(classifier, valid_rows, protein_meta, multiscale_data, valid_signals, mode="hybrid")
+            hyb_test = run_split(classifier, test_rows, protein_meta, multiscale_data, test_signals, mode="hybrid")
 
             summary_reports["Jev Hybrid Direct"] = evaluate_predictions_report(
                 phase=args.phase,
