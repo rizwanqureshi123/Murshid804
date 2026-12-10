@@ -5,7 +5,9 @@ type: software
 authors:
   - family-names: Qureshi
     given-names: Rizwan
+    affiliation: "Massachusetts Institute of Technology (MIT)"
   - family-names: Muneer
     given-names: Amgad
+    affiliation: "The University of Texas MD Anderson Cancer Center"
 repository-code: "https://github.com/rizwanqureshi123/Murshid804"
 license: Apache-2.0
