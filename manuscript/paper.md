@@ -97,11 +97,24 @@ Confidence-gated selective triage demonstrates strong operational utility (**Fig
 - **Phase II:** Automating the top **21.8%** (`360/1,654`) yields **80.28% accuracy (F1 = 0.8368)** versus `62.6%` overall; **55.3%** coverage (`915` trials) yields **70.16% accuracy**.
 - **Phase I:** Automating **38.3%** (`240/627`) lifts accuracy from `61.7%` to **71.67% (F1 = 0.7976)**.
 
-### 2.4 Therapeutic-Area Subgroup Stratification
+### 2.4 Therapeutic-Area Subgroup Stratification & Retrospective Case Studies
 
 Stratifying held-out performance across six ICD-10 pharmaceutical Therapeutic Areas confirms broad cross-indication generalization (**Figure 4c**):
 - **Phase III:** Highest discrimination in **Other / Rare (`0.7930` ROC-AUC, $n=70$)** and **Metabolic / Endocrine (`0.7813` ROC-AUC, `0.9582` PR-AUC, Brier `0.0964`, $n=189$)**, followed by **Infectious / Immune (`0.7329`, $n=403$)**, **Neurology / CNS (`0.7254`, $n=212$)**, **Cardiovascular (`0.7114`, $n=71$)**, and **Oncology (`0.6044`, $n=201$)**.
 - **Phase II:** Strongest in **Infectious / Immune (`0.7120`, $n=421$)**, **Other / Rare (`0.6814`, $n=133$)**, **Metabolic / Endocrine (`0.6537`, $n=153$)**, and **Oncology (`0.6466`, $n=649$)**.
+
+Auto-extracted **Phase III retrospective biological case studies** highlight how Murshid804 couples mechanistic target/safety evidence with interpretable risk attribution:
+
+| NCT ID | Outcome | $P(\text{Pass})$ | Therapeutic Area | Targets | Safety Liab. | Genetic Match | Kev Primary Risk Scale |
+|---|---:|---:|---|---|---:|---:|---|
+| `NCT02488525` | FAIL (0) | 0.200 | Cardiovascular | `EDNRA, EDNRB` | 25 | 0.76 | `scale5_clinical_genetics_recruitment` |
+| `NCT02785939` | FAIL (0) | 0.201 | Oncology | `TUBA1A, TUBA3C, TUBA4A` | 0 | 0.31 | `scale2_target_engagement` |
+| `NCT02775006` | FAIL (0) | 0.203 | Oncology | `TUBA1A, TUBA3C, TUBA4A` | 0 | 0.31 | `scale2_target_engagement` |
+| `NCT02305381` | PASS (1) | 0.948 | Metabolic / Endocrine | `GLP1R` | 2 | 0.78 | `low_risk` |
+| `NCT03136484` | PASS (1) | 0.946 | Metabolic / Endocrine | `GLP1R, SLC5A2` | 2 | 0.78 | `low_risk` |
+| `NCT02607865` | PASS (1) | 0.945 | Metabolic / Endocrine | `GLP1R` | 2 | 0.78 | `low_risk` |
+
+Notably, Murshid804 flagged cardiovascular failure `NCT02488525` (`EDNRA/EDNRB`, 25 Open Targets organ safety liabilities) and oncology tubulin failures `NCT02785939` / `NCT02775006` (weak disease-genetic match `0.31`, flagged at `scale2_target_engagement`), while confidently clearing modern cardiometabolic `GLP1R` / `SLC5A2` successes (`P = 0.945–0.948`, genetic match `0.78`, `low_risk`).
 
 ### 2.5 Blind Labeler Validation and Uncontaminated Prospective Generalization (2021–2025)
 
@@ -110,10 +123,10 @@ Before deploying automated outcome labeling on post-2021 trials, we blindly audi
 - **Tier 2 (Local `Kev-4B` on PubMed & ambiguous stops):** **`95.92%` accuracy**, `87.50%` precision, **Cohen's $\kappa = 0.8506$** (`49/627`).
 - **Combined Tier 1 + Tier 2:** **`95.60%` accuracy (`174/182`)**, `90.32%` precision, `0.8750` F1, **Cohen's $\kappa = 0.8484$**.
 
-Deploying this validated pipeline on fresh ClinicalTrials.gov v2 interventional small-molecule trials started in **2021–2025** ($0\%$ overlap with TOP's $11{,}601$ NCT IDs) and evaluating frozen **pre-2014-trained** models across a **10+ year temporal gap** reveals a striking divergence (**Figure 5a**):
-- **Zero-shot LLM collapse:** On uncontaminated **2021–2025 Phase II** trials ($n = 119$, $\pi = 0.269$; with 86 COVID-19/administrative stops cleanly right-censored), zero-shot `Kev-4B` dropped from `0.5861` (pre-2021 TOP) to **0.4429 ROC-AUC** (below random chance).
+Deploying this validated pipeline on fresh ClinicalTrials.gov v2 interventional small-molecule trials started in **2021–2025** ($N = 322$ labeled trials across Phases I–III; $0\%$ overlap with TOP's $11{,}601$ NCT IDs) and evaluating frozen **pre-2014-trained** models across a **10+ year temporal gap** reveals a striking divergence (**Figure 5a**):
+- **Zero-shot LLM collapse:** On uncontaminated **2021–2025 Phase II** trials ($N = 119$, $\pi = 0.269$; with 86 COVID-19/administrative stops cleanly right-censored), zero-shot `Kev-4B` dropped from `0.5861` (pre-2021 TOP) to **0.4429 ROC-AUC** (below random chance).
 - **Zero temporal decay for grounded 5-scale biology:** Murshid804's frozen 5-scale biological model achieved **0.6458 ROC-AUC** (`+0.0179` over Mol+Clinical `0.6279`, **PR-AUC `0.4538` = $1.69\times$ base rate**), significantly outperforming zero-shot `Kev-4B` by **$+20.29\%$ ROC-AUC** (DeLong **$p = 0.0257$**).
-- **2021–2025 Phase III prospective trials:** Grounded 5-scale biology achieved **0.7024 ROC-AUC** (**PR-AUC `0.7545`**) versus `0.6159` for zero-shot `Kev-4B` (`+8.65%` ROC-AUC). *(Phase I 2021–2025 remained underpowered due to sparse early-phase outcome reporting, $p = 0.599$.)*
+- **2021–2025 Phase III prospective trials ($N = 171$):** Grounded 5-scale biology achieved **0.7024 ROC-AUC** (**PR-AUC `0.7545`**) versus `0.6159` for zero-shot `Kev-4B` (`+8.65%` ROC-AUC, DeLong $p = 0.1174$). *(2021–2025 Phase I, $N = 32$, remained underpowered due to sparse early-phase outcome reporting, $p = 0.5986$.)*
 - *[PENDING: LoRA `Clinical-Kev-4B` prospective 2021–2025 comparison to be inserted upon completion of training.]*
 
 ---

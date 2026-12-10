@@ -84,8 +84,32 @@ Phase III (1,146, 0.750) & Published HINT~\cite{fu2022hint} & -- & 0.723 & 0.847
 \label{fig:crossphase}
 \end{figure}
 
-\subsection{Multiscale Biological Ablation, Triage, and Therapeutic-Area Subgroups}
+\subsection{Multiscale Biological Ablation, Triage, Subgroups, and Case Studies}
 On Phase II ($N = 6{,}105$), cumulative addition of Scales 2--5 yields strictly monotonic PR-AUC gains ($0.6948 \to 0.6951 \to 0.6968 \to 0.6979 \to 0.7065 \to 0.7079$; Figure~\ref{fig:bio}a). Across phases, \texttt{Kev-4B} independently identifies \texttt{scale2\_target\_engagement} as the dominant failure risk peaking in Phase II (56.9\%, $941/1{,}654$; Figure~\ref{fig:bio}b), matching real pharmaceutical attrition. While scalar LLM fusion consistently received weight 0.00 across all phases, stacking \texttt{Kev-4B}'s five decomposed biological-scale scores lifted discrimination and calibration, enabling confidence-gated triage to reach \textbf{92.17\% accuracy (F1 = 0.9593)} on 30.1\% of Phase III trials and \textbf{80.28\% accuracy} on 21.8\% of Phase II trials (Figure~\ref{fig:triage}a--b). Subgroup stratification across six ICD-10 Therapeutic Areas confirms strong cross-indication generalization, reaching \textbf{0.7930 ROC-AUC} in Other/Rare and \textbf{0.7813 ROC-AUC / 0.9582 PR-AUC} in Metabolic/Endocrine Phase III trials (Figure~\ref{fig:triage}c).
+
+Retrospective biological case studies on held-out Phase III trials illustrate how Murshid804 integrates mechanistic biology with clinical risk attribution (Table~\ref{tab:cases}): it flagged failed cardiovascular trial \texttt{NCT02488525} ($P = 0.200$), targeting endothelin receptors \texttt{EDNRA/EDNRB} carrying 25 Open Targets organ safety liabilities, and failed oncology tubulin trials \texttt{NCT02785939} / \texttt{NCT02775006} ($P = 0.201$--$0.203$, weak genetic match $0.31$, attributed to \texttt{scale2\_target\_engagement}), while confidently clearing successful metabolic \texttt{GLP1R} / \texttt{SLC5A2} programs (\texttt{NCT02305381}, \texttt{NCT03136484}, \texttt{NCT02607865}; $P = 0.945$--$0.948$, genetic match $0.78$, 2 safety liabilities, \texttt{low\_risk}).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Representative held-out Phase III retrospective biological case studies.} Auto-extracted high-confidence true failures and true successes with mechanistic Scale 2--5 and System One \texttt{Kev-4B} attribution.}
+\label{tab:cases}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcrllrrl}
+\toprule
+NCT ID & Outcome & $P(\text{Pass})$ & Therapeutic Area & Target Genes & Safety Liab. & Genetic Match & Kev Primary Risk Scale \\
+\midrule
+\texttt{NCT02488525} & FAIL (0) & 0.200 & Cardiovascular & \texttt{EDNRA, EDNRB} & 25 & 0.76 & \texttt{scale5\_clinical\_genetics\_recruitment} \\
+\texttt{NCT02785939} & FAIL (0) & 0.201 & Oncology & \texttt{TUBA1A, TUBA3C, TUBA4A} & 0 & 0.31 & \texttt{scale2\_target\_engagement} \\
+\texttt{NCT02775006} & FAIL (0) & 0.203 & Oncology & \texttt{TUBA1A, TUBA3C, TUBA4A} & 0 & 0.31 & \texttt{scale2\_target\_engagement} \\
+\midrule
+\texttt{NCT02305381} & PASS (1) & 0.948 & Metabolic / Endocrine & \texttt{GLP1R} & 2 & 0.78 & \texttt{low\_risk} \\
+\texttt{NCT03136484} & PASS (1) & 0.946 & Metabolic / Endocrine & \texttt{GLP1R, SLC5A2} & 2 & 0.78 & \texttt{low\_risk} \\
+\texttt{NCT02607865} & PASS (1) & 0.945 & Metabolic / Endocrine & \texttt{GLP1R} & 2 & 0.78 & \texttt{low\_risk} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
 
 \begin{figure}[t]
 \centering
@@ -102,12 +126,12 @@ On Phase II ($N = 6{,}105$), cumulative addition of Scales 2--5 yields strictly 
 \end{figure}
 
 \subsection{Blind Labeler Validation and Prospective 2021--2025 Generalization}
-Blind validation of our automated outcome labeler against human-curated Phase I IQVIA labels ($N = 627$; Figure~\ref{fig:prosp}b) achieved \textbf{95.49\% accuracy ($\kappa = 0.8475$)} for Tier 1 deterministic rules, \textbf{95.92\% accuracy ($\kappa = 0.8506$)} for Tier 2 \texttt{Kev-4B} PubMed adjudication, and \textbf{95.60\% combined accuracy ($\kappa = 0.8484$, almost perfect agreement~\cite{landis1977measurement})}. On uncontaminated \textbf{2021--2025} ClinicalTrials.gov v2 cohorts (0\% overlap with TOP; frozen pre-2014 models; Figure~\ref{fig:prosp}a), zero-shot \texttt{Kev-4B} collapsed below chance in Phase II (ROC-AUC 0.4429), whereas Murshid804's grounded 5-scale biology achieved \textbf{0.6458 ROC-AUC} (DeLong $p = 0.0257$ vs.\ zero-shot LLM; $+1.87\%$ PR-AUC over Mol+Clinical) and \textbf{0.7024 ROC-AUC} (PR-AUC 0.7545) in 2021--2025 Phase III.
+Blind validation of our automated outcome labeler against human-curated Phase I IQVIA labels ($N = 627$; Figure~\ref{fig:prosp}b) achieved \textbf{95.49\% accuracy ($\kappa = 0.8475$)} for Tier 1 deterministic rules, \textbf{95.92\% accuracy ($\kappa = 0.8506$)} for Tier 2 \texttt{Kev-4B} PubMed adjudication, and \textbf{95.60\% combined accuracy ($\kappa = 0.8484$, almost perfect agreement~\cite{landis1977measurement})}. On uncontaminated \textbf{2021--2025} ClinicalTrials.gov v2 cohorts ($N = 322$ labeled trials total: $N=32$ Phase I, $N=119$ Phase II, $N=171$ Phase III; 0\% overlap with TOP; frozen pre-2014 models; Figure~\ref{fig:prosp}a), zero-shot \texttt{Kev-4B} collapsed below chance in Phase II (ROC-AUC 0.4429), whereas Murshid804's grounded 5-scale biology achieved \textbf{0.6458 ROC-AUC} (DeLong $p = 0.0257$ vs.\ zero-shot LLM; $+1.87\%$ PR-AUC over Mol+Clinical) and \textbf{0.7024 ROC-AUC} (PR-AUC 0.7545, vs.\ 0.6159 zero-shot LLM, $p = 0.1174$) in 2021--2025 Phase III; Phase I ($N=32$) remained underpowered ($p = 0.5986$).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{fig5_temporal_generalization_and_labeler.pdf}
-\caption{\textbf{Uncontaminated 2021--2025 prospective generalization and blind labeler audit.} \textbf{a}, Frozen pre-2014 models evaluated on post-2021 cohorts showing zero-shot LLM collapse vs.\ grounded 5-scale biological stability ($p=0.0257$ in Phase II). \textbf{b}, Blind inter-rater agreement against IQVIA human labels ($\kappa = 0.8484$).}
+\caption{\textbf{Uncontaminated 2021--2025 prospective generalization and blind labeler audit.} \textbf{a}, Frozen pre-2014 models evaluated on post-2021 cohorts showing zero-shot LLM collapse vs.\ grounded 5-scale biological stability ($p=0.0257$ in Phase II, $N=119$; Phase III $N=171$). \textbf{b}, Blind inter-rater agreement against IQVIA human labels ($\kappa = 0.8484$).}
 \label{fig:prosp}
 \end{figure}
 
