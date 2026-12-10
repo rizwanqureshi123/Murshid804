@@ -361,6 +361,41 @@ class TestOutcomeLabeling(unittest.TestCase):
         self.assertIsNone(r300.label)
         self.assertEqual(r300.censor_status, "admin_censored")
 
+        # Terminated trial sharing a drug MUST remain label=0 (never overwritten by phase progression)
+        term_row = {
+            "nctid": "NCT100",
+            "status": "terminated",
+            "why_stop": "Unacceptable dose-limiting toxicity",
+            "phase": "phase 1",
+            "drugs": "['osimertinib']",
+            "diseases": "['lung cancer']",
+            "start_date": "2019-01",
+        }
+        r_term = resolve_trial_outcome_tier1(term_row, prog)
+        self.assertEqual(r_term.label, 0)
+        self.assertEqual(r_term.reason, "why_stopped_efficacy_or_safety_failure")
+
+        # Backbone drug + generic cancer word must NOT falsely link unrelated experimental drug
+        backbone_rows = [
+            {
+                "nctid": "NCT501",
+                "status": "completed",
+                "phase": "phase 1",
+                "drugs": "['novel_agent_xyz', 'paclitaxel']",
+                "diseases": "['breast cancer']",
+                "start_date": "2019-01",
+            },
+            {
+                "nctid": "NCT502",
+                "status": "completed",
+                "phase": "phase 2",
+                "drugs": "['paclitaxel']",
+                "diseases": "['ovarian cancer']",
+                "start_date": "2021-01",
+            },
+        ]
+        self.assertNotIn("NCT501", detect_phase_progressions(backbone_rows))
+
     def test_label_extended_trials_cli(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)

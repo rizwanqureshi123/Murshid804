@@ -154,46 +154,91 @@ def classify_why_stopped(why_stopped: str) -> Tuple[Optional[int], str]:
     return None, "why_stopped_ambiguous"
 
 
+_GENERIC_DISEASE_STOPWORDS = {
+    "cancer", "cancers", "carcinoma", "carcinomas", "tumor", "tumors", "tumour", "tumours",
+    "neoplasm", "neoplasms", "disease", "diseases", "syndrome", "syndromes", "disorder",
+    "disorders", "solid", "advanced", "metastatic", "recurrent", "refractory", "relapsed",
+    "stage", "patients", "adult", "adults", "chronic", "acute", "primary", "secondary",
+    "malignant", "malignancy", "malignancies", "unspecified", "locally", "unresectable",
+    "newly", "diagnosed", "treated", "untreated", "type", "cell", "cells",
+}
+
+_BACKBONE_DRUGS = {
+    "placebo", "saline", "normal saline", "sodium chloride", "dextrose", "water",
+    "dexamethasone", "prednisone", "prednisolone", "methylprednisolone", "hydrocortisone",
+    "cyclophosphamide", "paclitaxel", "docetaxel", "carboplatin", "cisplatin", "oxaliplatin",
+    "fluorouracil", "5-fluorouracil", "gemcitabine", "doxorubicin", "epirubicin", "etoposide",
+    "methotrexate", "vincristine", "vinblastine", "capecitabine", "fludarabine", "irinotecan",
+    "temozolomide", "bendamustine", "cytarabine", "leucovorin", "filgrastim", "pegfilgrastim",
+    "rituximab", "bevacizumab", "pembrolizumab", "nivolumab", "atezolizumab", "ipilimumab",
+    "durvalumab", "trastuzumab", "cetuximab", "lenalidomide", "bortezomib", "radiation",
+    "radiotherapy", "chemotherapy", "standard of care", "best supportive care", "aspirin",
+    "metformin", "atorvastatin", "insulin", "heparin", "enoxaparin", "warfarin",
+}
+
+
 def _disease_key_tokens(diseases_text: str) -> set:
-    return set(_WORD_RE.findall((diseases_text or "").lower()))
+    toks = set(_WORD_RE.findall((diseases_text or "").lower()))
+    specific = toks - _GENERIC_DISEASE_STOPWORDS
+    return specific if specific else toks
+
+
+def _disease_overlap_strong(dis_a: set, dis_b: set) -> bool:
+    if not dis_a or not dis_b:
+        return False
+    inter = len(dis_a & dis_b)
+    if inter == 0:
+        return False
+    union = len(dis_a | dis_b)
+    return (inter / union) >= 0.5 or inter >= 2
 
 
 def detect_phase_progressions(rows: Sequence[Dict[str, Any]]) -> Dict[str, str]:
-    """Detect trials whose drug + disease pair progressed to a higher phase later.
+    """Detect trials whose investigational drug + specific disease progressed to a higher phase later.
 
-    Returns `{nctid: progressing_later_nctid}` for trials that clearly advanced.
+    Enforces:
+      1. Strict temporal ordering (`yr_a` and `yr_b` both known, with `yr_b >= yr_a`).
+      2. Non-backbone investigational drug match (avoids false matches via chemotherapy
+         backbones like paclitaxel/cyclophosphamide or placebo in combination trials).
+      3. Specific indication overlap (Jaccard >= 0.5 after removing generic terms like `cancer`).
     """
-    # Index trials by normalized drug name
-    drug_index: Dict[str, List[Tuple[str, float, Optional[int], set]]] = {}
+    drug_index: Dict[str, List[Tuple[str, float, int, set, set]]] = {}
     for row in rows:
         nctid = str(row.get("nctid") or "").strip()
         phase_rank = parse_phase_rank(str(row.get("phase") or ""))
-        if not nctid or phase_rank is None:
-            continue
         start_yr = parse_year(str(row.get("start_date") or row.get("start_year") or ""))
+        if not nctid or phase_rank is None or start_yr is None:
+            continue
         dis_toks = _disease_key_tokens(str(row.get("diseases") or ""))
-        drugs = normalize_drug_names(str(row.get("drugs") or ""))
-        for drug in drugs:
-            drug_index.setdefault(drug, []).append((nctid, phase_rank, start_yr, dis_toks))
+        drugs = set(normalize_drug_names(str(row.get("drugs") or "")))
+        if not drugs:
+            continue
+        investigational = drugs - _BACKBONE_DRUGS
+        key_drugs = investigational if investigational else drugs
+        for drug in key_drugs:
+            drug_index.setdefault(drug, []).append((nctid, phase_rank, start_yr, dis_toks, key_drugs))
 
     progressed: Dict[str, str] = {}
-    for drug, entries in drug_index.items():
+    for _drug, entries in drug_index.items():
         if len(entries) < 2:
             continue
-        for nct_a, rank_a, yr_a, dis_a in entries:
+        for nct_a, rank_a, yr_a, dis_a, drugs_a in entries:
             if nct_a in progressed or rank_a >= 3.5:
                 continue
-            for nct_b, rank_b, yr_b, dis_b in entries:
+            for nct_b, rank_b, yr_b, dis_b, drugs_b in entries:
                 if nct_b == nct_a:
                     continue
                 # Must advance by at least 0.5 phase (e.g., Phase I -> Phase II)
                 if rank_b < rank_a + 0.5:
                     continue
-                # Temporal order check when years exist
-                if yr_a is not None and yr_b is not None and yr_b < yr_a:
+                # Strict temporal ordering within a plausible clinical window (0 to 10 years)
+                if yr_b < yr_a or (yr_b - yr_a) > 10:
                     continue
-                # Indication overlap check
-                if dis_a and dis_b and len(dis_a & dis_b) == 0:
+                # All investigational drugs in Trial A must be present in Trial B
+                if not drugs_a.issubset(drugs_b):
+                    continue
+                # Strong specific disease overlap
+                if not _disease_overlap_strong(dis_a, dis_b):
                     continue
                 progressed[nct_a] = nct_b
                 break
@@ -352,45 +397,8 @@ def resolve_trial_outcome_tier1(
             start_year=start_year,
         )
 
-    # 2. Cross-trial phase progression (strong positive surrogate)
-    if nctid in progressed_map:
-        return TrialOutcomeLabel(
-            nctid=nctid,
-            label=1,
-            soft_label=1.0,
-            tier="tier1_verified",
-            reason=f"phase_progression_to:{progressed_map[nctid]}",
-            sample_weight=1.0,
-            censor_status="observed",
-            start_year=start_year,
-        )
-
-    # 3. Posted primary endpoint p-values from ClinicalTrials.gov v2 resultsSection
-    if pvals:
-        min_p = min(pvals)
-        if min_p < 0.05:
-            return TrialOutcomeLabel(
-                nctid=nctid,
-                label=1,
-                soft_label=1.0,
-                tier="tier1_verified",
-                reason=f"ctgov_primary_pvalue_significant:{min_p:.4g}",
-                sample_weight=1.0,
-                censor_status="observed",
-                start_year=start_year,
-            )
-        return TrialOutcomeLabel(
-            nctid=nctid,
-            label=0,
-            soft_label=0.0,
-            tier="tier1_verified",
-            reason=f"ctgov_primary_pvalue_nonsignificant:{min_p:.4g}",
-            sample_weight=1.0,
-            censor_status="observed",
-            start_year=start_year,
-        )
-
-    # 4. Terminated / Withdrawn / Suspended -> inspect whyStopped carefully
+    # 2. Terminated / Withdrawn / Suspended -> MUST run before phase progression so a stopped
+    #    trial is never mislabeled as a pass via another trial sharing a drug!
     if any(tok in status for tok in ("terminated", "withdrawn", "suspended")):
         lbl, reason = classify_why_stopped(why_stop)
         if lbl == 0:
@@ -423,6 +431,49 @@ def resolve_trial_outcome_tier1(
             reason=reason,
             sample_weight=0.0,
             censor_status="ambiguous_termination",
+            start_year=start_year,
+        )
+
+    # 3. Posted primary endpoint p-values from ClinicalTrials.gov v2 resultsSection
+    phase_rank = parse_phase_rank(str(row.get("phase") or ""))
+    if pvals:
+        min_p = min(pvals)
+        if min_p < 0.05:
+            return TrialOutcomeLabel(
+                nctid=nctid,
+                label=1,
+                soft_label=1.0,
+                tier="tier1_verified",
+                reason=f"ctgov_primary_pvalue_significant:{min_p:.4g}",
+                sample_weight=1.0,
+                censor_status="observed",
+                start_year=start_year,
+            )
+        # In Phase II/III efficacy trials, p >= 0.05 is a clear primary-endpoint miss;
+        # in Phase I (safety/PK), non-significant p-values can reflect safe non-inferiority,
+        # so defer to Tier-2 Kev/PubMed adjudication instead of forcing a negative label.
+        if phase_rank is None or phase_rank >= 1.5:
+            return TrialOutcomeLabel(
+                nctid=nctid,
+                label=0,
+                soft_label=0.0,
+                tier="tier1_verified",
+                reason=f"ctgov_primary_pvalue_nonsignificant:{min_p:.4g}",
+                sample_weight=1.0,
+                censor_status="observed",
+                start_year=start_year,
+            )
+
+    # 4. Cross-trial phase progression (ONLY for completed trials!)
+    if "completed" in status and nctid in progressed_map:
+        return TrialOutcomeLabel(
+            nctid=nctid,
+            label=1,
+            soft_label=1.0,
+            tier="tier1_verified",
+            reason=f"phase_progression_to:{progressed_map[nctid]}",
+            sample_weight=1.0,
+            censor_status="observed",
             start_year=start_year,
         )
 

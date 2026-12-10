@@ -124,6 +124,7 @@ def adjudicate_tier2_with_kev(
             "phase": row.get("phase", ""),
             "status": ct_rec.get("overall_status") or row.get("status", ""),
             "why_stopped": ct_rec.get("why_stopped") or row.get("why_stop", ""),
+            "primary_pvalues": ct_rec.get("primary_pvalues") or [],
             "diseases": row.get("diseases", ""),
             "drugs": row.get("drugs", ""),
             "linked_pubmed_abstracts": abstracts[:2],
