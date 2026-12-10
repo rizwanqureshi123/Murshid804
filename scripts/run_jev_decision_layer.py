@@ -312,6 +312,19 @@ def main() -> None:
                             confidences=meta_confs,
                             bootstrap=args.bootstrap,
                         )
+                        (args.output_dir / "test_stack_probs.json").write_text(
+                            json.dumps(
+                                {
+                                    "nctids": [r["nctid"] for r in test_rows],
+                                    "labels": test_labels,
+                                    "murshid_probs": [round(float(x), 6) for x in test_p_hint],
+                                    "kev_hybrid_probs": [round(float(x), 6) for x in test_p_jev_cal],
+                                    "stack_probs": [round(float(x), 6) for x in meta_probs],
+                                },
+                                indent=2,
+                            ),
+                            encoding="utf-8",
+                        )
                 except ImportError:
                     pass
     finally:

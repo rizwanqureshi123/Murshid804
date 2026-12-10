@@ -55,6 +55,11 @@ from murshid804.protein_hint_v2 import (
     extract_trial_prior_vector,
     select_validation_f1_threshold,
 )
+from murshid804.protocol_enrichment import (
+    PROTOCOL_FEATURE_NAMES,
+    compute_train_sponsor_priors,
+    extract_protocol_feature_vector,
+)
 
 
 def load_rows(path: Path) -> List[Dict[str, str]]:
@@ -169,6 +174,18 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Optional external held-out test CSV (e.g. Stage 4 tier1_verified_trials.csv) instead of phase_<PHASE>_test.csv",
     )
+    parser.add_argument(
+        "--protocol-cache",
+        type=Path,
+        default=None,
+        help="Optional ctgov_v2_protocol_cache.json from build_protocol_enrichment.py (auto-detected if present).",
+    )
+    parser.add_argument(
+        "--protocol-embeddings",
+        type=Path,
+        default=None,
+        help="Optional nctid2protocol_pubmedbert.pkl from build_protocol_enrichment.py (auto-detected if present).",
+    )
     parser.add_argument("--svd-dim", type=int, default=16)
     parser.add_argument("--bootstrap", type=int, default=1000)
     parser.add_argument("--output-dir", type=Path, default=None)
@@ -204,6 +221,12 @@ def main() -> None:
     gnn_dir = args.gnn_dir or (
         PROJECT_DIR / "results" / "multiseed" / f"protein_hint_v2_phase_{args.phase}"
     )
+    proto_cache_path = args.protocol_cache or (
+        PROJECT_DIR / "results" / "protocol_cache" / "ctgov_v2_protocol_cache.json"
+    )
+    proto_emb_path = args.protocol_embeddings or (
+        PROJECT_DIR / "results" / "protocol_cache" / "nctid2protocol_pubmedbert.pkl"
+    )
 
     print(f"Phase {args.phase} splits: train={len(train_rows)}, valid={len(valid_rows)}, test={len(test_rows)}")
 
@@ -215,12 +238,31 @@ def main() -> None:
     prot_embs, prot_dim = load_trial_protein_embeddings(prot_pkl) if prot_pkl.exists() else ({}, 0)
     protein_meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
     ms_data = json.loads(ms_path.read_text(encoding="utf-8")) if ms_path.exists() else {}
+    protocol_cache = json.loads(proto_cache_path.read_text(encoding="utf-8")) if proto_cache_path.exists() else {}
+    protocol_embs: Dict[str, Any] = {}
+    if proto_emb_path.exists():
+        with proto_emb_path.open("rb") as stream:
+            protocol_embs = pickle.load(stream)
+
+    has_protocol_scale = bool(protocol_cache) and (
+        sum(1 for r in train_rows if r["nctid"] in protocol_cache) >= 0.5 * max(len(train_rows), 1)
+    )
+    if has_protocol_scale:
+        print(
+            f"Loaded Scale 5+ pre-start protocol metadata: {len(protocol_cache):,} trials | "
+            f"protocol PubMedBERT embeddings: {len(protocol_embs):,}"
+        )
 
     # Fit train-only Bayesian priors (zero test leakage)
     target_priors = compute_train_target_priors(
         [r["nctid"] for r in train_rows], y_tr.tolist(), protein_meta, smoothing_m=5.0
     )
     icd_priors = compute_train_icd_priors(train_rows, smoothing_m=10.0)
+    sponsor_priors = (
+        compute_train_sponsor_priors(train_rows, protocol_cache, smoothing_m=8.0)
+        if has_protocol_scale
+        else {}
+    )
 
     def build_blocks(rows: List[Dict[str, str]]):
         s1_physc = np.array([extract_rdkit_physchem_features(r.get("smiless", "")) for r in rows], dtype=np.float32)
@@ -261,16 +303,35 @@ def main() -> None:
         s5_text = np.stack(
             [protocol_mean_embedding(r.get("criteria", ""), sentence2vec) for r in rows], axis=0
         )
-        return s1_physc, s1_fp, s2_prior, s2_esm, s3_pathway, s4_safety, s5_genetics, s5_clin, s5_text
+        s5p_struct = np.array(
+            [extract_protocol_feature_vector(r["nctid"], protocol_cache, sponsor_priors) for r in rows],
+            dtype=np.float32,
+        )
+        if protocol_embs:
+            sample_vec = next(iter(protocol_embs.values()))
+            pdim = int(np.asarray(sample_vec).reshape(-1).shape[0])
+            s5p_text = np.stack(
+                [
+                    np.asarray(protocol_embs[r["nctid"]], dtype=np.float32).reshape(-1)
+                    if r["nctid"] in protocol_embs
+                    else np.zeros(pdim, dtype=np.float32)
+                    for r in rows
+                ],
+                axis=0,
+            )
+        else:
+            s5p_text = np.zeros((len(rows), 1), dtype=np.float32)
+        return s1_physc, s1_fp, s2_prior, s2_esm, s3_pathway, s4_safety, s5_genetics, s5_clin, s5_text, s5p_struct, s5p_text
 
     tr_b = build_blocks(train_rows)
     va_b = build_blocks(valid_rows)
     te_b = build_blocks(test_rows)
 
-    # Train-only SVD compression for high-dim Morgan, ESM-2, and PubMedBERT blocks
+    # Train-only SVD compression for high-dim Morgan, ESM-2, PubMedBERT, and Protocol blocks
     fp_tr, (fp_va, fp_te) = fit_svd_transform(tr_b[1], [va_b[1], te_b[1]], args.svd_dim)
     esm_tr, (esm_va, esm_te) = fit_svd_transform(tr_b[3], [va_b[3], te_b[3]], args.svd_dim)
     txt_tr, (txt_va, txt_te) = fit_svd_transform(tr_b[8], [va_b[8], te_b[8]], args.svd_dim)
+    ptxt_tr, (ptxt_va, ptxt_te) = fit_svd_transform(tr_b[10], [va_b[10], te_b[10]], max(args.svd_dim, 24))
 
     scale_blocks = {
         "S1_mol": (
@@ -295,6 +356,12 @@ def main() -> None:
             np.hstack([te_b[7], txt_te]),
             SCALE5_CLINICAL_NAMES + [f"s5_pubmed_svd_{i}" for i in range(txt_tr.shape[1])],
         ),
+        "S5p_proto": (
+            np.hstack([tr_b[9], ptxt_tr]),
+            np.hstack([va_b[9], ptxt_va]),
+            np.hstack([te_b[9], ptxt_te]),
+            PROTOCOL_FEATURE_NAMES + [f"s5p_proto_pubmed_svd_{i}" for i in range(ptxt_tr.shape[1])],
+        ),
     }
 
     def concat_scales(keys: Sequence[str]):
@@ -311,8 +378,16 @@ def main() -> None:
         ("GBDT + Scale 4 (+Safety/LoF)", ["S1_mol", "S5_clin", "S2_prot", "S3_path", "S4_safe"]),
         ("GBDT Scales 1-5 (All Biology)", ["S1_mol", "S5_clin", "S2_prot", "S3_path", "S4_safe", "S5_gen"]),
     ]
+    if has_protocol_scale:
+        ablation_configs.append(
+            (
+                "GBDT Scales 1-5 + Protocol Design (Scale 5+)",
+                ["S1_mol", "S5_clin", "S2_prot", "S3_path", "S4_safe", "S5_gen", "S5p_proto"],
+            )
+        )
 
     reports: Dict[str, Dict[str, Any]] = {}
+    ablation_test_probs: Dict[str, List[float]] = {}
     full_va_probs = None
     full_te_probs = None
     full_hgb = None
@@ -329,6 +404,7 @@ def main() -> None:
             compute_binary_metrics_pure(y_te.tolist(), p_te.tolist(), threshold=val_thr)["f1_at_0_5"], 4
         )
         reports[label_name] = rep
+        ablation_test_probs[label_name] = [round(float(x), 6) for x in p_te.tolist()]
         if label_name.startswith("GBDT Scales 1-5"):
             full_va_probs, full_te_probs, full_hgb, full_X_va, full_names = p_va, p_te, hgb, X_va, names
 
@@ -373,6 +449,9 @@ def main() -> None:
                 compute_binary_metrics_pure(y_te.tolist(), p_te_gnn.tolist(), threshold=gnn_thr)["f1_at_0_5"], 4
             )
             reports[f"Protein-HINT v2 ({len(test_sig_files)}-seed ens)"] = gnn_rep
+            ablation_test_probs[f"Protein-HINT v2 ({len(test_sig_files)}-seed ens)"] = [
+                round(float(x), 6) for x in p_te_gnn.tolist()
+            ]
 
             # Convex fusion (strictly fitted on validation split)
             w_gnn, val_brier = fit_convex_fusion_weight(
@@ -393,6 +472,9 @@ def main() -> None:
                 compute_binary_metrics_pure(y_te.tolist(), hybrid_te_probs.tolist(), threshold=hyb_thr)["f1_at_0_5"], 4
             )
             reports["Murshid804 Hybrid (v2 + 5-Scale GBDT)"] = hyb_rep
+            ablation_test_probs["Murshid804 Hybrid (v2 + 5-Scale GBDT)"] = [
+                round(float(x), 6) for x in hybrid_te_probs.tolist()
+            ]
 
             # Export enriched hybrid signals for local Kev / TypeSafe Jev decision layer
             def export_signals(rows, probs, agg_map, out_file: Path):
@@ -439,9 +521,20 @@ def main() -> None:
         export_gbdt_signals(valid_rows, full_va_probs, out_dir / "valid_hybrid_signals.json")
         export_gbdt_signals(test_rows, full_te_probs, out_dir / "test_hybrid_signals.json")
 
-    # Save full report & markdown table
+    # Save full report, per-trial test probabilities (for DeLong tests), & markdown table
     (out_dir / "multiscale_hybrid_report.json").write_text(
         json.dumps({"reports": reports, "top_validation_features": perm_top}, indent=2), encoding="utf-8"
+    )
+    (out_dir / "ablation_test_probs.json").write_text(
+        json.dumps(
+            {
+                "nctids": [r["nctid"] for r in test_rows],
+                "labels": y_te.tolist(),
+                "probs": ablation_test_probs,
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
     )
 
     lines = [

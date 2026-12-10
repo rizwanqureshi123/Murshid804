@@ -555,5 +555,143 @@ class TestMultiscaleHybridHelpers(unittest.TestCase):
         self.assertAlmostEqual(agg["N_TEST"]["gnn_prob_std"], 0.10, places=4)
 
 
+class TestProtocolEnrichmentAndKevLoRA(unittest.TestCase):
+    def test_prestart_protocol_zero_leakage_and_kev_jsonl(self):
+        from murshid804.protocol_enrichment import (
+            PROTOCOL_FEATURE_NAMES,
+            build_prestart_protocol_text,
+            compute_train_sponsor_priors,
+            extract_prestart_protocol_record,
+            extract_protocol_feature_vector,
+        )
+
+        study = {
+            "protocolSection": {
+                "identificationModule": {"nctId": "NCT888", "briefTitle": "Study of Drug X"},
+                "statusModule": {"overallStatus": "TERMINATED", "whyStopped": "Lack of efficacy"},
+                "sponsorCollaboratorsModule": {
+                    "leadSponsor": {"name": "AstraZeneca", "class": "INDUSTRY"}
+                },
+                "oversightModule": {"oversightHasDmc": True},
+                "designModule": {
+                    "designInfo": {
+                        "allocation": "RANDOMIZED",
+                        "interventionModel": "PARALLEL",
+                        "primaryPurpose": "TREATMENT",
+                        "maskingInfo": {"masking": "DOUBLE"},
+                    }
+                },
+                "armsInterventionsModule": {
+                    "armGroups": [{"type": "EXPERIMENTAL"}, {"type": "PLACEBO_COMPARATOR"}]
+                },
+                "outcomesModule": {
+                    "primaryOutcomes": [{"measure": "Progression-Free Survival"}],
+                    "secondaryOutcomes": [{"measure": "Overall Survival"}],
+                },
+                "eligibilityModule": {"healthyVolunteers": False, "minimumAge": "18 Years", "sex": "ALL"},
+                "contactsLocationsModule": {
+                    "locations": [{"country": "United States"}, {"country": "Germany"}]
+                },
+                "descriptionModule": {"briefSummary": "Randomized Phase 2 oncology trial."},
+            },
+            "resultsSection": {"outcomeMeasuresModule": {"outcomeMeasures": [{"pValue": "0.99"}]}},
+        }
+        rec = extract_prestart_protocol_record(study)
+        # Strictly zero post-start outcome leakage
+        for forbidden in ("overall_status", "why_stopped", "resultsSection", "pValue"):
+            self.assertNotIn(forbidden, rec)
+        self.assertEqual(rec["allocation"], "RANDOMIZED")
+        self.assertTrue(rec["has_control_arm"])
+        self.assertEqual(rec["num_countries"], 2)
+
+        txt = build_prestart_protocol_text(rec)
+        self.assertIn("Progression-Free Survival", txt)
+        self.assertNotIn("TERMINATED", txt)
+
+        cache = {"NCT888": rec, "NCT889": rec}
+        sp_priors = compute_train_sponsor_priors(
+            [{"nctid": "NCT888", "label": "1"}, {"nctid": "NCT889", "label": "1"}],
+            cache,
+            smoothing_m=2.0,
+        )
+        vec = extract_protocol_feature_vector("NCT888", cache, sp_priors)
+        self.assertEqual(len(vec), len(PROTOCOL_FEATURE_NAMES))
+        self.assertEqual(vec[0], 1.0)  # randomized
+        self.assertEqual(vec[1], 1.0)  # double-blinded
+
+        sys.path.insert(0, str(PROJECT_DIR / "scripts"))
+        from prepare_kev_lora_dataset import build_kev_record
+
+        kev_rec = build_kev_record(
+            row={"nctid": "NCT888", "phase": "phase 2", "diseases": "['lung cancer']", "drugs": "['drug x']", "label": "1"},
+            protein_meta=[{"uniprot_id": "P00533", "gene_symbol": "EGFR"}],
+            ms_dossier={"scale5_genetic_disease_match": 0.85},
+            protocol_rec=rec,
+        )
+        self.assertIn("state", kev_rec)
+        self.assertIn("scale5_prestart_protocol", kev_rec["state"])
+        self.assertTrue(kev_rec["questions"]["trial_pass"]["label"])
+        self.assertEqual(kev_rec["questions"]["decision"]["label"], "PASS")
+
+
+class TestStatsAndSubgroups(unittest.TestCase):
+    def test_delong_bootstrap_ta_and_case_studies(self):
+        from murshid804.stats_and_plots import (
+            classify_therapeutic_area,
+            delong_roc_test,
+            evaluate_therapeutic_area_subgroups,
+            extract_clinical_case_studies,
+            paired_bootstrap_delta,
+            prevalence_normalized_pr_auc,
+        )
+
+        y = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        p_weak = [0.51, 0.49, 0.52, 0.48, 0.53, 0.47, 0.54, 0.46, 0.55, 0.45,
+                  0.50, 0.51, 0.49, 0.52, 0.48, 0.53, 0.47, 0.54, 0.46, 0.50]
+        p_strong = [0.95, 0.92, 0.88, 0.85, 0.80, 0.78, 0.75, 0.72, 0.70, 0.68,
+                    0.10, 0.12, 0.15, 0.18, 0.22, 0.25, 0.28, 0.30, 0.32, 0.35]
+
+        dl = delong_roc_test(y, p_weak, p_strong)
+        self.assertGreater(dl["auc_b"], 0.95)
+        self.assertGreater(dl["delta_auc"], 0.40)
+        self.assertLess(dl["p_value"], 0.001)
+        self.assertEqual(dl["significance"], "***")
+
+        dl_same = delong_roc_test(y, p_strong, p_strong)
+        self.assertEqual(dl_same["delta_auc"], 0.0)
+        self.assertEqual(dl_same["p_value"], 1.0)
+
+        bs = paired_bootstrap_delta(y, p_weak, p_strong, n_boot=100, seed=7)
+        self.assertGreater(bs["pr_auc"]["delta"], 0.3)
+        self.assertLess(bs["brier_score"]["delta"], -0.1)
+
+        self.assertAlmostEqual(prevalence_normalized_pr_auc(0.75, 0.50), 0.50, places=4)
+        self.assertEqual(classify_therapeutic_area("[['C34.9']]"), "Oncology")
+        self.assertEqual(classify_therapeutic_area("[['G30.9']]"), "Neurology / CNS")
+        self.assertEqual(classify_therapeutic_area("[['I10']]"), "Cardiovascular")
+        self.assertEqual(classify_therapeutic_area("[['E11.9']]"), "Metabolic / Endocrine")
+
+        rows = [
+            {"nctid": f"NCT{i}", "label": str(lbl), "icdcodes": "[['C34.9']]", "diseases": "['lung cancer']", "drugs": "['drug']"}
+            for i, lbl in enumerate(y)
+        ]
+        ta_rep = evaluate_therapeutic_area_subgroups(rows, p_strong, min_n=10)
+        self.assertIn("Oncology", ta_rep)
+        self.assertGreater(ta_rep["Oncology"]["roc_auc"], 0.95)
+
+        cases = extract_clinical_case_studies(
+            rows=rows,
+            probs=p_strong,
+            protein_meta={f"NCT{i}": [{"gene_symbol": "EGFR"}] for i in range(len(y))},
+            multiscale_data={
+                f"NCT{i}": {"dossier": {"scale4_safety_liability_count": 2, "scale5_genetic_disease_match": 0.9}}
+                for i in range(len(y))
+            },
+            top_k=3,
+        )
+        self.assertEqual(len(cases["high_confidence_true_failures"]), 3)
+        self.assertEqual(len(cases["high_confidence_true_successes"]), 3)
+
+
 if __name__ == "__main__":
     unittest.main()
