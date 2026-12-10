@@ -282,7 +282,11 @@ def generate_fig6(out_dir: Path, audit_by_phase: Dict[str, Any], pooled_onc: Dic
     colors = {"phase_I": "#E69F00", "phase_II": "#0072B2", "phase_III": "#009E73"}
     for pk, lbl in [("phase_I", "Oncology Ph I"), ("phase_II", "Oncology Ph II"), ("phase_III", "Oncology Ph III")]:
         tcurve = (audit_by_phase.get(pk) or {}).get("oncology_triage_curve") or []
-        pts = [(r["coverage"] * 100.0, r["accuracy"] * 100.0) for r in tcurve if r.get("accuracy") is not None and r["n_auto_decided"] >= 5]
+        pts = [
+            (r["coverage"] * 100.0, r["accuracy"] * 100.0)
+            for r in tcurve
+            if r.get("accuracy") is not None and r.get("auto_decided_trials", 0) >= 5
+        ]
         if pts:
             ax.plot([p[0] for p in pts], [p[1] for p in pts], "o-", color=colors[pk], lw=2.0, ms=5, label=lbl)
     ax.set_xlabel("Auto-Decided Oncology Coverage (%)")
