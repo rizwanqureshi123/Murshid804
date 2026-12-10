@@ -109,10 +109,42 @@ def load_top_existing_nctids_and_dicts(
                 if len(diseases) == len(icdcodes):
                     for dis, icds in zip(diseases, icdcodes):
                         dk = str(dis).strip().lower()
+                        if isinstance(icds, str):
+                            icds = _safe_eval_list(icds)
                         if dk and isinstance(icds, list) and icds and dk not in disease_to_icds:
-                            disease_to_icds[dk] = [str(c).strip() for c in icds if str(c).strip()]
+                            clean_icds = [str(c).strip() for c in icds if str(c).strip()]
+                            if clean_icds:
+                                disease_to_icds[dk] = clean_icds
 
     return existing_nctids, drug_to_smiles, disease_to_icds
+
+
+def lookup_icd_codes_for_disease(disease_name: str, disease_to_icds: Dict[str, List[str]]) -> List[str]:
+    """Map a condition name to ICD-10 codes using exact match or token-Jaccard match in train-only dict."""
+    key = disease_name.strip().lower()
+    if not key:
+        return []
+    if key in disease_to_icds:
+        return disease_to_icds[key]
+    q_toks = {w for w in key.replace("-", " ").split() if len(w) >= 4}
+    if not q_toks:
+        return []
+    best_score = 0.0
+    best_codes: List[str] = []
+    for cand, codes in disease_to_icds.items():
+        if key in cand or cand in key:
+            return codes
+        c_toks = {w for w in cand.replace("-", " ").split() if len(w) >= 4}
+        if not c_toks:
+            continue
+        inter = len(q_toks & c_toks)
+        if inter == 0:
+            continue
+        score = inter / len(q_toks | c_toks)
+        if score > best_score:
+            best_score = score
+            best_codes = codes
+    return best_codes if best_score >= 0.5 else []
 
 
 def bulk_resolve_drug_smiles_chembl(
@@ -202,7 +234,7 @@ def parse_ctgov_study_to_row(
 
     smiless = [drug_to_smiles[d] for d in norm_drugs if drug_to_smiles.get(d)]
     diseases = [str(c).strip().lower() for c in (cond_mod.get("conditions") or []) if str(c).strip()]
-    icdcodes = [disease_to_icds.get(d, []) for d in diseases]
+    icdcodes = [lookup_icd_codes_for_disease(d, disease_to_icds) for d in diseases]
 
     primary_outcomes = [
         (o.get("measure") or "").strip()

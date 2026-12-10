@@ -86,6 +86,18 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--output-dir", type=Path, default=PROJECT_DIR / "results" / "jev" / "phase_I")
     parser.add_argument("--bootstrap", type=int, default=1000)
     parser.add_argument("--limit", type=int, default=0, help="Optional row limit for smoke tests.")
+    parser.add_argument(
+        "--test-csv",
+        type=Path,
+        default=None,
+        help="Optional external held-out test CSV (e.g. Stage 4 prospective labeled CSV).",
+    )
+    parser.add_argument(
+        "--seed-cache",
+        type=Path,
+        default=None,
+        help="Optional existing jev_responses_cache.jsonl to pre-seed cache.",
+    )
     parser.add_argument("--dry-run", action="store_true", help="Run deterministic offline simulator (no API calls).")
     return parser.parse_args()
 
@@ -124,8 +136,17 @@ def main() -> None:
     args = parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
-    valid_rows = load_csv_rows(args.data_dir / f"phase_{args.phase}_valid.csv", limit=args.limit)
-    test_rows = load_csv_rows(args.data_dir / f"phase_{args.phase}_test.csv", limit=args.limit)
+    valid_rows = [
+        r
+        for r in load_csv_rows(args.data_dir / f"phase_{args.phase}_valid.csv", limit=args.limit)
+        if str(r.get("label", "")).strip() in {"0", "1"}
+    ]
+    test_csv_path = args.test_csv or (args.data_dir / f"phase_{args.phase}_test.csv")
+    test_rows = [
+        r
+        for r in load_csv_rows(test_csv_path, limit=args.limit)
+        if str(r.get("label", "")).strip() in {"0", "1"}
+    ]
 
     meta_path = args.protein_metadata or (
         PROJECT_DIR / "results" / "protein_cache" / f"phase_{args.phase}_protein_metadata.json"
@@ -138,11 +159,15 @@ def main() -> None:
     valid_signals = load_optional_json(args.valid_signals)
     test_signals = load_optional_json(args.test_signals)
 
+    cache_path = args.output_dir / "jev_responses_cache.jsonl"
+    if args.seed_cache and args.seed_cache.exists() and not cache_path.exists():
+        cache_path.write_text(args.seed_cache.read_text(encoding="utf-8"), encoding="utf-8")
+
     classifier = JevTrialClassifier(
         model=args.model,
         provider=args.provider,
         base_url=args.base_url,
-        cache_path=args.output_dir / "jev_responses_cache.jsonl",
+        cache_path=cache_path,
         dry_run=args.dry_run,
     )
 
