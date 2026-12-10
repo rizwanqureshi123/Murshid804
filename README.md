@@ -1,105 +1,109 @@
-# Murshid804 — Protein-HINT + TypeSafe Jev Clinical Trial Outcome Prediction
+# Murshid804 — Multiscale Biological Reasoning & System One Decision Layer for Clinical Trial Outcome Prediction
 
-An extension of **HINT** (*Hierarchical Interaction Network for Clinical-Trial-Outcome Predictions*, Fu et al., *Patterns* 2022, [PMC9024011](https://pmc.ncbi.nlm.nih.gov/articles/PMC9024011/)) that introduces two core research novelties:
+An open-source, reproducible extension of **HINT** (*Hierarchical Interaction Network for Clinical-Trial-Outcome Predictions*, Fu et al., *Patterns* 2022, [PMC9024011](https://pmc.ncbi.nlm.nih.gov/articles/PMC9024011/)) introducing three core research contributions across all three clinical trial phases (**TOP `N = 12,477`**) and an uncontaminated **2021–2025 prospective cohort**:
 
-1. **Protein Dimension (`Protein-HINT`):** Expands HINT's 13-node interaction graph to **16 nodes** by adding a target-protein modality (mapped from trial drugs via ChEMBL + UniProt and embedded with **ESM-2**), explicit **Drug–Target Interaction (`DTI`)** and **Target–Disease (`protein_disease`)** Highway nodes, cross-modal missing-protein imputation, and validation-fitted temperature scaling.
-2. **TypeSafe Jev Decision Layer (`System One`):** Layers **TypeSafe AI's Jev** structured decision classifier (`Noul`, `Choice`, `Score`) on top of `Protein-HINT`'s calibrated probabilities and graph attention signals for pass/fail decision-making, risk attribution, validation-fitted hybrid fusion, and confidence-gated triage (`PASS` / `FAIL` / `BORDERLINE_REVIEW`).
-
----
-
-## Baseline Reproduction (Phase I, 5 Seeds)
-
-Already reproduced in `results/phaseI_text_encoder_comparison.md`:
-
-| Metric | BioBERT | Clinical-BERT | PubMedBERT | Published HINT | Baseline |
-|---|---:|---:|---:|---:|---:|
-| PR-AUC | `0.6429 ± 0.0104` | `0.6431 ± 0.0090` | **`0.6472 ± 0.0091`** | `0.567 ± 0.010` | `0.5534` prevalence |
-| ROC-AUC | `0.5775 ± 0.0173` | `0.5770 ± 0.0093` | **`0.5842 ± 0.0116`** | `0.576 ± 0.008` | `0.5000` random |
-| F1 @ 0.5 | `0.6591 ± 0.0143` | `0.6523 ± 0.0154` | `0.6645 ± 0.0262` | `0.665 ± 0.010` | `0.7125` all-positive |
-| Brier score | `0.2496 ± 0.0056` | `0.2487 ± 0.0038` | `0.2508 ± 0.0067` | Not reported | `0.2471` constant |
+1. **Protein Target Modality (`Protein-HINT v2`):** Maps trial drugs to protein targets via batched ChEMBL + UniProt lookups, embeds sequences with **ESM-2** (`facebook/esm2_t12_35M_UR50D`, train-only SVD `480 → 32`), adds leak-free Bayesian target priors, and fuses them via a zero-initialized gated residual onto HINT's 13-node interaction graph.
+2. **5-Scale Multiscale Biological Reasoning (`Stage 3A`):** Integrates five orthogonal biological scales — **Scale 1** (Molecular ADMET/RDKit/Morgan), **Scale 2** (Target Protein ESM-2 + priors), **Scale 3** (Reactome Pathways + STRING PPI), **Scale 4** (Open Targets Organ Safety Liabilities + gnomAD LoF constraint), and **Scale 5** (Open Targets Target–Disease Genetics + Tractability + Clinical Protocol) — into a calibrated hybrid ensemble.
+3. **Open-Source System One Decision Layer (`Stage 3B`, Local `Kev-4B`, \$0 API cost):** Stacks five decomposed biological-scale scores from local `jaredpalmer/kev-4b` (Apache 2.0) for improved discrimination, calibration, biological failure-scale attribution, and confidence-gated clinical triage (`PASS` / `FAIL` / `BORDERLINE_REVIEW`).
+4. **Validated Automated Prospective Labeling (`Stage 4`, 2021–2025):** Tiered ClinicalTrials.gov v2 + PubMed NCT-ID + `Kev-4B` adjudication + right-censoring pipeline achieving **`95.60%` accuracy / Cohen's $\kappa = 0.8484$** (*Almost Perfect Agreement*) on blind held-out IQVIA ground truth.
 
 ---
 
-## Architecture Overview
+## Verified Benchmark Results (TOP Phases I–III, `N = 3,427` Test Trials)
 
-```
-Drug SMILES ──► MPNN (ADMET-pretrained) ──┬──► A, D, M, E, T ──► PK ─────────────┐
-                                          ├──► DTI (mol ⊙ prot) ─────────────────┼──► final ──► Temperature-Scaled p_HINT
-Target Protein ──► ESM-2 + Imputation ────┼──► protein_disease (prot ⊙ dis) ──┐  │                 │
-Disease ICD-10 ──► GRAM Hierarchy ────────┼──► risk_disease ──────────────────┼──► augment_inter ──┘
-Eligibility Text ─► PubMedBERT ───────────┴──► 4-modal INTERACTION ───────────┘                    │
-                                                                                                   ▼
-Trial Context + Target Proteins + Protein-HINT Signals ──► TypeSafe Jev (System One) ──► PASS / FAIL / BORDERLINE_REVIEW
-```
+> **Methodological Note:** Upstream `HINT` (`vendor/hint/HINT/model.py`, lines 98–100) binarizes predictions *before* calling `average_precision_score()`, deflating published PR-AUC (`*`). All Murshid804 PR-AUC values report true continuous Average Precision.
+
+| Phase (Test $N$, Prev. $\pi$) | Model | PR-AUC | ROC-AUC | F1 @ 0.5 | Brier | ECE |
+|---|---|---:|---:|---:|---:|---:|
+| **Phase I** (`627`, `0.553`) | Published HINT (*Patterns* 2022) | `0.567*` | `0.576` | `0.665` | — | — |
+| | Reproduced Stock HINT | `0.579*` | `0.5813` | `0.5983` | — | — |
+| | PubMedBERT HINT (5-seed mean) | `0.6472` | `0.5842` | `0.6645` | `0.2508` | — |
+| | Protein-HINT v2 (5-seed ens) | **`0.6533`** | `0.5920` | `0.6788` | `0.2427` | `0.0498` |
+| | Murshid804 Hybrid (`v2` + 5-Scale) | `0.6490` | `0.5983` | `0.6790` | **`0.2416`** | **`0.0489`** |
+| | **Murshid804 + 5-Scale `Kev-4B` Stack** | `0.6460` | **`0.6031`** | **`0.6824`** | `0.2418` | `0.0543` |
+| **Phase II** (`1,654`, `0.555`) | Published HINT (*Patterns* 2022) | — | `0.645` | `0.620` | — | — |
+| | Reproduced Stock HINT | `0.611*` | `0.6231` | `0.6368` | — | — |
+| | Protein-HINT v2 (5-seed ens) | `0.6977` | `0.6501` | **`0.6589`** | `0.2314` | **`0.0300`** |
+| | Murshid804 Hybrid (`v2` + 5-Scale) | `0.7079` | `0.6505` | `0.6350` | **`0.2303`** | `0.0364` |
+| | **Murshid804 + 5-Scale `Kev-4B` Stack** | **`0.7106`** | **`0.6523`** | `0.6204` | `0.2316` | `0.0586` |
+| **Phase III** (`1,146`, `0.750`) | Published HINT (*Patterns* 2022) | — | `0.723` | `0.847` | — | — |
+| | Reproduced Stock HINT | `0.797*` | `0.6877` | `0.8111` | — | — |
+| | Protein-HINT v2 (5-seed ens) | `0.8820` | `0.7270` | `0.8312` | `0.1727` | `0.0740` |
+| | Murshid804 Hybrid (`v2` + 5-Scale) | `0.8794` | `0.7241` | `0.8320` | `0.1721` | `0.0757` |
+| | **Murshid804 + 5-Scale `Kev-4B` Stack** | **`0.8879`** | **`0.7423`** | **`0.8398`** | **`0.1658`** | **`0.0525`** |
+
+### Stage 4: Blind Labeler Audit & Uncontaminated Prospective 2021–2025 Validation
+
+- **Blind Automated Labeler Validation (`N = 627` held-out IQVIA Phase I trials):**
+  - Tier 1 Deterministic: **`95.49%` accuracy**, `91.30%` precision, **Cohen's $\kappa = 0.8475$** (`133` trials)
+  - Tier 2 Local `Kev-4B`: **`95.92%` accuracy**, `87.50%` precision, **Cohen's $\kappa = 0.8506$** (`49` ambiguous trials)
+  - Combined: **`95.60%` accuracy (`174/182`)**, **Cohen's $\kappa = 0.8484$**
+- **Uncontaminated Prospective Phase II Cohort (`2021–2025`, `N = 119` labeled from `1,200` CT.gov v2 trials; 0% overlap with TOP; frozen pre-2014 models):**
+
+| Frozen Pre-2014 Model Evaluated on 2021–2025 Phase II ($\pi = 0.269$) | PR-AUC | ROC-AUC | F1 @ 0.5 | Brier |
+|---|---:|---:|---:|---:|
+| Zero-Shot LLM (`Kev-4B`) | `0.3014` | `0.4429` | `0.3830` | `0.3715` |
+| Standard Mol + Clinical (`GBDT Scale 1+5`) | `0.4351` | `0.6279` | `0.4545` | `0.2433` |
+| + Protein Target (`GBDT + Scale 2 ESM-2`) | `0.4436` | `0.6268` | `0.4444` | `0.2534` |
+| **Murshid804 All 5 Biological Scales (`GBDT Scales 1–5`)** | **`0.4538`** | **`0.6458`** | `0.4565` | `0.2461` |
+| **Murshid804 + 5-Scale `Kev-4B` Stack** | `0.4498` | `0.6239` | **`0.4634`** | **`0.2373`** |
 
 ---
 
 ## Quickstart (Pop!_OS & Collaborators)
 
-### 1. Clone & Install
+### 1. Install Dependencies
 ```bash
 git clone https://github.com/rizwanqureshi123/Murshid804.git
 cd Murshid804
-# Activate your Python 3.12 + PyTorch + RDKit environment, then install extras:
 pip install -r requirements_murshid804.txt
 ```
 
-### 2. Build Text Embeddings (if not already cached locally)
+### 2. Run Full Multiphase Benchmark (Stages 1–3A: PubMedBERT + ESM-2 + Open Targets/STRING + 5-Seed v2 + Hybrid)
 ```bash
-python scripts/build_phase1_pubmedbert_embeddings.py
+bash scripts/run_multiphase_benchmark.sh II
+bash scripts/run_multiphase_benchmark.sh III
 ```
 
-### 3. Build Protein Target Embeddings (ChEMBL + UniProt + ESM-2)
+### 3. Run Local Open-Source `Kev-4B` Decision Layer (Stage 3B, \$0 API Cost)
 ```bash
-python scripts/build_protein_embeddings.py \
-  --phase I \
-  --esm-model facebook/esm2_t12_35M_UR50D \
-  --device cuda
-```
-- Caches all ChEMBL/UniProt lookups incrementally under `results/protein_cache/` so interrupted runs resume automatically.
-- Supports custom/biologic protein mappings via `--custom-protein-map path/to/targets.tsv`.
-- Supports extended-timeline splits via `--data-dir path/to/extended_splits`.
+# Terminal 1 (starts local Kev-4B server on GPU, port 8009):
+bash scripts/setup_and_run_local_kev.sh serve
 
-### 4. Train & Evaluate Protein-HINT (Single Seed or 5-Seed)
-```bash
-# Single seed (CPU is typically faster for HINT's per-molecule sequential MPNN; pass --device cuda to use GPU)
-TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1 python scripts/train_protein_hint.py \
-  --phase I \
-  --seed 1 \
-  --epochs 10 \
-  --device cpu
-
-# 5-seed benchmark
-chmod +x scripts/run_phase1_protein_hint_multiseed.sh
-PHASE=I DEVICE=cpu bash scripts/run_phase1_protein_hint_multiseed.sh
+# Terminal 2 (evaluates Phases I, II, III):
+PHASE=I bash scripts/setup_and_run_local_kev.sh eval
+PHASE=II bash scripts/setup_and_run_local_kev.sh eval
+PHASE=III bash scripts/setup_and_run_local_kev.sh eval
 ```
 
-### 5. Run the TypeSafe Jev Decision Layer
-Set either `TYPESAFE_API_KEY` (direct TypeSafe API) or `OPENROUTER_API_KEY` (`--provider openrouter`), then run:
-
+### 4. Run Stage 4: Download, Label & Prospectively Evaluate 2021–2025 Trials
 ```bash
-export TYPESAFE_API_KEY="your-key-here"
+# Download fresh post-2021 Phase II trials (0% overlap with TOP)
+python scripts/download_extended_ctgov.py --phase II --start-date 2021-01-01 --end-date 2025-12-31 --max-trials 1200 --require-smiles
 
-python scripts/run_jev_decision_layer.py \
-  --phase I \
-  --provider typesafe \
-  --model jev-latest \
-  --valid-signals results/multiseed/protein_hint_phase_I/valid_signals_seed1.json \
-  --test-signals results/multiseed/protein_hint_phase_I/test_signals_seed1.json
-```
+# Auto-label with Tier-1 + PubMed NCT-ID search + local Kev-4B
+python scripts/label_extended_trials.py \
+  --input-csv results/extended_cohort/phase_II_extended_raw.csv \
+  --search-pubmed-nct --fetch-pubmed --adjudicate-with-kev \
+  --min-kev-confidence 0.70 --provider local --base-url http://127.0.0.1:8009 --model kev-latest \
+  --output-dir results/extended_labeled/phase_II_2021_2025
 
-To verify the entire Jev + fusion + triage pipeline offline with zero API calls first:
-```bash
-python scripts/run_jev_decision_layer.py --phase I --dry-run --limit 50
+# Evaluate frozen pre-2014 Murshid804 + 5-Scale Kev-4B prospectively
+python scripts/run_stage4_prospective_eval.py \
+  --phase II --prospective-csv results/extended_labeled/phase_II_2021_2025/labeled_for_eval.csv \
+  --device cuda --kev-base-url http://127.0.0.1:8009 --kev-model kev-latest
 ```
 
 ---
 
 ## Repository Layout
-- `src/murshid804/protein_mapping.py` — Drug name/InChIKey → ChEMBL → UniProt target mapper
-- `src/murshid804/protein_encode.py` — ESM-2 sequence embedder & `ProteinEmbeddingEncoder` (with cross-modal imputation)
-- `src/murshid804/protein_hint_model.py` — 16-node `ProteinHINTModel` + temperature scaling + signal exporter
-- `src/murshid804/jev_classifier.py` — TypeSafe AI Jev System One wrapper, response cache, and validation-fitted fusion
+- `src/murshid804/protein_mapping.py` — Batched ChEMBL + UniProt drug→target mapper
+- `src/murshid804/protein_encode.py` — ESM-2 sequence embedder & cross-modal imputation
+- `src/murshid804/protein_hint_v2.py` — Lean 13-node `ProteinHINTv2Model` with SVD ESM-2, Bayesian priors, zero-init residual, and 1D temperature scaling
+- `src/murshid804/multiscale_bio.py` — Open Targets v4 GraphQL + STRING DB PPI fetcher (Scales 3–5)
+- `src/murshid804/multiscale_hybrid.py` — Stage 3A leak-free 5-scale biological feature extractor & signal aggregator
+- `src/murshid804/jev_classifier.py` — System One decision layer (`local` Kev/Clef, TypeSafe, OpenRouter) + 5-scale biological dossiers
+- `src/murshid804/outcome_labeling.py` — Tiered CT.gov v2 + PubMed + `Kev-4B` outcome labeling, censoring, and blind validation metrics
 - `src/murshid804/evaluation.py` — PR-AUC, ROC-AUC, F1, Brier, ECE, 1000× bootstrap CIs, and selective triage curves
-- `scripts/` — End-to-end runnable CLI scripts & multi-seed runners
+- `scripts/` — End-to-end runnable CLI & benchmark scripts
 - `tests/` — Verification suite (`python3 -m unittest discover -s tests`)
