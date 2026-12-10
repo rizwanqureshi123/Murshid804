@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Murshid804 — Multiscale Biological Reasoning &amp; Calibrated System One Clinical Trial Prediction</title>
+  <meta name="description" content="Murshid804: Open-source multiscale biological reasoning, pre-start protocol enrichment, System One Kev-4B / Clinical-Kev-4B decision models, and prospective 2021-2025 clinical trial validation." />
+  <style>
+    :root {
+      --bg: #070b16;
+      --surface: #0f1629;
+      --surface-2: #16203a;
+      --border: #253459;
+      --text: #eef3ff;
+      --muted: #98a8cc;
+      --accent: #38bdf8;
+      --accent-2: #2dd4bf;
+      --accent-3: #818cf8;
+      --warn: #fbbf24;
+      --danger: #fb7185;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --surface-2: #f1f5f9;
+        --border: #dbe3ef;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #0284c7;
+        --accent-2: #0d9488;
+        --accent-3: #4f46e5;
+        --warn: #d97706;
+        --danger: #e11d48;
+        --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 12% 0%, rgba(56,189,248,0.12), transparent 36%),
+                  radial-gradient(circle at 88% 8%, rgba(45,212,191,0.10), transparent 32%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; display: flex; flex-direction: column; gap: 28px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 26px 28px; box-shadow: var(--shadow); }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .pill { font-size: 12px; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); background: var(--surface-2); font-weight: 500; }
+    .pill.primary { background: linear-gradient(135deg, var(--accent), var(--accent-3)); color: #fff; border: none; font-weight: 700; }
+    h1 { margin: 0 0 12px; font-size: clamp(26px, 3.8vw, 40px); line-height: 1.15; letter-spacing: -0.02em; }
+    h2 { margin: 0 0 6px; font-size: 20px; letter-spacing: -0.01em; }
+    .sub { margin: 0; color: var(--muted); font-size: 15px; max-width: 880px; }
+    .hero-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn { font: inherit; font-size: 13px; font-weight: 600; padding: 9px 15px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s; }
+    .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-3)); border-color: transparent; color: #fff; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 20px; }
+    .kpi { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .kpi .k { font-size: 12px; color: var(--muted); }
+    .kpi .v { font-size: 28px; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin: 4px 0; }
+    .kpi .d { font-size: 12px; color: var(--muted); }
+    .arch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin: 16px 0; }
+    .node-btn { text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; transition: 0.15s; }
+    .node-btn.active, .node-btn:hover { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .panel { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .split-60-40 { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
+    @media (max-width: 860px) { .split-60-40 { grid-template-columns: 1fr; } }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab { font: inherit; font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; }
+    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .bar-item { margin-bottom: 11px; }
+    .bar-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; margin-bottom: 4px; }
+    .track { height: 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); overflow: hidden; }
+    .fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .stat-tile { padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); margin-bottom: 8px; }
+    .case-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 14px 0; }
+    .case-btn { text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; }
+    .case-btn.active, .case-btn:hover { border-color: var(--accent); }
+    pre { margin: 0; padding: 16px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); overflow-x: auto; font-size: 12px; line-height: 1.6; }
+    .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="card">
+      <div class="pill-row">
+        <span class="pill primary">Murshid804 · Open-Source Translational AI</span>
+        <span class="pill">TOP Phases I–III (N = 12,477)</span>
+        <span class="pill">Prospective 2021–2025 (N = 322)</span>
+        <span class="pill">Local System One Kev-4B ($0 API Cost)</span>
+      </div>
+      <h1>Multiscale Biological Reasoning &amp; Calibrated System One Decision Models for Prospective Clinical Trial Outcome Prediction</h1>
+      <p class="sub">
+        Integrating five orthogonal biological scales (molecular ADMET, ESM-2 protein targets, Reactome/STRING pathways, Open Targets organ safety &amp; gnomAD LoF constraint, target–disease genetics) and strictly pre-start ClinicalTrials.gov v2 protocol design with open-source System One (<span class="mono">Kev-4B</span> / LoRA <span class="mono">Clinical-Kev-4B</span>) and grounded System Two clinical reasoning.
+      </p>
+      <div class="hero-bar">
+        <div style="font-size:14px;">
+          <strong>Rizwan Qureshi</strong><sup>1</sup> &amp; <strong>Amgad Muneer</strong><sup>2</sup>
+          <div style="font-size:12px;color:var(--muted);">1. Lead Investigator, Murshid804 · 2. Collaborating Investigator, Houston, TX</div>
+        </div>
+        <div class="btn-row">
+          <a class="btn primary" href="https://github.com/rizwanqureshi123/Murshid804" target="_blank" rel="noopener">GitHub Repository</a>
+          <a class="btn" href="https://github.com/rizwanqureshi123/Murshid804/blob/feat/protein-hint-jev/manuscript/paper.md" target="_blank" rel="noopener">Manuscript</a>
+          <a class="btn" href="https://github.com/rizwanqureshi123/Murshid804/pull/1" target="_blank" rel="noopener">PR #1 &amp; Review</a>
+          <button class="btn" id="bibBtn" onclick="copyBibtex()">Copy BibTeX</button>
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="k">Phase III Held-Out TOP</div>
+          <div class="v" style="color:var(--accent);">0.7536</div>
+          <div class="d">ROC-AUC · <span class="mono">0.8921</span> PR-AUC (+3.06% vs HINT, <span class="mono">p = 1.2e-12</span> vs LLM)</div>
+        </div>
+        <div class="kpi">
+          <div class="k">Confidence-Gated Triage</div>
+          <div class="v" style="color:var(--accent-2);">92.17%</div>
+          <div class="d">Phase III Accuracy (F1 <span class="mono">0.9593</span>) on top <span class="mono">30.1%</span> trials (345/1,146)</div>
+        </div>
+        <div class="kpi">
+          <div class="k">Prospective 2021–2025 Ph II</div>
+          <div class="v" style="color:var(--accent-3);">0.6458</div>
+          <div class="d">vs Zero-Shot LLM <span class="mono" style="color:var(--danger);">0.4429</span> (DeLong <span class="mono">p = 0.0257*</span>, 0% overlap)</div>
+        </div>
+        <div class="kpi">
+          <div class="k">Blind IQVIA Labeler Audit</div>
+          <div class="v" style="color:var(--warn);">&kappa; = 0.8484</div>
+          <div class="d"><span class="mono">95.60%</span> accuracy (174/182) blind vs human labels (Tier 1+2)</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>1. Dual-Process Multiscale Architecture</h2>
+          <p class="sub" style="font-size:13px;">Click any scale or decision layer to inspect exact data sources, zero-leakage LOO encoding, and mechanistic role.</p>
+        </div>
+      </div>
+      <div class="arch-grid" id="archNodes"></div>
+      <div class="panel" id="archDetail"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>2. Cross-Phase TOP &amp; Prospective 2021–2025 Benchmarks</h2>
+          <p class="sub" style="font-size:13px;">Held-out post-2014 TOP cohorts (N = 3,427) and uncontaminated post-2021 CT.gov v2 cohorts (N = 322).</p>
+        </div>
+        <div class="tabs" id="benchTabs"></div>
+      </div>
+      <div class="split-60-40">
+        <div class="panel" id="benchChart"></div>
+        <div class="panel" id="benchStats"></div>
+      </div>
+    </section>
+
+    <div class="two-col">
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h2>3. Confidence-Gated Clinical Triage</h2>
+            <p class="sub" style="font-size:13px;">Auto-decide high-certainty trials (<span class="mono">|2p - 1| &ge; &tau;</span>); defer borderline trials.</p>
+          </div>
+          <div class="tabs" id="triagePhaseBtns"></div>
+        </div>
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;">
+            <span style="color:var(--muted);">Confidence Threshold &tau;</span>
+            <strong class="mono" id="tauVal" style="color:var(--accent);">&tau; = 0.4</strong>
+          </div>
+          <input id="tauSlider" type="range" min="0" max="4" step="1" value="2" />
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:14px;" class="mono">
+            <span>0.0</span><span>0.2</span><span>0.4</span><span>0.6</span><span>0.8</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px;" id="triageReadout"></div>
+          <div id="triageBar"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <div>
+            <h2>4. Six Therapeutic-Area Subgroups</h2>
+            <p class="sub" style="font-size:13px;">Held-out discrimination across six ICD-10 pharmaceutical categories.</p>
+          </div>
+          <div class="tabs" id="taPhaseBtns"></div>
+        </div>
+        <div class="panel" id="taChart"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="section-head">
+        <div>
+          <h2>5. Phase III Biological Case Studies — Dual-Process Copilot</h2>
+          <p class="sub" style="font-size:13px;">Auto-extracted held-out Phase III trials pairing System 1 calibrated probabilities with grounded System 2 mechanistic explanations.</p>
+        </div>
+      </div>
+      <div class="case-grid" id="caseCards"></div>
+      <div class="split-60-40" id="caseDetail"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>6. Citation &amp; Quickstart</h2>
+        <button class="btn" onclick="copyBibtex()">Copy BibTeX</button>
+      </div>
+      <pre id="bibtexBlock">@article{qureshi2026murshid804,
+  title={Multiscale Biological Reasoning and Calibrated System One Decision Models for Prospective Clinical Trial Outcome Prediction},
+  author={Qureshi, Rizwan and Muneer, Amgad},
+  year={2026},
+  note={Open-source repository: https://github.com/rizwanqureshi123/Murshid804}
+}</pre>
+      <p style="font-size:12.5px;color:var(--muted);margin:12px 0 0;">
+        Run the local Dual-Process Copilot UI: <span class="mono">python scripts/murshid804_copilot.py --serve --port 8080</span> · 23/23 unit tests passing · Apache-2.0 / MIT.
+      </p>
+    </section>
+  </div>
+
+<script>
+const ARCH = [
+  { id: 's1', tag: 'Scale 1', title: 'Molecular ADMET', color: 'var(--accent)',
+    summary: 'Pretrained HINT ADMET MPNN + 14 RDKit physicochemical/Lipinski/QED descriptors + train-only SVD of Morgan fingerprints.',
+    sources: 'SMILES · RDKit · HINT ADMET MPNN', leakage: 'SVD fitted strictly on train split.' },
+  { id: 's2', tag: 'Scale 2', title: 'Protein ESM-2', color: 'var(--accent-2)',
+    summary: 'Batched ChEMBL REST -> UniProtKB target resolution embedded with facebook/esm2_t12_35M_UR50D (480d -> 32d train SVD) + 4 empirical-Bayes target priors.',
+    sources: 'ChEMBL · UniProtKB · ESM-2 (35M)', leakage: 'Exact leave-one-out (LOO) target priors on train; #2 highest validation feature.' },
+  { id: 's3', tag: 'Scale 3', title: 'Pathways & PPI', color: 'var(--accent-3)',
+    summary: 'Curated Reactome pathway breadth + STRING DB v12 high-confidence (score >= 0.70) protein-protein interaction hub degree & mean score.',
+    sources: 'Open Targets v4 · STRING DB v12', leakage: 'Deterministic target lookup; zero trial-label access.' },
+  { id: 's4', tag: 'Scale 4', title: 'Organ Safety', color: 'var(--warn)',
+    summary: 'Open Targets curated organ safety liability counts/classes + gnomAD loss-of-function evolutionary constraint (oe_lof).',
+    sources: 'Open Targets Safety · gnomAD v4', leakage: 'Flags high-toxicity targets like EDNRA/EDNRB (25 organ safety liabilities).' },
+  { id: 's5', tag: 'Scale 5', title: 'Disease Genetics', color: 'var(--danger)',
+    summary: 'Target-disease human genetic association matching + ICD-10 historical priors + PubMedBERT eligibility criteria embeddings.',
+    sources: 'Open Targets Genetics · PubMedBERT', leakage: 'Exact LOO ICD-10 priors on train; #1 validation feature.' },
+  { id: 's5p', tag: 'Scale 5+', title: 'Pre-Start Protocol', color: 'var(--accent)',
+    summary: '20 strictly pre-start ClinicalTrials.gov v2 design features (allocation, masking, DMC, control arm, sponsor LOO prior, multicenter sites) + PubMedBERT SVD of title/primary outcomes.',
+    sources: 'ClinicalTrials.gov API v2', leakage: 'Explicitly excludes statusModule outcomes & resultsSection (DeLong p=5.18e-5 Ph II).' },
+  { id: 'sys1', tag: 'System 1', title: 'Kev-4B Stack', color: 'var(--accent-3)',
+    summary: 'Prefill-only Qwen3.5-4B pointer head (jaredpalmer/kev-4b & LoRA Clinical-Kev-4B) scoring 5 decomposed biological scales stacked via validation-only L2 logistic regression.',
+    sources: 'Local GPU (bf16, $0 API cost)', leakage: 'Outperforms scalar fusion (weight=0.00) across all 3 phases; drives 92.2% triage accuracy.' },
+  { id: 'sys2', tag: 'System 2', title: 'Grounded Copilot', color: 'var(--accent-2)',
+    summary: 'Evidence-locked LLM reasoning & interactive Q&A constrained strictly to System 1 calibrated probabilities & 5-scale dossiers (Ollama / vLLM / deterministic fallback).',
+    sources: 'scripts/murshid804_copilot.py', leakage: 'Prevents LLM probability hallucination while explaining failure modes & de-risking steps.' }
+];
+
+const BENCH = {
+  'Phase I': {
+    subtitle: 'TOP Held-Out Phase I (N = 627, prevalence = 0.553)',
+    rows: [
+      { name: 'Zero-Shot Kev-4B (LLM)', roc: 0.5657, pr: 0.6003, hl: false },
+      { name: 'Published HINT (Fu et al.)', roc: 0.5760, pr: 0.5670, hl: false, note: '*' },
+      { name: 'Stock HINT (Reproduced)', roc: 0.5813, pr: 0.5790, hl: false, note: '*' },
+      { name: 'Protein-HINT v2 (5-seed ens)', roc: 0.5920, pr: 0.6533, hl: false },
+      { name: 'Murshid804 (4-field + 5-Scale + Kev)', roc: 0.6031, pr: 0.6460, hl: false },
+      { name: 'Murshid804 (+ Scale 5+ Protocol)', roc: 0.6543, pr: 0.6909, hl: true },
+      { name: 'Murshid804 + Scale 5+ + Kev Stack', roc: 0.6496, pr: 0.6829, hl: true }
+    ],
+    stats: [
+      ['Gain vs Published HINT', '+7.83% ROC-AUC'],
+      ['Best PR-AUC (continuous)', '0.6909 (Brier 0.2302)'],
+      ['Best F1 / ECE (Kev Stack)', 'F1 0.7102 · ECE 0.0480'],
+      ['Triage @ 38.3% coverage', '71.67% Acc (F1 0.7976)']
+    ],
+    footnote: '*Published & Stock HINT report binarized PR-AUC from upstream HINT script; Murshid804 reports continuous Average Precision.'
+  },
+  'Phase II': {
+    subtitle: 'TOP Held-Out Phase II (N = 1,654, prevalence = 0.555)',
+    rows: [
+      { name: 'Zero-Shot Kev-4B (LLM)', roc: 0.5861, pr: 0.6203, hl: false },
+      { name: 'Stock HINT (Reproduced)', roc: 0.6231, pr: 0.6110, hl: false, note: '*' },
+      { name: 'Published HINT (Fu et al.)', roc: 0.6450, pr: null, hl: false },
+      { name: 'Protein-HINT v2 (5-seed ens)', roc: 0.6501, pr: 0.6977, hl: false },
+      { name: 'Murshid804 (4-field + 5-Scale + Kev)', roc: 0.6523, pr: 0.7106, hl: false },
+      { name: 'Murshid804 (+ Scale 5+ Protocol)', roc: 0.6847, pr: 0.7278, hl: true },
+      { name: 'Murshid804 + Scale 5+ + Kev Stack', roc: 0.6845, pr: 0.7297, hl: true }
+    ],
+    stats: [
+      ['Scale 5+ vs All 5 Scales', '+0.0458 ROC · p = 5.18e-5 ***'],
+      ['Best vs Zero-Shot Kev-4B', '+0.0984 ROC · p = 4.20e-9 ***'],
+      ['5-Scale Monotonic PR-AUC', '0.6948 → 0.7065 → 0.7297'],
+      ['Triage @ 21.8% coverage', '80.28% Acc (F1 0.8368)']
+    ],
+    footnote: 'Exact paired Sun & Xu DeLong ROC-AUC significance tests across all 1,654 held-out Phase II trials.'
+  },
+  'Phase III': {
+    subtitle: 'TOP Held-Out Phase III (N = 1,146, prevalence = 0.750)',
+    rows: [
+      { name: 'Zero-Shot Kev-4B (LLM)', roc: 0.6130, pr: 0.8080, hl: false },
+      { name: 'Stock HINT (Reproduced)', roc: 0.6877, pr: 0.7970, hl: false, note: '*' },
+      { name: 'Published HINT (Fu et al.)', roc: 0.7230, pr: null, hl: false },
+      { name: 'Protein-HINT v2 (5-seed ens)', roc: 0.7270, pr: 0.8820, hl: false },
+      { name: 'Murshid804 (4-field + 5-Scale + Kev)', roc: 0.7423, pr: 0.8879, hl: false },
+      { name: 'Murshid804 (+ Scale 5+ Protocol)', roc: 0.7464, pr: 0.8921, hl: true },
+      { name: 'Murshid804 + Scale 5+ + Kev Stack', roc: 0.7536, pr: 0.8921, hl: true }
+    ],
+    stats: [
+      ['Scale 5+ vs All 5 Scales', '+0.0288 ROC · p = 0.013 *'],
+      ['Best vs Zero-Shot Kev-4B', '+0.1406 ROC · p = 1.21e-12 ***'],
+      ['Best Brier / PR-AUC', 'Brier 0.1626 · PR 0.8921'],
+      ['Triage @ 30.1% coverage', '92.17% Acc (F1 0.9593)']
+    ],
+    footnote: 'Decomposed 5-scale Kev-4B stacking lifts Phase III to 0.7536 ROC-AUC and 0.1626 Brier.'
+  },
+  '2021–2025 Prospective': {
+    subtitle: 'Stage 4 Uncontaminated Post-2021 Cohorts (0% TOP overlap, frozen pre-2014 models)',
+    rows: [
+      { name: '2021–25 Phase II — Zero-Shot Kev-4B', roc: 0.4429, pr: 0.2510, hl: false },
+      { name: '2021–25 Phase II — Mol + Clinical (S1+5)', roc: 0.6279, pr: 0.4351, hl: false },
+      { name: '2021–25 Phase II — Murshid804 All 5 Scales', roc: 0.6458, pr: 0.4538, hl: true },
+      { name: '2021–25 Phase III — Zero-Shot Kev-4B', roc: 0.6159, pr: 0.6780, hl: false },
+      { name: '2021–25 Phase III — Mol + Clinical (S1+5)', roc: 0.7001, pr: 0.7502, hl: false },
+      { name: '2021–25 Phase III — Murshid804 All 5 Scales', roc: 0.7024, pr: 0.7545, hl: true }
+    ],
+    stats: [
+      ['Ph II (N=119) vs Zero-Shot LLM', '+20.29% ROC · DeLong p = 0.0257 *'],
+      ['Ph II PR-AUC vs Base Rate', '0.4538 vs 0.269 (1.69x lift)'],
+      ['Ph III (N=171) vs Zero-Shot LLM', '+8.65% ROC (0.7024 vs 0.6159)'],
+      ['Blind Labeler Audit (N=627)', '95.60% Acc · Cohen\'s κ = 0.8484']
+    ],
+    footnote: 'Zero-shot Kev-4B collapses below chance in post-2021 Phase II (0.4429), while frozen pre-2014 grounded 5-scale biology holds at 0.6458 (p = 0.0257).'
+  }
+};
+
+const TRIAGE = {
+  'I': [
+    { tau: 0.0, cov: 100.0, auto: 627, def: 0, acc: 61.72, f1: 0.6954, brier: 0.2302 },
+    { tau: 0.2, cov: 69.2, auto: 434, def: 193, acc: 66.36, f1: 0.7483, brier: 0.2216 },
+    { tau: 0.4, cov: 38.3, auto: 240, def: 387, acc: 71.67, f1: 0.7976, brier: 0.2028 },
+    { tau: 0.6, cov: 6.2, auto: 39, def: 588, acc: 76.92, f1: 0.8615, brier: 0.1748 },
+    { tau: 0.8, cov: 0.3, auto: 2, def: 625, acc: 100.0, f1: 1.0000, brier: 0.0062 }
+  ],
+  'II': [
+    { tau: 0.0, cov: 100.0, auto: 1654, def: 0, acc: 62.58, f1: 0.6590, brier: 0.2224 },
+    { tau: 0.2, cov: 55.3, auto: 915, def: 739, acc: 70.16, f1: 0.7378, brier: 0.2020 },
+    { tau: 0.4, cov: 21.8, auto: 360, def: 1294, acc: 80.28, f1: 0.8368, brier: 0.1576 },
+    { tau: 0.6, cov: 2.8, auto: 47, def: 1607, acc: 87.23, f1: 0.9167, brier: 0.1119 },
+    { tau: 0.8, cov: 0.0, auto: 0, def: 1654, acc: null, f1: null, brier: null }
+  ],
+  'III': [
+    { tau: 0.0, cov: 100.0, auto: 1146, def: 0, acc: 77.75, f1: 0.8409, brier: 0.1626 },
+    { tau: 0.2, cov: 75.0, auto: 860, def: 286, acc: 83.49, f1: 0.9034, brier: 0.1280 },
+    { tau: 0.4, cov: 55.9, auto: 640, def: 506, acc: 88.28, f1: 0.9355, brier: 0.1012 },
+    { tau: 0.6, cov: 30.1, auto: 345, def: 801, acc: 92.17, f1: 0.9593, brier: 0.0768 },
+    { tau: 0.8, cov: 5.5, auto: 63, def: 1083, acc: 95.24, f1: 0.9756, brier: 0.0490 }
+  ]
+};
+
+const TA_DATA = {
+  'III': [
+    { ta: 'Other / Rare', n: 70, roc: 0.7930, pr: 0.9210 },
+    { ta: 'Metabolic / Endocrine', n: 189, roc: 0.7813, pr: 0.9582 },
+    { ta: 'Infectious / Immune', n: 403, roc: 0.7329, pr: 0.9104 },
+    { ta: 'Neurology / CNS', n: 212, roc: 0.7254, pr: 0.8760 },
+    { ta: 'Cardiovascular', n: 71, roc: 0.7114, pr: 0.8690 },
+    { ta: 'Oncology', n: 201, roc: 0.6044, pr: 0.7180 }
+  ],
+  'II': [
+    { ta: 'Infectious / Immune', n: 421, roc: 0.7120, pr: 0.8087 },
+    { ta: 'Other / Rare', n: 133, roc: 0.6814, pr: 0.7470 },
+    { ta: 'Metabolic / Endocrine', n: 153, roc: 0.6537, pr: 0.8101 },
+    { ta: 'Oncology', n: 649, roc: 0.6466, pr: 0.5741 },
+    { ta: 'Neurology / CNS', n: 214, roc: 0.6258, pr: 0.6736 },
+    { ta: 'Cardiovascular', n: 84, roc: 0.5597, pr: 0.7277 }
+  ],
+  'I': [
+    { ta: 'Metabolic / Endocrine', n: 51, roc: 0.7295, pr: 0.9094 },
+    { ta: 'Neurology / CNS', n: 61, roc: 0.6235, pr: 0.7189 },
+    { ta: 'Oncology', n: 303, roc: 0.6097, pr: 0.5595 },
+    { ta: 'Other / Rare', n: 62, roc: 0.5859, pr: 0.7316 },
+    { ta: 'Cardiovascular', n: 25, roc: 0.5733, pr: 0.6893 },
+    { ta: 'Infectious / Immune', n: 125, roc: 0.5539, pr: 0.6374 }
+  ]
+};
+
+const CASES = [
+  { nctid: 'NCT02488525', outcome: 'FAIL (0)', p: 0.200, triage: 'AUTO_FAIL', ta: 'Cardiovascular', targets: 'EDNRA, EDNRB', safety: 25, genetic: 0.76, risk: 'scale5_clinical_genetics_recruitment',
+    reasoning: 'Despite strong disease-genetic association (0.76) for endothelin receptors EDNRA/EDNRB, Scale 4 surfaces 25 curated Open Targets organ safety liabilities. Combined with Phase III clinical & recruitment risk, Murshid804 flags P(Pass) = 20.0% (AUTO_FAIL). Recommendation: enforce strict therapeutic-index gating, organ-safety monitoring, and biomarker-enriched patient selection.' },
+  { nctid: 'NCT02785939', outcome: 'FAIL (0)', p: 0.201, triage: 'AUTO_FAIL', ta: 'Oncology', targets: 'TUBA1A, TUBA3C, TUBA4A', safety: 0, genetic: 0.31, risk: 'scale2_target_engagement',
+    reasoning: 'Cytotoxic microtubule/tubulin binding (TUBA1A/3C/4A) carries weak disease-specific human genetic validation (0.31) and high non-selective target-engagement attrition risk in late-stage oncology. System One Kev-4B attributes primary failure risk to scale2_target_engagement (P = 20.1%, AUTO_FAIL).' },
+  { nctid: 'NCT02305381', outcome: 'PASS (1)', p: 0.948, triage: 'AUTO_PASS', ta: 'Metabolic / Endocrine', targets: 'GLP1R', safety: 2, genetic: 0.78, risk: 'low_risk',
+    reasoning: 'GLP-1 receptor agonism (GLP1R) aligns strongly across all biological scales: high target-disease genetic match (0.78), minimal safety liabilities (2), strong empirical-Bayes target approval prior, and rigorous multicenter Phase III design. System One assigns P(Pass) = 94.8% (AUTO_PASS, low_risk).' },
+  { nctid: 'NCT03136484', outcome: 'PASS (1)', p: 0.946, triage: 'AUTO_PASS', ta: 'Metabolic / Endocrine', targets: 'GLP1R, SLC5A2', safety: 2, genetic: 0.78, risk: 'low_risk',
+    reasoning: 'Dual cardiometabolic mechanism targeting GLP1R and SGLT2 (SLC5A2) combines orthogonal validated pathways with strong genetic validation (0.78), low organ safety liability count (2), and rigorous Phase III design. System One assigns P(Pass) = 94.6% (AUTO_PASS, low_risk).' }
+];
+
+let activeArch = 's1', activeBench = 'Phase III', activeTriagePhase = 'III', activeTaPhase = 'III', activeCase = 'NCT02488525';
+
+function renderArch() {
+  document.getElementById('archNodes').innerHTML = ARCH.map(n => `
+    <button class="node-btn ${n.id === activeArch ? 'active' : ''}" onclick="activeArch='${n.id}';renderArch()">
+      <div class="mono" style="font-size:11px;font-weight:700;color:${n.color}">${n.tag}</div>
+      <div style="font-size:12.5px;font-weight:600;margin-top:3px;">${n.title}</div>
+    </button>`).join('');
+  const cur = ARCH.find(n => n.id === activeArch);
+  document.getElementById('archDetail').innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:8px;">
+      <strong style="color:${cur.color};font-size:14.5px;">${cur.tag} — ${cur.title}</strong>
+      <span class="mono" style="font-size:12px;color:var(--muted);">${cur.sources}</span>
+    </div>
+    <p style="margin:0 0 8px;font-size:13.5px;">${cur.summary}</p>
+    <p style="margin:0;font-size:12.5px;color:var(--muted);"><strong style="color:var(--text);">Zero-Leakage &amp; Impact:</strong> ${cur.leakage}</p>`;
+}
+
+function renderBench() {
+  document.getElementById('benchTabs').innerHTML = Object.keys(BENCH).map(k => `
+    <button class="tab ${k === activeBench ? 'active' : ''}" onclick="activeBench='${k}';renderBench()">${k}</button>`).join('');
+  const b = BENCH[activeBench];
+  const minX = activeBench === '2021–2025 Prospective' ? 0.35 : 0.50;
+  document.getElementById('benchChart').innerHTML = `
+    <div style="font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:12px;">${b.subtitle}</div>
+    ${b.rows.map(r => {
+      const pct = Math.max(6, Math.min(100, ((r.roc - minX) / (0.80 - minX)) * 100));
+      return `<div class="bar-item">
+        <div class="bar-head">
+          <span style="font-weight:${r.hl ? 700 : 500};color:${r.hl ? 'var(--text)' : 'var(--muted)'}">${r.name}</span>
+          <span class="mono" style="font-weight:${r.hl ? 700 : 500};color:${r.hl ? 'var(--accent)' : 'var(--text)'}">ROC ${r.roc.toFixed(4)}${r.pr != null ? ` · PR ${r.pr.toFixed(4)}${r.note || ''}` : ''}</span>
+        </div>
+        <div class="track"><div class="fill" style="width:${pct}%;background:${r.hl ? 'linear-gradient(90deg,var(--accent),var(--accent-2))' : 'var(--accent-3)'};opacity:${r.hl ? 1 : 0.45}"></div></div>
+      </div>`;
+    }).join('')}
+    <p style="font-size:12px;color:var(--muted);margin:10px 0 0;">${b.footnote}</p>`;
+
+  document.getElementById('benchStats').innerHTML = `
+    <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:10px;">Statistical Highlights</div>
+    ${b.stats.map(([k, v]) => `<div class="stat-tile"><div style="font-size:11.5px;color:var(--muted);">${k}</div><div class="mono" style="font-size:13px;font-weight:700;margin-top:3px;">${v}</div></div>`).join('')}`;
+}
+
+function renderTriage() {
+  document.getElementById('triagePhaseBtns').innerHTML = ['I', 'II', 'III'].map(p => `
+    <button class="tab ${p === activeTriagePhase ? 'active' : ''}" onclick="activeTriagePhase='${p}';renderTriage()">Ph ${p}</button>`).join('');
+  const row = TRIAGE[activeTriagePhase][parseInt(document.getElementById('tauSlider').value, 10)];
+  document.getElementById('tauVal').textContent = `τ = ${row.tau.toFixed(1)}`;
+  document.getElementById('triageReadout').innerHTML = [
+    ['Auto-Decided', `${row.cov.toFixed(1)}% (${row.auto})`],
+    ['Deferred', `${row.def}`],
+    ['Accuracy', row.acc != null ? `${row.acc.toFixed(2)}%` : '—'],
+    ['F1 / Brier', row.f1 != null ? `${row.f1.toFixed(3)} / ${row.brier.toFixed(3)}` : '—']
+  ].map(([k, v]) => `<div class="stat-tile" style="margin:0;"><div style="font-size:11px;color:var(--muted);">${k}</div><div class="mono" style="font-size:13.5px;font-weight:700;margin-top:2px;">${v}</div></div>`).join('');
+  document.getElementById('triageBar').innerHTML = `
+    <div class="bar-head"><span style="color:var(--muted);">Auto-Decided Accuracy</span><strong class="mono" style="color:var(--accent-2);">${row.acc != null ? row.acc.toFixed(2) + '%' : 'All deferred'}</strong></div>
+    <div class="track"><div class="fill" style="width:${row.acc || 0}%;background:linear-gradient(90deg,var(--accent-2),var(--accent));"></div></div>`;
+}
+
+function renderTA() {
+  document.getElementById('taPhaseBtns').innerHTML = ['I', 'II', 'III'].map(p => `
+    <button class="tab ${p === activeTaPhase ? 'active' : ''}" onclick="activeTaPhase='${p}';renderTA()">Ph ${p}</button>`).join('');
+  const colors = ['var(--accent)', 'var(--accent-2)', 'var(--accent-3)', 'var(--warn)', 'var(--danger)', '#a78bfa'];
+  document.getElementById('taChart').innerHTML = TA_DATA[activeTaPhase].map((r, i) => {
+    const pct = Math.max(10, Math.min(100, ((r.roc - 0.45) / 0.40) * 100));
+    return `<div class="bar-item">
+      <div class="bar-head"><span>${r.ta} <span style="color:var(--muted);">(n=${r.n})</span></span><span class="mono">ROC ${r.roc.toFixed(4)} · PR ${r.pr.toFixed(3)}</span></div>
+      <div class="track"><div class="fill" style="width:${pct}%;background:${colors[i % colors.length]};"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function renderCases() {
+  document.getElementById('caseCards').innerHTML = CASES.map(c => {
+    const ok = c.outcome.startsWith('PASS');
+    return `<button class="case-btn ${c.nctid === activeCase ? 'active' : ''}" onclick="activeCase='${c.nctid}';renderCases()">
+      <div style="display:flex;justify-content:space-between;font-size:12px;" class="mono"><strong>${c.nctid}</strong><strong style="color:${ok ? 'var(--accent-2)' : 'var(--danger)'}">${c.outcome}</strong></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;">${c.ta}</div>
+      <div class="mono" style="font-size:12px;margin-top:4px;">${c.targets} · P=${(c.p*100).toFixed(1)}%</div>
+    </button>`;
+  }).join('');
+  const c = CASES.find(x => x.nctid === activeCase);
+  const ok = c.outcome.startsWith('PASS');
+  document.getElementById('caseDetail').innerHTML = `
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);">System 2 — Grounded Mechanistic Reasoning</span>
+        <span class="mono" style="font-size:12px;color:${ok ? 'var(--accent-2)' : 'var(--danger)'}">True Outcome: ${c.outcome}</span>
+      </div>
+      <p style="margin:0 0 10px;font-size:14px;">${c.reasoning}</p>
+      <p style="margin:0;font-size:12px;color:var(--muted);">Grounded strictly in Murshid804 System 1 calibrated probabilities and Open Targets / ChEMBL / CT.gov v2 evidence dossiers.</p>
+    </div>
+    <div class="panel">
+      <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:8px;">System 1 — Calibrated Prediction</div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;">
+        <span class="mono" style="font-size:32px;font-weight:800;color:${ok ? 'var(--accent-2)' : 'var(--danger)'}">${(c.p*100).toFixed(1)}%</span>
+        <span class="pill mono">${c.triage}</span>
+      </div>
+      <div class="stat-tile"><div style="font-size:11px;color:var(--muted);">Scale 2 Targets</div><div class="mono" style="font-size:12.5px;font-weight:700;">${c.targets}</div></div>
+      <div class="stat-tile"><div style="font-size:11px;color:var(--muted);">Scale 4 Safety Liabilities · Scale 5 Genetic Match</div><div class="mono" style="font-size:12.5px;font-weight:700;">${c.safety} liabilities · ${c.genetic.toFixed(2)} genetic match</div></div>
+      <div class="stat-tile" style="margin:0;"><div style="font-size:11px;color:var(--muted);">Kev Primary Failure Scale</div><div class="mono" style="font-size:12px;font-weight:700;">${c.risk}</div></div>
+    </div>`;
+}
+
+function copyBibtex() {
+  navigator.clipboard?.writeText(document.getElementById('bibtexBlock').textContent);
+  const b = document.getElementById('bibBtn');
+  if (b) { b.textContent = 'Copied!'; setTimeout(() => b.textContent = 'Copy BibTeX', 1800); }
+}
+
+document.getElementById('tauSlider').addEventListener('input', renderTriage);
+renderArch(); renderBench(); renderTriage(); renderTA(); renderCases();
+</script>
+</body>
+</html>
