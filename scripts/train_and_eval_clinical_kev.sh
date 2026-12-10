@@ -33,22 +33,11 @@ case "${ACTION}" in
 
     TRAIN_JSONL="${PROJECT_DIR}/results/clinical_kev_data/clinical_kev_train.jsonl"
     echo "=== Step 2: LoRA fine-tuning Clinical-Kev-4B from jaredpalmer/kev-4b ==="
+    if [ -d "${OUT_RUN}" ] && [ ! -f "${OUT_RUN}/head.pt" ]; then
+      echo "Removing incomplete previous run directory: ${OUT_RUN}"
+      rm -rf "${OUT_RUN}"
+    fi
     cd "${KEV_DIR}"
-    HELP_TXT="$(uv run python -m kev.train --help 2>&1 || true)"
-    EXTRA_FLAGS=""
-    if echo "${HELP_TXT}" | grep -q -- "--max_state_tokens"; then
-      EXTRA_FLAGS="${EXTRA_FLAGS} --max_state_tokens 768"
-    fi
-    for GC_FLAG in --gradient_checkpointing --grad_checkpointing --grad_checkpoint --grad-checkpoint --gradient-checkpointing; do
-      if echo "${HELP_TXT}" | grep -q -- "${GC_FLAG}"; then
-        EXTRA_FLAGS="${EXTRA_FLAGS} ${GC_FLAG}"
-        break
-      fi
-    done
-    if echo "${HELP_TXT}" | grep -q -- "--p_none"; then
-      EXTRA_FLAGS="${EXTRA_FLAGS} --p_none 0 --p_none_distract 0 --p_distract 0"
-    fi
-    echo "Using kev.train flags: ${EXTRA_FLAGS}"
     PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True uv run python -m kev.train \
       --data "${TRAIN_JSONL}" \
       --base Qwen/Qwen3.5-4B-Base \
@@ -58,9 +47,14 @@ case "${ACTION}" in
       --batch 1 \
       --accum 8 \
       --dtype bf16 \
+      --weights_dtype bf16 \
+      --checkpointing 1 \
+      --max_state 768 \
+      --p_none 0 \
+      --p_none_distract 0 \
+      --p_distract 0 \
       --device cuda \
-      --out "${OUT_RUN}" \
-      ${EXTRA_FLAGS}
+      --out "${OUT_RUN}"
     echo "=== Clinical-Kev-4B LoRA checkpoint saved to ${OUT_RUN} ==="
     ;;
 
