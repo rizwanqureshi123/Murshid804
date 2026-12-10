@@ -581,10 +581,12 @@ def main() -> None:
                 "delong": delong_roc_test(y_true, all5_probs, proto_probs),
                 "bootstrap": paired_bootstrap_delta(y_true, all5_probs, proto_probs, n_boot=args.bootstrap),
             }
-        if hyb_probs and stack_probs and len(stack_probs) == len(y_true):
-            stat_tests["5Scale_Kev_Stack_vs_Hybrid"] = {
-                "delong": delong_roc_test(y_true, hyb_probs, stack_probs),
-                "bootstrap": paired_bootstrap_delta(y_true, hyb_probs, stack_probs, n_boot=args.bootstrap),
+        active_stack = clin_stack_probs or stack_probs
+        stack_cmp_name = "LoRA_Clinical_Kev_Stack_vs_Hybrid" if clin_stack_probs else "5Scale_Kev_Stack_vs_Hybrid"
+        if hyb_probs and active_stack and len(active_stack) == len(y_true):
+            stat_tests[stack_cmp_name] = {
+                "delong": delong_roc_test(y_true, hyb_probs, active_stack),
+                "bootstrap": paired_bootstrap_delta(y_true, hyb_probs, active_stack, n_boot=args.bootstrap),
             }
         if clin_zs_map and zs_map and len(clin_zs_map) == len(y_true) and len(zs_map) == len(y_true):
             stat_tests["LoRA_Clinical_Kev_vs_Base_ZeroShot_Kev"] = {
@@ -730,13 +732,18 @@ def main() -> None:
         n_prosp = len(p_rows)
         p_sigs = load_json(pdir / "stage3a_hybrid" / "test_hybrid_signals.json")
         zs_map, _, _ = _get_kev_probs_by_nctid(pdir / "stage3b_kev_stack")
+        clin_p_dir = args.results_dir / "clinical_kev_4b" / f"prospective_phase_{phase}"
+        clin_p_stack = load_json(clin_p_dir / "test_stack_probs.json").get("stack_probs") or []
         dl_vs_llm = {}
+        dl_clin_vs_llm = {}
         if p_rows and p_sigs and zs_map:
             py = [int(r["label"]) for r in p_rows]
             p_bio = [float(p_sigs[r["nctid"]]["prob_calibrated"]) for r in p_rows if r["nctid"] in p_sigs]
             p_zs = [float(zs_map[r["nctid"]]) for r in p_rows if r["nctid"] in zs_map]
             if len(p_bio) == len(py) and len(p_zs) == len(py):
                 dl_vs_llm = delong_roc_test(py, p_zs, p_bio)
+            if len(clin_p_stack) == len(py) and len(p_zs) == len(py):
+                dl_clin_vs_llm = delong_roc_test(py, p_zs, clin_p_stack)
 
         prosp_plot_data[phase] = {
             "n": n_prosp,
@@ -748,10 +755,16 @@ def main() -> None:
             "clinical_kev_zeroshot_roc": clin_zs_m.get("roc_auc", 0.0),
             "clinical_kev_roc": clin_stk_m.get("roc_auc", 0.0),
             "delong_5scale_vs_zeroshot_llm": dl_vs_llm,
+            "delong_clinical_kev_vs_zeroshot_llm": dl_clin_vs_llm,
         }
         full_report["prospective_2021_2025"][f"phase_{phase}"] = prosp_plot_data[phase]
         p_str = f"DeLong p = {dl_vs_llm['p_value']:.4g} (`{dl_vs_llm['significance']}`)" if dl_vs_llm else ""
-        clin_str = f" | LoRA Clinical-Kev Stack `{clin_stk_m['roc_auc']:.4f}`" if clin_stk_m.get("roc_auc") else ""
+        clin_p_str = (
+            f" (DeLong vs Base LLM p = {dl_clin_vs_llm['p_value']:.4g} `{dl_clin_vs_llm['significance']}`)"
+            if dl_clin_vs_llm
+            else ""
+        )
+        clin_str = f" | **LoRA Clinical-Kev Stack `{clin_stk_m['roc_auc']:.4f}`**{clin_p_str}" if clin_stk_m.get("roc_auc") else ""
         md_lines.append(
             f"- **2021–2025 Phase {phase} (`N = {n_prosp}`):** Zero-Shot LLM `{zs_m.get('roc_auc', 0):.4f}` vs. "
             f"Mol+Clinical `{mol_m.get('roc_auc', 0):.4f}` vs. **Murshid804 All 5 Scales `{all5_m.get('roc_auc', 0):.4f}`** "
