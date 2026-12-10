@@ -17,6 +17,7 @@ import argparse
 import csv
 import json
 import sys
+import zipfile
 from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -463,6 +464,7 @@ def build_latex_tables(full_report: Dict[str, Any]) -> str:
         "\\caption{Paired DeLong ROC-AUC significance tests and 1,000$\\times$ bootstrap 95\\% CIs across TOP Phases I--III.}",
         "\\label{tab:delong}",
         "\\small",
+        "\\resizebox{\\textwidth}{!}{%",
         "\\begin{tabular}{llcccc}",
         "\\toprule",
         "Phase & Comparison & $\\Delta$ ROC-AUC [95\\% CI] & DeLong $p$ & $\\Delta$ PR-AUC & $\\Delta$ Brier \\\\",
@@ -481,8 +483,30 @@ def build_latex_tables(full_report: Dict[str, Any]) -> str:
                 f"{dl['delta_auc']:+.4f} [{dl['ci_95'][0]:+.4f}, {dl['ci_95'][1]:+.4f}] & "
                 f"{dl['p_value']:.3g} ({dl['significance']}) & {pr_d} & {br_d} \\\\"
             )
-    lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}", ""]
+    lines += ["\\bottomrule", "\\end{tabular}", "}", "\\end{table}", ""]
     return "\n".join(lines)
+
+
+def build_overleaf_zip(output_dir: Path, project_dir: Path) -> Optional[Path]:
+    """Bundle manuscript LaTeX sources, BibTeX, auto-generated tables, and PDF figures
+    into a single Overleaf-ready upload archive (`Murshid804_Overleaf.zip`)."""
+    manuscript_dir = project_dir / "manuscript"
+    main_tex = manuscript_dir / "main.tex"
+    bib_file = manuscript_dir / "references.bib"
+    if not main_tex.exists():
+        return None
+
+    zip_path = output_dir / "Murshid804_Overleaf.zip"
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.write(main_tex, arcname="main.tex")
+        if bib_file.exists():
+            zf.write(bib_file, arcname="references.bib")
+        tables_tex = output_dir / "tables_latex.tex"
+        if tables_tex.exists():
+            zf.write(tables_tex, arcname="tables_latex.tex")
+        for pdf_path in sorted(output_dir.glob("fig*.pdf")):
+            zf.write(pdf_path, arcname=f"figures/{pdf_path.name}")
+    return zip_path
 
 
 def main() -> None:
@@ -752,6 +776,10 @@ def main() -> None:
             labeler_audit,
         )
         print(f"Saved {len(figs)} publication figure files (fig1..fig5 PDF + PNG) under {args.output_dir}")
+
+    zip_path = build_overleaf_zip(args.output_dir, PROJECT_DIR)
+    if zip_path is not None:
+        print(f"Saved Overleaf upload bundle: {zip_path}")
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{authblk}
 
+\graphicspath{{figures/}{../results/publication_package/}}
 \hypersetup{colorlinks=true, linkcolor=blue!60!black, citecolor=blue!60!black, urlcolor=blue!60!black}
 
 \title{\textbf{Multiscale Biological Reasoning and Calibrated System One Decision Models for Prospective Clinical Trial Outcome Prediction}}
@@ -33,7 +34,7 @@ We introduce \textbf{Murshid804} (Figure~\ref{fig:arch}), uniting a lean residua
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{../results/publication_package/fig1_architecture_overview.pdf}
+\includegraphics[width=\textwidth]{fig1_architecture_overview.pdf}
 \caption{\textbf{Murshid804 multiscale biological reasoning and System One decision architecture.} Five orthogonal biological scales and strictly pre-start ClinicalTrials.gov v2 protocol design features feed dual encoders (\texttt{Protein-HINT v2} residual GNN and Stage 3A hybrid ensemble), followed by decomposed 5-scale System One stacking (\texttt{Kev-4B} / LoRA \texttt{Clinical-Kev-4B}) for calibrated probabilities, failure-scale attribution, and confidence-gated triage.}
 \label{fig:arch}
 \end{figure}
@@ -78,7 +79,7 @@ Phase III (1,146, 0.750) & Published HINT~\cite{fu2022hint} & -- & 0.723 & 0.847
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{../results/publication_package/fig2_cross_phase_progression.pdf}
+\includegraphics[width=\textwidth]{fig2_cross_phase_progression.pdf}
 \caption{\textbf{Cross-phase discrimination and prevalence-normalized PR-AUC progression on TOP.} \textbf{a}, Held-out test ROC-AUC across Phases I--III comparing stock HINT, published HINT, \texttt{Protein-HINT v2}, Murshid804 5-Scale + Scale 5+ Hybrid, and 5-Scale \texttt{Kev-4B} Stack. \textbf{b}, Prevalence-normalized PR-AUC $(\text{PR-AUC}-\pi)/(1-\pi)$.}
 \label{fig:crossphase}
 \end{figure}
@@ -88,14 +89,14 @@ On Phase II ($N = 6{,}105$), cumulative addition of Scales 2--5 yields strictly 
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{../results/publication_package/fig3_multiscale_biology_and_risk_scales.pdf}
+\includegraphics[width=\textwidth]{fig3_multiscale_biology_and_risk_scales.pdf}
 \caption{\textbf{Mechanistic biological ablation and failure-scale attribution.} \textbf{a}, Monotonic Phase II test PR-AUC gains across Scales 1--5 and Scale 5+ pre-start protocol design. \textbf{b}, Cross-phase share of primary biological failure scales attributed by System One \texttt{Kev-4B}.}
 \label{fig:bio}
 \end{figure}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{../results/publication_package/fig4_calibration_triage_and_subgroups.pdf}
+\includegraphics[width=\textwidth]{fig4_calibration_triage_and_subgroups.pdf}
 \caption{\textbf{Clinical utility: calibration, confidence-gated triage, and Therapeutic-Area generalization.} \textbf{a}, Reliability diagrams across Phases I--III. \textbf{b}, Selective triage curves (auto-decided coverage vs.\ accuracy). \textbf{c}, ROC-AUC stratified across six pharmaceutical Therapeutic Areas.}
 \label{fig:triage}
 \end{figure}
@@ -105,13 +106,13 @@ Blind validation of our automated outcome labeler against human-curated Phase I 
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{../results/publication_package/fig5_temporal_generalization_and_labeler.pdf}
+\includegraphics[width=\textwidth]{fig5_temporal_generalization_and_labeler.pdf}
 \caption{\textbf{Uncontaminated 2021--2025 prospective generalization and blind labeler audit.} \textbf{a}, Frozen pre-2014 models evaluated on post-2021 cohorts showing zero-shot LLM collapse vs.\ grounded 5-scale biological stability ($p=0.0257$ in Phase II). \textbf{b}, Blind inter-rater agreement against IQVIA human labels ($\kappa = 0.8484$).}
 \label{fig:prosp}
 \end{figure}
 
-% Auto-generated DeLong statistical significance table (run scripts/generate_publication_package.py)
-\IfFileExists{../results/publication_package/tables_latex.tex}{\input{../results/publication_package/tables_latex.tex}}{}
+% Auto-generated DeLong statistical significance table (works in both Overleaf zip and local repo)
+\IfFileExists{tables_latex.tex}{\input{tables_latex.tex}}{\IfFileExists{../results/publication_package/tables_latex.tex}{\input{../results/publication_package/tables_latex.tex}}{}}
 
 \section{Discussion and Methods Summary}
 Full Methods, feature definitions, hyperparameter schedules, TRIPOD-AI/Nature Reporting Summary details, and reproducible CLI scripts are provided in \texttt{manuscript/paper.md} and the public repository (\url{https://github.com/rizwanqureshi123/Murshid804}).
