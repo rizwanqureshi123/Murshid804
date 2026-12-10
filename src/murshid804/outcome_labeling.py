@@ -247,8 +247,22 @@ def detect_phase_progressions(rows: Sequence[Dict[str, Any]]) -> Dict[str, str]:
     return progressed
 
 
+_SAFETY_OR_PK_OUTCOME_RE = re.compile(
+    r"\b("
+    r"adverse\s+event|serious\s+adverse|treatment[- ]emergent|teae|sae\b|"
+    r"dose[- ]limiting\s+toxicit|dlt\b|maximum\s+tolerated\s+dose|mtd\b|"
+    r"safety|tolerabilit|toxicit|pharmacokinetic|cmax|auc0|half[- ]life|t1/2"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
 def extract_primary_pvalues_from_ctgov_study(study_json: Dict[str, Any]) -> List[float]:
-    """Extract statistical p-values for primary outcome measures from ClinicalTrials.gov v2 JSON."""
+    """Extract statistical p-values for primary *efficacy* outcome measures from CT.gov v2 JSON.
+
+    Excludes safety/adverse-event/tolerability/PK-only primary measures where p < 0.05
+    can reflect excess toxicity rather than clinical efficacy.
+    """
     results_sec = study_json.get("resultsSection") or {}
     om_mod = results_sec.get("outcomeMeasuresModule") or {}
     measures = om_mod.get("outcomeMeasures") or []
@@ -256,7 +270,13 @@ def extract_primary_pvalues_from_ctgov_study(study_json: Dict[str, Any]) -> List
     for measure in measures:
         if (measure.get("type") or "").upper() != "PRIMARY":
             continue
+        title_desc = f"{measure.get('title') or ''} {measure.get('description') or ''}"
+        if _SAFETY_OR_PK_OUTCOME_RE.search(title_desc):
+            continue
         for analysis in measure.get("analyses") or []:
+            comment = f"{analysis.get('statisticalComment') or ''} {analysis.get('nonInferiorityComment') or ''}"
+            if _SAFETY_OR_PK_OUTCOME_RE.search(comment):
+                continue
             pv = parse_pvalue(str(analysis.get("pValue") or ""))
             if pv is not None:
                 pvals.append(pv)
@@ -488,9 +508,13 @@ def resolve_trial_outcome_tier1(
             start_year=start_year,
         )
 
-    # 3. Posted primary endpoint p-values from ClinicalTrials.gov v2 resultsSection
+    # 3. Posted primary efficacy endpoint p-values from ClinicalTrials.gov v2 resultsSection
+    #    Restricted strictly to COMPLETED efficacy-phase trials (Phase II/III; safety/PK primary
+    #    measures are already excluded upstream). Phase I safety/dose-finding trials with posted
+    #    p-values are deferred to Tier-2 PubMed/Kev adjudication because p < 0.05 alone does not
+    #    establish clinical success in early-phase studies.
     phase_rank = parse_phase_rank(str(row.get("phase") or ""))
-    if pvals:
+    if pvals and "completed" in status and (phase_rank is None or phase_rank >= 1.5):
         min_p = min(pvals)
         if min_p < 0.05:
             return TrialOutcomeLabel(
@@ -498,25 +522,21 @@ def resolve_trial_outcome_tier1(
                 label=1,
                 soft_label=1.0,
                 tier="tier1_verified",
-                reason=f"ctgov_primary_pvalue_significant:{min_p:.4g}",
+                reason=f"ctgov_primary_efficacy_pvalue_significant:{min_p:.4g}",
                 sample_weight=1.0,
                 censor_status="observed",
                 start_year=start_year,
             )
-        # In Phase II/III efficacy trials, p >= 0.05 is a clear primary-endpoint miss;
-        # in Phase I (safety/PK), non-significant p-values can reflect safe non-inferiority,
-        # so defer to Tier-2 Kev/PubMed adjudication instead of forcing a negative label.
-        if phase_rank is None or phase_rank >= 1.5:
-            return TrialOutcomeLabel(
-                nctid=nctid,
-                label=0,
-                soft_label=0.0,
-                tier="tier1_verified",
-                reason=f"ctgov_primary_pvalue_nonsignificant:{min_p:.4g}",
-                sample_weight=1.0,
-                censor_status="observed",
-                start_year=start_year,
-            )
+        return TrialOutcomeLabel(
+            nctid=nctid,
+            label=0,
+            soft_label=0.0,
+            tier="tier1_verified",
+            reason=f"ctgov_primary_efficacy_pvalue_nonsignificant:{min_p:.4g}",
+            sample_weight=1.0,
+            censor_status="observed",
+            start_year=start_year,
+        )
 
     # 4. Cross-trial phase progression (ONLY for completed trials!)
     if "completed" in status and nctid in progressed_map:

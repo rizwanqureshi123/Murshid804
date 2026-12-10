@@ -11,6 +11,7 @@ Supports:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -23,6 +24,12 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 DEFAULT_JEV_MODEL = "jev-latest"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 DEFAULT_LOCAL_KEV_URL = "http://127.0.0.1:8000"
+
+
+def compute_state_hash(state: Dict[str, Any]) -> str:
+    """Stable SHA-256 fingerprint of a trial's input state for strict cache invalidation."""
+    canonical = json.dumps(state, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16]
 
 
 @dataclass
@@ -41,6 +48,7 @@ class JevDecisionResult:
     feasibility_score: float
     hint_probability: Optional[float] = None
     multiscale_scores: Optional[Dict[str, float]] = None
+    state_hash: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -226,8 +234,8 @@ class JevTrialClassifier:
         self._client = TypeSafeClient(**kwargs)
 
     @staticmethod
-    def _cache_key(nctid: str, mode: str, model: str) -> str:
-        return f"{nctid}::{mode}::{model}"
+    def _cache_key(nctid: str, mode: str, model: str, state_hash: str = "") -> str:
+        return f"{nctid}::{mode}::{model}::{state_hash}"
 
     def _load_cache(self) -> None:
         if self.cache_path is None or not self.cache_path.exists():
@@ -240,12 +248,13 @@ class JevTrialClassifier:
                 try:
                     data = json.loads(line)
                     res = JevDecisionResult(**data)
-                    self._cache[self._cache_key(res.nctid, res.mode, res.model)] = res
+                    if res.state_hash:
+                        self._cache[self._cache_key(res.nctid, res.mode, res.model, res.state_hash)] = res
                 except Exception:
                     continue
 
     def _append_cache(self, result: JevDecisionResult) -> None:
-        self._cache[self._cache_key(result.nctid, result.mode, result.model)] = result
+        self._cache[self._cache_key(result.nctid, result.mode, result.model, result.state_hash)] = result
         if self.cache_path is None:
             return
         with self.cache_path.open("a", encoding="utf-8") as stream:
@@ -257,6 +266,7 @@ class JevTrialClassifier:
         mode: str,
         state: Dict[str, Any],
         hint_signal: Optional[Dict[str, Any]],
+        state_hash: str = "",
     ) -> JevDecisionResult:
         """Deterministic offline simulator for pipeline testing without API calls."""
         if hint_signal is not None:
@@ -302,6 +312,7 @@ class JevTrialClassifier:
                 "scale4_organ_safety": round(base_p, 3),
                 "scale5_clinical_genetics": round(base_p, 3),
             },
+            state_hash=state_hash,
         )
 
     def classify_trial(
@@ -314,19 +325,21 @@ class JevTrialClassifier:
     ) -> JevDecisionResult:
         nctid = trial_row["nctid"]
         effective_model = f"{self.model}-dry-run" if self.dry_run else self.model
-        key = self._cache_key(nctid, mode, effective_model)
-        if key in self._cache:
-            return self._cache[key]
-
         state = build_trial_state(
             trial_row=trial_row,
             protein_meta=protein_meta,
             hint_signal=hint_signal if mode == "hybrid" else None,
             multiscale_dossier=multiscale_dossier,
         )
+        state_hash = compute_state_hash(state)
+        key = self._cache_key(nctid, mode, effective_model, state_hash)
+        if key in self._cache:
+            return self._cache[key]
 
         if self.dry_run:
-            result = self._simulate_dry_run(nctid, mode, state, hint_signal if mode == "hybrid" else None)
+            result = self._simulate_dry_run(
+                nctid, mode, state, hint_signal if mode == "hybrid" else None, state_hash=state_hash
+            )
             self._append_cache(result)
             return result
 
@@ -434,6 +447,7 @@ class JevTrialClassifier:
                         else float(hint_signal.get("prob_calibrated", hint_signal.get("prob_raw", 0.5)))
                     ),
                     multiscale_scores=scale_scores or None,
+                    state_hash=state_hash,
                 )
                 self._append_cache(result)
                 return result

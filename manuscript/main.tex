@@ -139,7 +139,7 @@ Blind validation of our automated outcome labeler against human-curated Phase I 
 \IfFileExists{tables_latex.tex}{\input{tables_latex.tex}}{\IfFileExists{../results/publication_package/tables_latex.tex}{\input{../results/publication_package/tables_latex.tex}}{}}
 
 \section{Discussion and Methods Summary}
-Full Methods, feature definitions, hyperparameter schedules, TRIPOD-AI/Nature Reporting Summary details, and reproducible CLI scripts are provided in \texttt{manuscript/paper.md} and the public repository (\url{https://github.com/rizwanqureshi123/Murshid804}).
+All SVD projections, empirical-Bayes priors (target, ICD-10, and sponsor, with exact leave-one-out exclusion on training rows), temperature scaling, Platt calibration, and 5-scale meta-stackers are fitted strictly on pre-2014 training/validation splits. External biological databases (Open Targets v4, ChEMBL, STRING v12) and ClinicalTrials.gov v2 metadata reflect current public snapshots rather than versioned pre-2014 archives; future work should benchmark against time-stamped historical snapshots (e.g., AACT versioned releases). Full Methods, feature definitions, hyperparameter schedules, TRIPOD-AI/Nature Reporting Summary details, and reproducible CLI scripts are provided in \texttt{manuscript/paper.md} and the public repository (\url{https://github.com/rizwanqureshi123/Murshid804}).
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}

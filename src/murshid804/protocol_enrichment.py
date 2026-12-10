@@ -172,7 +172,8 @@ def compute_train_sponsor_priors(
 ) -> Dict[str, Any]:
     """Fit leak-free empirical-Bayes sponsor approval priors strictly on the training split."""
     ys = [int(r["label"]) for r in train_rows if str(r.get("label", "")).strip() in {"0", "1"}]
-    global_rate = sum(ys) / max(len(ys), 1)
+    total_successes = sum(ys)
+    global_rate = total_successes / max(len(ys), 1)
     counts: Dict[str, int] = {}
     pos_counts: Dict[str, int] = {}
     for r in train_rows:
@@ -189,15 +190,28 @@ def compute_train_sponsor_priors(
         sp: (pos_counts[sp] + smoothing_m * global_rate) / (n + smoothing_m)
         for sp, n in counts.items()
     }
-    return {"global_rate": global_rate, "smoothed_rate": smoothed, "counts": counts}
+    return {
+        "global_rate": global_rate,
+        "smoothing_m": float(smoothing_m),
+        "n_train": int(len(ys)),
+        "total_successes": int(total_successes),
+        "smoothed_rate": smoothed,
+        "counts": counts,
+        "pos_counts": pos_counts,
+    }
 
 
 def extract_protocol_feature_vector(
     nctid: str,
     protocol_cache: Dict[str, Dict[str, Any]],
     sponsor_priors: Dict[str, Any],
+    exclude_label: Optional[int] = None,
 ) -> List[float]:
-    """Return 20-dim strictly pre-start protocol design + sponsor prior vector."""
+    """Return 20-dim strictly pre-start protocol design + sponsor prior vector.
+
+    When `exclude_label` is provided (0 or 1, used for training rows), applies exact
+    leave-one-out (LOO) encoding to sponsor priors so training rows never see their own label.
+    """
     rec = protocol_cache.get(nctid) or {}
     if not rec:
         return [0.0] * len(PROTOCOL_FEATURE_NAMES)
@@ -210,8 +224,22 @@ def extract_protocol_feature_vector(
     sponsor = str(rec.get("lead_sponsor") or "").strip().lower()
 
     global_rate = float(sponsor_priors.get("global_rate", 0.5))
-    sp_rate = float((sponsor_priors.get("smoothed_rate") or {}).get(sponsor, global_rate))
     sp_n = int((sponsor_priors.get("counts") or {}).get(sponsor, 0))
+    if exclude_label is not None and sponsor_priors:
+        n_train = int(sponsor_priors.get("n_train", 0))
+        tot_s = int(sponsor_priors.get("total_successes", 0))
+        if n_train > 1:
+            global_rate = (tot_s - int(exclude_label)) / (n_train - 1)
+        m = float(sponsor_priors.get("smoothing_m", 8.0))
+        sp_pos = int((sponsor_priors.get("pos_counts") or {}).get(sponsor, 0))
+        if sponsor and sp_n > 0:
+            sp_n = max(sp_n - 1, 0)
+            sp_pos = max(sp_pos - int(exclude_label), 0)
+            sp_rate = (sp_pos + m * global_rate) / (sp_n + m)
+        else:
+            sp_rate = global_rate
+    else:
+        sp_rate = float((sponsor_priors.get("smoothed_rate") or {}).get(sponsor, global_rate))
 
     num_locs = int(rec.get("num_locations") or 0)
     num_countries = int(rec.get("num_countries") or 0)

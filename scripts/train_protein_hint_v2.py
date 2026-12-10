@@ -74,6 +74,7 @@ class ProteinV2Dataset(data.Dataset):
         priors: Dict[str, Any],
         multiscale_features: Optional[Dict[str, Dict[str, Any]]] = None,
         multiscale_dim: int = 0,
+        is_train: bool = False,
     ) -> None:
         with csv_path.open("r", encoding="utf-8") as stream:
             rows = list(csv.reader(stream))[1:]
@@ -89,6 +90,7 @@ class ProteinV2Dataset(data.Dataset):
         self.priors = priors
         self.multiscale_features = multiscale_features or {}
         self.multiscale_dim = multiscale_dim
+        self.is_train = is_train
 
     def __len__(self) -> int:
         return len(self.nctid_lst)
@@ -98,7 +100,11 @@ class ProteinV2Dataset(data.Dataset):
         has_emb = nctid in self.pca_embeddings
         pvec = self.pca_embeddings[nctid] if has_emb else torch.zeros(self.pca_dim, dtype=torch.float32)
         base_prior = extract_trial_prior_vector(
-            nctid, self.protein_metadata, self.priors, has_embedding=has_emb
+            nctid,
+            self.protein_metadata,
+            self.priors,
+            has_embedding=has_emb,
+            exclude_label=(self.label_lst[index] if self.is_train else None),
         )
         if self.multiscale_dim > 0:
             ms_rec = self.multiscale_features.get(nctid) or {}
@@ -253,7 +259,14 @@ def main() -> None:
 
         collate_fn = make_collate_fn(sentence2vec)
         train_ds = ProteinV2Dataset(
-            train_csv, pca_embeddings, pca_dim, protein_metadata, priors, multiscale_features, multiscale_dim
+            train_csv,
+            pca_embeddings,
+            pca_dim,
+            protein_metadata,
+            priors,
+            multiscale_features,
+            multiscale_dim,
+            is_train=True,
         )
         valid_ds = ProteinV2Dataset(
             valid_csv, pca_embeddings, pca_dim, protein_metadata, priors, multiscale_features, multiscale_dim

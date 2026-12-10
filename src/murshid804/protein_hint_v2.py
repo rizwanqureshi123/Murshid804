@@ -55,9 +55,12 @@ def compute_train_target_priors(
             target_counts[uid] = target_counts.get(uid, 0) + 1
             target_successes[uid] = target_successes.get(uid, 0) + int(y)
 
+    total_successes = sum(int(y) for y in train_labels)
     return {
         "global_prior": float(global_prior),
         "smoothing_m": float(smoothing_m),
+        "n_train": int(len(train_labels)),
+        "total_successes": int(total_successes),
         "target_counts": target_counts,
         "target_successes": target_successes,
     }
@@ -68,8 +71,13 @@ def extract_trial_prior_vector(
     protein_metadata: Dict[str, List[Dict[str, Any]]],
     priors: Dict[str, Any],
     has_embedding: bool,
+    exclude_label: Optional[int] = None,
 ) -> List[float]:
-    """Build 4 compact, leak-free biological prior features for one trial."""
+    """Build 4 compact, leak-free biological prior features for one trial.
+
+    When `exclude_label` is provided (0 or 1, used for training rows), exact leave-one-out
+    (LOO) counts and global prior are computed so a training trial never observes its own label.
+    """
     targets = protein_metadata.get(nctid, [])
     uids = sorted({t.get("uniprot_id", "") for t in targets if t.get("uniprot_id")})
 
@@ -77,6 +85,11 @@ def extract_trial_prior_vector(
     log_num_targets = math.log1p(len(uids)) / math.log1p(8.0)
 
     global_prior = float(priors["global_prior"])
+    if exclude_label is not None:
+        n_train = int(priors.get("n_train", 0))
+        tot_s = int(priors.get("total_successes", 0))
+        if n_train > 1:
+            global_prior = (tot_s - int(exclude_label)) / (n_train - 1)
     m = float(priors["smoothing_m"])
     counts = priors["target_counts"]
     successes = priors["target_successes"]
@@ -85,8 +98,11 @@ def extract_trial_prior_vector(
         rates = []
         total_seen = 0
         for uid in uids:
-            c = counts.get(uid, 0)
-            s = successes.get(uid, 0)
+            c = int(counts.get(uid, 0))
+            s = int(successes.get(uid, 0))
+            if exclude_label is not None and c > 0:
+                c = max(c - 1, 0)
+                s = max(s - int(exclude_label), 0)
             rates.append((s + m * global_prior) / (c + m))
             total_seen += c
         smoothed_rate = sum(rates) / len(rates)

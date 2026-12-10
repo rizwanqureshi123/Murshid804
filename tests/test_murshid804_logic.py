@@ -693,5 +693,130 @@ class TestStatsAndSubgroups(unittest.TestCase):
         self.assertEqual(len(cases["high_confidence_true_successes"]), 3)
 
 
+class TestReviewAuditHardening(unittest.TestCase):
+    def test_leave_one_out_priors_eliminate_train_target_leakage(self):
+        from murshid804.multiscale_hybrid import compute_train_icd_priors, extract_clinical_protocol_features
+        from murshid804.protein_hint_v2 import compute_train_target_priors, extract_trial_prior_vector
+        from murshid804.protocol_enrichment import compute_train_sponsor_priors, extract_protocol_feature_vector
+
+        # Singleton target / ICD / sponsor in train MUST get exact 0.0 centered rate under LOO
+        meta = {
+            "NCT1": [{"uniprot_id": "P_SINGLE"}],
+            "NCT2": [{"uniprot_id": "P_SHARED"}],
+            "NCT3": [{"uniprot_id": "P_SHARED"}],
+        }
+        t_priors = compute_train_target_priors(["NCT1", "NCT2", "NCT3"], [1, 1, 0], meta, smoothing_m=5.0)
+        # Without LOO, NCT1 leaks its own label=1 -> centered_rate > 0
+        v_in = extract_trial_prior_vector("NCT1", meta, t_priors, has_embedding=True, exclude_label=None)
+        self.assertGreater(v_in[2], 0.0)
+        # With LOO (exclude_label=1), NCT1 has count 0 -> centered_rate == 0.0
+        v_loo = extract_trial_prior_vector("NCT1", meta, t_priors, has_embedding=True, exclude_label=1)
+        self.assertAlmostEqual(v_loo[2], 0.0, places=6)
+        self.assertAlmostEqual(v_loo[3], 0.0, places=6)
+
+        train_rows = [
+            {"nctid": "NCT1", "label": "1", "icdcodes": "[['E11.9']]", "diseases": "['diabetes']", "criteria": "Inc"},
+            {"nctid": "NCT2", "label": "1", "icdcodes": "[['C34.9']]", "diseases": "['lung']", "criteria": "Inc"},
+            {"nctid": "NCT3", "label": "0", "icdcodes": "[['C34.9']]", "diseases": "['lung']", "criteria": "Inc"},
+        ]
+        icd_p = compute_train_icd_priors(train_rows, smoothing_m=10.0)
+        f_icd_loo = extract_clinical_protocol_features(train_rows[0], icd_p, exclude_label=1)
+        self.assertAlmostEqual(f_icd_loo[0], 0.0, places=6)
+
+        pcache = {
+            "NCT1": {"lead_sponsor": "UniqueBio"},
+            "NCT2": {"lead_sponsor": "BigPharma"},
+            "NCT3": {"lead_sponsor": "BigPharma"},
+        }
+        sp_p = compute_train_sponsor_priors(train_rows, pcache, smoothing_m=8.0)
+        f_sp_loo = extract_protocol_feature_vector("NCT1", pcache, sp_p, exclude_label=1)
+        self.assertAlmostEqual(f_sp_loo[18], 0.0, places=6)
+        self.assertAlmostEqual(f_sp_loo[19], 0.0, places=6)
+
+    def test_stricter_primary_efficacy_pvalue_labeling(self):
+        from murshid804.outcome_labeling import (
+            extract_primary_pvalues_from_ctgov_study,
+            resolve_trial_outcome_tier1,
+        )
+
+        # Safety/AE primary measure MUST be ignored even with p < 0.001
+        safety_study = {
+            "resultsSection": {
+                "outcomeMeasuresModule": {
+                    "outcomeMeasures": [
+                        {
+                            "type": "PRIMARY",
+                            "title": "Number of Participants With Treatment-Emergent Adverse Events",
+                            "analyses": [{"pValue": "<0.001"}],
+                        }
+                    ]
+                }
+            }
+        }
+        self.assertEqual(extract_primary_pvalues_from_ctgov_study(safety_study), [])
+
+        # Efficacy primary measure extracted cleanly
+        eff_study = {
+            "resultsSection": {
+                "outcomeMeasuresModule": {
+                    "outcomeMeasures": [
+                        {
+                            "type": "PRIMARY",
+                            "title": "Progression-Free Survival (PFS) at 12 Months",
+                            "analyses": [{"pValue": "0.012"}],
+                        }
+                    ]
+                }
+            }
+        }
+        self.assertEqual(extract_primary_pvalues_from_ctgov_study(eff_study), [0.012])
+
+        # Phase I p < 0.05 alone must NOT auto-label as PASS (deferred to Tier-2)
+        p1_row = {"nctid": "NCTP1", "status": "completed", "phase": "phase 1", "start_date": "2021-01"}
+        r_p1 = resolve_trial_outcome_tier1(p1_row, {}, ctgov_record={"primary_pvalues": [0.01], "overall_status": "COMPLETED"})
+        self.assertIsNone(r_p1.label)
+
+        # Completed Phase II efficacy p < 0.05 -> PASS; p >= 0.05 -> FAIL
+        p2_row = {"nctid": "NCTP2", "status": "completed", "phase": "phase 2", "start_date": "2021-01"}
+        r_pass = resolve_trial_outcome_tier1(p2_row, {}, ctgov_record={"primary_pvalues": [0.01], "overall_status": "COMPLETED"})
+        self.assertEqual(r_pass.label, 1)
+        r_fail = resolve_trial_outcome_tier1(p2_row, {}, ctgov_record={"primary_pvalues": [0.42], "overall_status": "COMPLETED"})
+        self.assertEqual(r_fail.label, 0)
+
+    def test_jev_cache_invalidation_on_state_change(self):
+        from murshid804.jev_classifier import JevTrialClassifier
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_file = Path(tmp) / "cache.jsonl"
+            clf = JevTrialClassifier(cache_path=cache_file, dry_run=True)
+            row = {"nctid": "NCT999", "phase": "phase 2", "diseases": "['nsclc']", "drugs": "['drugA']", "criteria": "Inc"}
+
+            r1 = clf.classify_trial(row, hint_signal={"prob_calibrated": 0.25}, mode="hybrid")
+            r2 = clf.classify_trial(row, hint_signal={"prob_calibrated": 0.85}, mode="hybrid")
+            self.assertNotEqual(r1.state_hash, r2.state_hash)
+            self.assertLess(r1.pass_probability, 0.35)
+            self.assertGreater(r2.pass_probability, 0.75)
+
+            # Reloading from disk hits updated entry for prob=0.85 without returning stale prob=0.25
+            clf2 = JevTrialClassifier(cache_path=cache_file, dry_run=True)
+            r2_cached = clf2.classify_trial(row, hint_signal={"prob_calibrated": 0.85}, mode="hybrid")
+            self.assertEqual(r2_cached.pass_probability, r2.pass_probability)
+
+    def test_pure_pr_auc_exact_tie_handling(self):
+        from murshid804.evaluation import _pure_pr_and_roc_auc
+
+        # All tied scores -> AP must equal base rate (2/4 = 0.5) regardless of order
+        ap_const, roc_const = _pure_pr_and_roc_auc([1, 0, 1, 0], [0.5, 0.5, 0.5, 0.5])
+        self.assertAlmostEqual(ap_const, 0.5, places=6)
+        self.assertAlmostEqual(roc_const, 0.5, places=6)
+
+        # Partial ties: scores [0.9, 0.5, 0.5, 0.1], labels [1, 0, 1, 0]
+        # Threshold 0.9: tp=1, n=1, prec=1.0, d_rec=0.5 -> +0.5
+        # Threshold 0.5: tp=2, n=3, prec=2/3, d_rec=0.5 -> +1/3
+        # Total AP = 5/6 = 0.833333...
+        ap_tie, _ = _pure_pr_and_roc_auc([1, 0, 1, 0], [0.9, 0.5, 0.5, 0.1])
+        self.assertAlmostEqual(ap_tie, 5.0 / 6.0, places=6)
+
+
 if __name__ == "__main__":
     unittest.main()

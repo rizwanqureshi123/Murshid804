@@ -80,14 +80,28 @@ def _pure_pr_and_roc_auc(labels: Sequence[int], probs: Sequence[float]) -> Tuple
     if pos_total == 0 or neg_total == 0:
         return float(pos_total / max(len(labels), 1)), 0.5
 
-    # Average precision (step function matching sklearn's average_precision_score for distinct scores)
+    # Exact tie-safe average precision matching sklearn.metrics.average_precision_score:
+    # group all samples sharing identical predicted probability at each unique threshold.
     tp = 0
+    prev_recall = 0.0
     ap = 0.0
-    for rank, (_, y) in enumerate(pairs, start=1):
-        if y == 1:
-            tp += 1
-            ap += tp / rank
-    pr_auc = ap / pos_total
+    idx = 0
+    total = len(pairs)
+    while idx < total:
+        score = pairs[idx][0]
+        j = idx
+        pos_in_group = 0
+        while j < total and pairs[j][0] == score:
+            if pairs[j][1] == 1:
+                pos_in_group += 1
+            j += 1
+        tp += pos_in_group
+        recall = tp / pos_total
+        precision = tp / j
+        ap += (recall - prev_recall) * precision
+        prev_recall = recall
+        idx = j
+    pr_auc = ap
 
     # ROC-AUC via Mann-Whitney U with tie handling
     indexed = sorted(enumerate(probs), key=lambda x: x[1])

@@ -172,7 +172,8 @@ def compute_train_icd_priors(
 ) -> Dict[str, Any]:
     """Fit leak-free ICD-10 category historical success priors strictly on training rows."""
     n = max(len(train_rows), 1)
-    global_prior = sum(int(r["label"]) for r in train_rows) / n
+    total_successes = sum(int(r["label"]) for r in train_rows)
+    global_prior = total_successes / n
     counts: Dict[str, int] = {}
     successes: Dict[str, int] = {}
     for r in train_rows:
@@ -183,6 +184,8 @@ def compute_train_icd_priors(
     return {
         "global_prior": float(global_prior),
         "smoothing_m": float(smoothing_m),
+        "n_train": int(len(train_rows)),
+        "total_successes": int(total_successes),
         "counts": counts,
         "successes": successes,
     }
@@ -191,18 +194,37 @@ def compute_train_icd_priors(
 def extract_clinical_protocol_features(
     row: Dict[str, str],
     icd_priors: Dict[str, Any],
+    exclude_label: Optional[int] = None,
 ) -> List[float]:
-    """Extract 7 Scale-5 disease-prior & eligibility-complexity features."""
+    """Extract 7 Scale-5 disease-prior & eligibility-complexity features.
+
+    When `exclude_label` is provided (0 or 1, used for training rows), applies exact
+    leave-one-out (LOO) encoding so training trials never leak their own label into priors.
+    """
     prefs = extract_icd_prefixes(row.get("icdcodes", ""))
     gp = float(icd_priors["global_prior"])
+    if exclude_label is not None:
+        n_train = int(icd_priors.get("n_train", 0))
+        tot_s = int(icd_priors.get("total_successes", 0))
+        if n_train > 1:
+            gp = (tot_s - int(exclude_label)) / (n_train - 1)
     m = float(icd_priors["smoothing_m"])
     counts = icd_priors["counts"]
     successes = icd_priors["successes"]
 
     if prefs:
-        rates = [(successes.get(p, 0) + m * gp) / (counts.get(p, 0) + m) for p in prefs]
+        rates = []
+        cnts = []
+        for p in prefs:
+            c = int(counts.get(p, 0))
+            s = int(successes.get(p, 0))
+            if exclude_label is not None and c > 0:
+                c = max(c - 1, 0)
+                s = max(s - int(exclude_label), 0)
+            rates.append((s + m * gp) / (c + m))
+            cnts.append(c)
         avg_rate = sum(rates) / len(rates)
-        avg_cnt = sum(counts.get(p, 0) for p in prefs) / len(prefs)
+        avg_cnt = sum(cnts) / len(prefs)
     else:
         avg_rate = gp
         avg_cnt = 0.0

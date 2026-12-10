@@ -264,13 +264,17 @@ def main() -> None:
         else {}
     )
 
-    def build_blocks(rows: List[Dict[str, str]]):
+    def build_blocks(rows: List[Dict[str, str]], is_train: bool = False):
         s1_physc = np.array([extract_rdkit_physchem_features(r.get("smiless", "")) for r in rows], dtype=np.float32)
         s1_fp = np.stack([extract_morgan_fp_mean(r.get("smiless", "")) for r in rows], axis=0)
         s2_prior = np.array(
             [
                 extract_trial_prior_vector(
-                    r["nctid"], protein_meta, target_priors, has_embedding=(r["nctid"] in prot_embs)
+                    r["nctid"],
+                    protein_meta,
+                    target_priors,
+                    has_embedding=(r["nctid"] in prot_embs),
+                    exclude_label=(int(r["label"]) if is_train else None),
                 )
                 for r in rows
             ],
@@ -299,12 +303,28 @@ def main() -> None:
         s3_pathway = ms_all[:, 0:3]  # pathway_count, ppi_degree, ppi_score
         s4_safety = ms_all[:, 3:5]   # safety_liabilities, lof_intolerance
         s5_genetics = ms_all[:, 5:8] # sm_tract, ab_tract, disease_genetic_match
-        s5_clin = np.array([extract_clinical_protocol_features(r, icd_priors) for r in rows], dtype=np.float32)
+        s5_clin = np.array(
+            [
+                extract_clinical_protocol_features(
+                    r, icd_priors, exclude_label=(int(r["label"]) if is_train else None)
+                )
+                for r in rows
+            ],
+            dtype=np.float32,
+        )
         s5_text = np.stack(
             [protocol_mean_embedding(r.get("criteria", ""), sentence2vec) for r in rows], axis=0
         )
         s5p_struct = np.array(
-            [extract_protocol_feature_vector(r["nctid"], protocol_cache, sponsor_priors) for r in rows],
+            [
+                extract_protocol_feature_vector(
+                    r["nctid"],
+                    protocol_cache,
+                    sponsor_priors,
+                    exclude_label=(int(r["label"]) if is_train else None),
+                )
+                for r in rows
+            ],
             dtype=np.float32,
         )
         if protocol_embs:
@@ -323,9 +343,9 @@ def main() -> None:
             s5p_text = np.zeros((len(rows), 1), dtype=np.float32)
         return s1_physc, s1_fp, s2_prior, s2_esm, s3_pathway, s4_safety, s5_genetics, s5_clin, s5_text, s5p_struct, s5p_text
 
-    tr_b = build_blocks(train_rows)
-    va_b = build_blocks(valid_rows)
-    te_b = build_blocks(test_rows)
+    tr_b = build_blocks(train_rows, is_train=True)
+    va_b = build_blocks(valid_rows, is_train=False)
+    te_b = build_blocks(test_rows, is_train=False)
 
     # Train-only SVD compression for high-dim Morgan, ESM-2, PubMedBERT, and Protocol blocks
     fp_tr, (fp_va, fp_te) = fit_svd_transform(tr_b[1], [va_b[1], te_b[1]], args.svd_dim)
