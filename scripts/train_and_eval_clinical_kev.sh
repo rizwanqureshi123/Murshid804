@@ -81,6 +81,26 @@ case "${ACTION}" in
         --test-signals "${HYB_DIR}/test_hybrid_signals.json" \
         --output-dir "results/clinical_kev_4b/phase_${PHASE}"
     done
+
+    for PHASE in I II III; do
+      P_DIR="results/stage4_prospective/phase_${PHASE}"
+      P_CSV="${P_DIR}/phase_${PHASE}_prospective_enriched.csv"
+      if [ -f "${P_CSV}" ]; then
+        echo "=== Evaluating fine-tuned Clinical-Kev-4B on Stage 4 Prospective 2021-2025 Phase ${PHASE} ==="
+        python scripts/run_jev_decision_layer.py \
+          --phase "${PHASE}" \
+          --test-csv "${P_CSV}" \
+          --protein-metadata "${P_DIR}/phase_${PHASE}_protein_metadata_merged.json" \
+          --multiscale-features "${P_DIR}/phase_${PHASE}_multiscale_merged.json" \
+          --valid-signals "${P_DIR}/stage3a_hybrid/valid_hybrid_signals.json" \
+          --test-signals "${P_DIR}/stage3a_hybrid/test_hybrid_signals.json" \
+          --seed-cache "results/clinical_kev_4b/phase_${PHASE}/jev_responses_cache.jsonl" \
+          --provider local \
+          --base-url "http://127.0.0.1:${PORT}" \
+          --model clinical-kev-4b \
+          --output-dir "results/clinical_kev_4b/prospective_phase_${PHASE}"
+      fi
+    done
     ;;
 
   *)

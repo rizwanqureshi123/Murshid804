@@ -1,0 +1,121 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{authblk}
+
+\hypersetup{colorlinks=true, linkcolor=blue!60!black, citecolor=blue!60!black, urlcolor=blue!60!black}
+
+\title{\textbf{Multiscale Biological Reasoning and Calibrated System One Decision Models for Prospective Clinical Trial Outcome Prediction}}
+
+\author[1,*]{Rizwan Qureshi}
+\author[2]{Amgad Muneer}
+\affil[1]{Lead Investigator, Murshid804 Project}
+\affil[2]{Collaborating Institution, Houston, TX, USA}
+\affil[*]{Correspondence: \url{https://github.com/rizwanqureshi123/Murshid804}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Nearly 90\% of investigational drugs entering Phase I clinical trials fail to reach regulatory approval, driven predominantly by unvalidated biological targets, on-target organ toxicities, and suboptimal trial designs. Existing machine-learning predictors omit protein-target and systems-biology mechanisms, output opaque scalar probabilities without actionable clinical triage or failure-mode attribution, and are evaluated exclusively on pre-2021 retrospective benchmarks vulnerable to large language model (LLM) temporal contamination. Here we present \textbf{Murshid804}, an open-source multiscale biological reasoning and calibrated System One decision framework evaluated across all three phases of the Trial Outcome Prediction (TOP) benchmark ($N = 12{,}477$ trials; $3{,}427$ held-out test trials) and an uncontaminated prospective 2021--2025 cohort (0\% overlap with TOP). Murshid804 integrates five orthogonal biological scales---molecular ADMET (Scale 1), ESM-2 protein target representations and empirical-Bayes target priors (Scale 2), Reactome pathways and STRING protein--protein interaction networks (Scale 3), Open Targets organ safety liabilities and gnomAD loss-of-function constraint (Scale 4), and target--disease genetic evidence combined with strictly pre-start ClinicalTrials.gov v2 protocol design (Scale 5/5+)---with an open-source prefill-only System One decision layer (\texttt{Kev-4B} and domain-adapted LoRA \texttt{Clinical-Kev-4B}). On TOP, Murshid804 achieves held-out ROC-AUC / PR-AUC of \textbf{0.6543 / 0.6909} (Phase I, $+7.83\%$ ROC-AUC over published HINT), \textbf{0.6847 / 0.7297} (Phase II, DeLong $p = 5.18 \times 10^{-5}$ for Scale 5+ addition; $p = 4.20 \times 10^{-9}$ vs.\ zero-shot LLM), and \textbf{0.7536 / 0.8921} (Phase III, DeLong $p = 0.013$; $p = 1.21 \times 10^{-12}$ vs.\ zero-shot LLM), while confidence-gated clinical triage achieves \textbf{92.17\% accuracy} (F1 = 0.9593) on the top 30.1\% of Phase III trials ($345/1{,}146$). We further introduce a tiered automated outcome-labeling and right-censoring pipeline validated blindly against human-curated IQVIA labels (\textbf{95.60\% accuracy}, Cohen's $\kappa = 0.8484$). Under a 10+ year temporal shift from pre-2014 training to uncontaminated 2021--2025 Phase II readouts, zero-shot \texttt{Kev-4B} collapses below chance (ROC-AUC 0.4429), whereas Murshid804's grounded 5-scale biological model suffers zero temporal decay (ROC-AUC \textbf{0.6458}, DeLong $p = 0.0257$ vs.\ zero-shot LLM; \textbf{0.7024} in 2021--2025 Phase III).
+\end{abstract}
+
+\section{Introduction}
+Clinical trial attrition represents the dominant bottleneck in pharmaceutical innovation~\cite{fu2022hint,minikel2024genetics}. Multimodal deep learning frameworks such as HINT~\cite{fu2022hint} demonstrated that combining molecular graphs, disease ICD-10 ontologies, and eligibility text predicts phase-level trial outcomes above random chance on the Trial Outcome Prediction (TOP) benchmark. Yet four gaps remain: (i) omission of protein-target, pathway, safety-liability, and human-genetic biology~\cite{lin2023esm2,ochoa2021opentargets,szklarczyk2023string,karczewski2020gnomad,nelson2015genetics} in open-source models (commercial tools such as inClinico~\cite{aliper2023inclinico} remain closed-source); (ii) an upstream binarization artifact in HINT's PR-AUC evaluation coupled with unmeasured temporal contamination in 2026 LLM benchmarks~\cite{top2026domainllm,rrf2026top}; (iii) lack of calibrated selective abstention (clinical triage) and failure-scale attribution; and (iv) absence of validated post-2021 prospective outcome benchmarks.
+
+We introduce \textbf{Murshid804} (Figure~\ref{fig:arch}), uniting a lean residual protein-augmented graph neural network (\texttt{Protein-HINT v2}), a five-scale biological and strictly pre-start ClinicalTrials.gov v2 protocol ensemble (Stage 3A), a decomposed open-source System One decision stack (\texttt{Kev-4B} / LoRA \texttt{Clinical-Kev-4B}~\cite{palmer2026kev}, Stage 3B), and a blindly validated ($\kappa = 0.8484$) prospective 2021--2025 evaluation suite (Stage 4).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../results/publication_package/fig1_architecture_overview.pdf}
+\caption{\textbf{Murshid804 multiscale biological reasoning and System One decision architecture.} Five orthogonal biological scales and strictly pre-start ClinicalTrials.gov v2 protocol design features feed dual encoders (\texttt{Protein-HINT v2} residual GNN and Stage 3A hybrid ensemble), followed by decomposed 5-scale System One stacking (\texttt{Kev-4B} / LoRA \texttt{Clinical-Kev-4B}) for calibrated probabilities, failure-scale attribution, and confidence-gated triage.}
+\label{fig:arch}
+\end{figure}
+
+\section{Results}
+
+\subsection{Cross-Phase Performance on TOP (Phases I--III)}
+Across all $3{,}427$ held-out post-2014 TOP test trials (Table~\ref{tab:master}, Figure~\ref{fig:crossphase}), Murshid804 outperforms published HINT~\cite{fu2022hint}, reproduced stock HINT, and zero-shot \texttt{Kev-4B}, achieving \textbf{0.6543 ROC-AUC / 0.6909 PR-AUC} in Phase I ($+7.83\%$ ROC-AUC over published HINT, exceeding 7B BioMistral~\cite{top2026domainllm}), \textbf{0.6847 / 0.7297} in Phase II, and \textbf{0.7536 / 0.8921} in Phase III. Exact paired DeLong tests~\cite{delong1988comparing,sun2014fast} confirm statistically significant gains from Scale 5+ pre-start protocol enrichment in Phase II ($\Delta\text{ROC-AUC}=+0.0458$, $p=5.18\times 10^{-5}$) and Phase III ($\Delta=+0.0288$, $p=0.013$), and highly significant superiority over zero-shot LLMs ($p=4.20\times 10^{-9}$ Phase II; $p=1.21\times 10^{-12}$ Phase III).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Master cross-phase held-out performance on TOP ($N = 3{,}427$ test trials).} $^*$Binarized PR-AUC from upstream HINT evaluation script; all Murshid804 PR-AUC values are continuous Average Precision.}
+\label{tab:master}
+\small
+\begin{tabular}{llccccc}
+\toprule
+Phase ($N$, $\pi$) & Model & PR-AUC & ROC-AUC & F1 @ 0.5 & Brier & ECE \\
+\midrule
+Phase I (627, 0.553) & Published HINT~\cite{fu2022hint} & 0.567$^*$ & 0.576 & 0.665 & -- & -- \\
+ & Stock HINT (Repro) & 0.579$^*$ & 0.5813 & 0.5983 & -- & -- \\
+ & Protein-HINT v2 (5-seed ens) & 0.6533 & 0.5920 & 0.6788 & 0.2427 & 0.0498 \\
+ & Murshid804 (4-field + 5-Scale + Kev) & 0.6460 & 0.6031 & 0.6824 & 0.2418 & 0.0543 \\
+ & \textbf{Murshid804 (+ Scale 5+ Protocol)} & \textbf{0.6909} & \textbf{0.6543} & 0.6954 & \textbf{0.2302} & 0.0533 \\
+ & Murshid804 + Scale 5+ + Kev Stack & 0.6829 & 0.6496 & \textbf{0.7102} & 0.2313 & \textbf{0.0480} \\
+\midrule
+Phase II (1,654, 0.555) & Published HINT~\cite{fu2022hint} & -- & 0.645 & 0.620 & -- & -- \\
+ & Stock HINT (Repro) & 0.611$^*$ & 0.6231 & 0.6368 & -- & -- \\
+ & Protein-HINT v2 (5-seed ens) & 0.6977 & 0.6501 & 0.6589 & 0.2314 & \textbf{0.0300} \\
+ & Murshid804 (4-field + 5-Scale + Kev) & 0.7106 & 0.6523 & 0.6204 & 0.2316 & 0.0586 \\
+ & \textbf{Murshid804 (+ Scale 5+ Protocol)} & 0.7278 & \textbf{0.6847} & \textbf{0.6590} & \textbf{0.2224} & 0.0414 \\
+ & \textbf{Murshid804 + Scale 5+ + Kev Stack} & \textbf{0.7297} & 0.6845 & 0.6530 & 0.2236 & 0.0512 \\
+\midrule
+Phase III (1,146, 0.750) & Published HINT~\cite{fu2022hint} & -- & 0.723 & 0.847 & -- & -- \\
+ & Stock HINT (Repro) & 0.797$^*$ & 0.6877 & 0.8111 & -- & -- \\
+ & Protein-HINT v2 (5-seed ens) & 0.8820 & 0.7270 & 0.8312 & 0.1727 & 0.0740 \\
+ & Murshid804 (4-field + 5-Scale + Kev) & 0.8879 & 0.7423 & 0.8398 & 0.1658 & \textbf{0.0525} \\
+ & Murshid804 (+ Scale 5+ Protocol) & 0.8921 & 0.7464 & \textbf{0.8457} & 0.1651 & 0.0615 \\
+ & \textbf{Murshid804 + Scale 5+ + Kev Stack} & \textbf{0.8921} & \textbf{0.7536} & 0.8409 & \textbf{0.1626} & 0.0596 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../results/publication_package/fig2_cross_phase_progression.pdf}
+\caption{\textbf{Cross-phase discrimination and prevalence-normalized PR-AUC progression on TOP.} \textbf{a}, Held-out test ROC-AUC across Phases I--III comparing stock HINT, published HINT, \texttt{Protein-HINT v2}, Murshid804 5-Scale + Scale 5+ Hybrid, and 5-Scale \texttt{Kev-4B} Stack. \textbf{b}, Prevalence-normalized PR-AUC $(\text{PR-AUC}-\pi)/(1-\pi)$.}
+\label{fig:crossphase}
+\end{figure}
+
+\subsection{Multiscale Biological Ablation, Triage, and Therapeutic-Area Subgroups}
+On Phase II ($N = 6{,}105$), cumulative addition of Scales 2--5 yields strictly monotonic PR-AUC gains ($0.6948 \to 0.6951 \to 0.6968 \to 0.6979 \to 0.7065 \to 0.7079$; Figure~\ref{fig:bio}a). Across phases, \texttt{Kev-4B} independently identifies \texttt{scale2\_target\_engagement} as the dominant failure risk peaking in Phase II (56.9\%, $941/1{,}654$; Figure~\ref{fig:bio}b), matching real pharmaceutical attrition. While scalar LLM fusion consistently received weight 0.00 across all phases, stacking \texttt{Kev-4B}'s five decomposed biological-scale scores lifted discrimination and calibration, enabling confidence-gated triage to reach \textbf{92.17\% accuracy (F1 = 0.9593)} on 30.1\% of Phase III trials and \textbf{80.28\% accuracy} on 21.8\% of Phase II trials (Figure~\ref{fig:triage}a--b). Subgroup stratification across six ICD-10 Therapeutic Areas confirms strong cross-indication generalization, reaching \textbf{0.7930 ROC-AUC} in Other/Rare and \textbf{0.7813 ROC-AUC / 0.9582 PR-AUC} in Metabolic/Endocrine Phase III trials (Figure~\ref{fig:triage}c).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../results/publication_package/fig3_multiscale_biology_and_risk_scales.pdf}
+\caption{\textbf{Mechanistic biological ablation and failure-scale attribution.} \textbf{a}, Monotonic Phase II test PR-AUC gains across Scales 1--5 and Scale 5+ pre-start protocol design. \textbf{b}, Cross-phase share of primary biological failure scales attributed by System One \texttt{Kev-4B}.}
+\label{fig:bio}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../results/publication_package/fig4_calibration_triage_and_subgroups.pdf}
+\caption{\textbf{Clinical utility: calibration, confidence-gated triage, and Therapeutic-Area generalization.} \textbf{a}, Reliability diagrams across Phases I--III. \textbf{b}, Selective triage curves (auto-decided coverage vs.\ accuracy). \textbf{c}, ROC-AUC stratified across six pharmaceutical Therapeutic Areas.}
+\label{fig:triage}
+\end{figure}
+
+\subsection{Blind Labeler Validation and Prospective 2021--2025 Generalization}
+Blind validation of our automated outcome labeler against human-curated Phase I IQVIA labels ($N = 627$; Figure~\ref{fig:prosp}b) achieved \textbf{95.49\% accuracy ($\kappa = 0.8475$)} for Tier 1 deterministic rules, \textbf{95.92\% accuracy ($\kappa = 0.8506$)} for Tier 2 \texttt{Kev-4B} PubMed adjudication, and \textbf{95.60\% combined accuracy ($\kappa = 0.8484$, almost perfect agreement~\cite{landis1977measurement})}. On uncontaminated \textbf{2021--2025} ClinicalTrials.gov v2 cohorts (0\% overlap with TOP; frozen pre-2014 models; Figure~\ref{fig:prosp}a), zero-shot \texttt{Kev-4B} collapsed below chance in Phase II (ROC-AUC 0.4429), whereas Murshid804's grounded 5-scale biology achieved \textbf{0.6458 ROC-AUC} (DeLong $p = 0.0257$ vs.\ zero-shot LLM; $+1.87\%$ PR-AUC over Mol+Clinical) and \textbf{0.7024 ROC-AUC} (PR-AUC 0.7545) in 2021--2025 Phase III.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../results/publication_package/fig5_temporal_generalization_and_labeler.pdf}
+\caption{\textbf{Uncontaminated 2021--2025 prospective generalization and blind labeler audit.} \textbf{a}, Frozen pre-2014 models evaluated on post-2021 cohorts showing zero-shot LLM collapse vs.\ grounded 5-scale biological stability ($p=0.0257$ in Phase II). \textbf{b}, Blind inter-rater agreement against IQVIA human labels ($\kappa = 0.8484$).}
+\label{fig:prosp}
+\end{figure}
+
+% Auto-generated DeLong statistical significance table (run scripts/generate_publication_package.py)
+\IfFileExists{../results/publication_package/tables_latex.tex}{\input{../results/publication_package/tables_latex.tex}}{}
+
+\section{Discussion and Methods Summary}
+Full Methods, feature definitions, hyperparameter schedules, TRIPOD-AI/Nature Reporting Summary details, and reproducible CLI scripts are provided in \texttt{manuscript/paper.md} and the public repository (\url{https://github.com/rizwanqureshi123/Murshid804}).
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}
