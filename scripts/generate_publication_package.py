@@ -501,9 +501,10 @@ def build_overleaf_zip(output_dir: Path, project_dir: Path) -> Optional[Path]:
         zf.write(main_tex, arcname="main.tex")
         if bib_file.exists():
             zf.write(bib_file, arcname="references.bib")
-        tables_tex = output_dir / "tables_latex.tex"
-        if tables_tex.exists():
-            zf.write(tables_tex, arcname="tables_latex.tex")
+        for tname in ("tables_latex.tex", "tables_oncology_latex.tex"):
+            tpath = output_dir / tname
+            if tpath.exists():
+                zf.write(tpath, arcname=tname)
         for pdf_path in sorted(output_dir.glob("fig*.pdf")):
             zf.write(pdf_path, arcname=f"figures/{pdf_path.name}")
     return zip_path

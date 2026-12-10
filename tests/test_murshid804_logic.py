@@ -873,6 +873,54 @@ class TestReviewAuditHardening(unittest.TestCase):
             self.assertIn("EDNRA", out["answer"])
             self.assertIn("`25` Open Targets organ safety liabilities", out["answer"])
 
+    def test_oncology_and_subgroup_stratification(self):
+        from murshid804.subgroup_analysis import classify_cancer_subtype, run_comprehensive_subgroup_audit
+
+        self.assertEqual(classify_cancer_subtype("[['C34.9']]", "['non-small cell lung cancer']"), ("Lung / Thoracic", "Solid Tumor"))
+        self.assertEqual(classify_cancer_subtype("[['C50.9']]", "['metastatic breast cancer']"), ("Breast", "Solid Tumor"))
+        self.assertEqual(classify_cancer_subtype("[['C92.0']]", "['acute myeloid leukemia']"), ("Hematologic (Leukemia/Lymphoma/Myeloma)", "Hematologic"))
+        self.assertEqual(classify_cancer_subtype("[['I10']]", "['hypertension']"), ("Non-Oncology", "Non-Oncology"))
+
+        rows = []
+        probs = []
+        base = []
+        pmeta = {}
+        mdata = {}
+        pcache = {}
+        for i in range(24):
+            y = 1 if i % 2 == 0 else 0
+            is_heme = i < 12
+            nid = f"NCT_ONC_{i}"
+            rows.append({
+                "nctid": nid,
+                "label": str(y),
+                "icdcodes": "[['C92.0']]" if is_heme else "[['C34.9']]",
+                "diseases": "['acute myeloid leukemia']" if is_heme else "['lung cancer']",
+                "drugs": "['drugA', 'drugB']" if i % 3 == 0 else "['drugA']",
+            })
+            probs.append(0.85 if y == 1 else 0.20)
+            base.append(0.55 if y == 1 else 0.48)
+            if i % 2 == 0:
+                pmeta[nid] = [{"gene_symbol": "EGFR"}]
+                mdata[nid] = {"dossier": {"scale4_safety_liability_count": 6, "scale5_genetic_disease_match": 0.75}}
+            pcache[nid] = {"sponsor_class": "INDUSTRY" if i < 12 else "NIH"}
+
+        audit = run_comprehensive_subgroup_audit(
+            rows=rows,
+            probs=probs,
+            baseline_probs=base,
+            protein_meta=pmeta,
+            multiscale_data=mdata,
+            protocol_cache=pcache,
+            min_n=6,
+        )
+        self.assertEqual(audit["oncology_overall"]["n"], 24)
+        self.assertIn("Solid Tumor", audit["oncology_broad_class"])
+        self.assertIn("Hematologic", audit["oncology_broad_class"])
+        self.assertIn("Lung / Thoracic", audit["oncology_subtypes"])
+        self.assertIn("Industry Sponsor", audit["sponsor_oncology"])
+        self.assertGreater(audit["oncology_broad_class"]["Solid Tumor"]["roc_auc"], 0.95)
+
 
 if __name__ == "__main__":
     unittest.main()
