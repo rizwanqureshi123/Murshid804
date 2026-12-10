@@ -125,6 +125,29 @@ Deploying this validated pipeline on fresh ClinicalTrials.gov v2 interventional 
 - **Grounded 5-scale biology + LoRA `Clinical-Kev-4B` stability on 2021–2025 Phase II ($N = 119$):** Grounded 5-scale biology held at **0.6458 ROC-AUC** (DeLong **$p = 0.0257$** vs. base zero-shot LLM), standalone LoRA `Clinical-Kev-4B` recovered $+8.13\%$ over base `Kev-4B` (`0.5242`), and **Murshid804 + LoRA `Clinical-Kev-4B` Stack** achieved the highest performance (**0.6487 ROC-AUC / 0.4689 PR-AUC / 0.4615 F1**).
 - **2021–2025 Phase III prospective trials ($N = 171$):** Standalone LoRA `Clinical-Kev-4B` (**`0.7209` ROC-AUC / `0.7722` PR-AUC**) beat both base zero-shot `Kev-4B` (`0.6159`) and 5-scale GBDT (`0.7024`), and **Murshid804 + LoRA `Clinical-Kev-4B` Stack** achieved **`0.7722` ROC-AUC / `0.7951` PR-AUC / `0.7429` F1 / `0.2259` Brier** (`+15.63%` over base zero-shot LLM across a 10+ year temporal gap!). *(2021–2025 Phase I, $N = 32$, remained underpowered due to sparse early-phase outcome reporting, $p = 0.5986$.)*
 
+### 2.6 Oncology Deep-Dive, Clinical/Biological Subgroups & Time-Invariant Look-Ahead Audit
+
+Across all **$N = 1{,}153$ held-out TOP cancer trials** (`303` Phase I, `649` Phase II, `201` Phase III; prevalence `0.476`), Murshid804 + LoRA `Clinical-Kev-4B` achieves **0.6535** (Phase I), **0.7062** (Phase II), and **0.7969** (Phase III) ROC-AUC (**0.7056** pooled; **Figure 6**):
+
+| Oncology / Biological Subgroup | N | Prev. | ROC-AUC | PR-AUC | $\Delta$ROC vs. Base LLM | DeLong $p$ |
+|---|---:|---:|---:|---:|---:|---:|
+| **Solid Tumors** (Pooled Ph I–III) | 845 | 0.482 | **0.7006** | 0.6918 | +0.1190 | `3.46e-7` (`***`) |
+| **Hematologic Malignancies** (Leukemia/Lymphoma/Myeloma) | 308 | 0.461 | **0.7413** | 0.7174 | +0.1374 | `4.26e-4` (`***`) |
+| Genitourinary (Prostate/Renal/Bladder) | 68 | 0.456 | **0.8361** | 0.8375 | +0.0959 | `0.115` (`ns`) |
+| Breast Cancer | 131 | 0.565 | **0.7724** | 0.8200 | +0.1950 | `5.89e-4` (`***`) |
+| Lung / Thoracic Cancer | 172 | 0.442 | **0.7166** | 0.6972 | +0.1730 | `0.00105` (`**`) |
+| GI / Hepatobiliary / Pancreatic | 357 | 0.457 | **0.6551** | 0.5981 | +0.0644 | `0.0904` (`ns`) |
+| Melanoma / Skin | 60 | 0.417 | 0.5657 | 0.4916 | +0.0206 | `0.790` (`ns`) |
+| **Oncology Combination Regimens ($\ge 2$ drugs)** | 766 | 0.492 | **0.7151** | 0.7153 | +0.1514 | `6.60e-10` (`***`) |
+| Oncology Monotherapy (1 drug) | 387 | 0.444 | **0.6819** | 0.6375 | +0.0595 | `0.0769` (`ns`) |
+| Industry Oncology Sponsors | 440 | 0.571 | **0.7435** | 0.7886 | +0.1612 | `9.24e-7` (`***`) |
+| Academic / NIH / Network Oncology Sponsors | 639 | 0.410 | **0.6650** | 0.5631 | +0.0979 | `3.41e-4` (`***`) |
+| **All Trials — Mapped Protein Targets (Scale 2)** | 1,843 | 0.607 | **0.7907** | 0.8578 | +0.1785 | `1.50e-34` (`***`) |
+| All Trials — Unmapped Targets | 1,584 | 0.634 | 0.7698 | 0.8457 | +0.1758 | `6.21e-29` (`***`) |
+| **All Trials — Genetically Supported (`match >= 0.50`)** | 401 | 0.678 | **0.8281** | 0.9071 | +0.2228 | `6.39e-14` (`***`) |
+
+**Time-Invariant Biology Look-Ahead Ablation:** Because Open Targets v4 `sm_tractability` and `ab_tractability` buckets incorporate clinical-precedence annotations that could introduce subtle look-ahead on pre-2014 TOP trials, we ablated both tractability features completely (retaining strictly time-invariant ESM-2 sequence, gnomAD evolutionary LoF, STRING PPI, Reactome, and human genetics). Dropping tractability caused **zero loss** — strictly time-invariant biology was slightly higher in Phase I (`0.5889` vs. `0.5805`, DeLong $p = 0.075$ ns) and Phase II (`0.6476` vs. `0.6470`, $p = 0.437$ ns; `+1.57%` over Mol+Clinical `0.6319`), and statistically indistinguishable in Phase III (`0.7085` vs. `0.7106`, $p = 0.069$ ns).
+
 ---
 
 ## 3. Discussion

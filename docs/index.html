@@ -364,18 +364,26 @@ const TA_DATA = {
     { ta: 'Oncology', n: 201, roc: 0.7969, pr: 0.8503 },
     { ta: 'Neurology / CNS', n: 212, roc: 0.7542, pr: 0.8276 }
   ],
+  'Cancer': [
+    { ta: 'Genitourinary (Prostate/Renal)', n: 68, roc: 0.8361, pr: 0.8375 },
+    { ta: 'Breast Cancer (p=5.9e-4***)', n: 131, roc: 0.7724, pr: 0.8200 },
+    { ta: 'Hematologic (p=4.3e-4***)', n: 308, roc: 0.7413, pr: 0.7174 },
+    { ta: 'Lung / Thoracic (p=0.001**)', n: 172, roc: 0.7166, pr: 0.6972 },
+    { ta: 'Combination Oncology (p=6.6e-10***)', n: 766, roc: 0.7151, pr: 0.7153 },
+    { ta: 'GI / Hepatobiliary / Pancreatic', n: 357, roc: 0.6551, pr: 0.5981 }
+  ],
   'II': [
     { ta: 'Infectious / Immune', n: 421, roc: 0.7120, pr: 0.8087 },
     { ta: 'Other / Rare', n: 133, roc: 0.6814, pr: 0.7470 },
     { ta: 'Metabolic / Endocrine', n: 153, roc: 0.6537, pr: 0.8101 },
-    { ta: 'Oncology', n: 649, roc: 0.6466, pr: 0.5741 },
+    { ta: 'Oncology', n: 649, roc: 0.7062, pr: 0.6679 },
     { ta: 'Neurology / CNS', n: 214, roc: 0.6258, pr: 0.6736 },
     { ta: 'Cardiovascular', n: 84, roc: 0.5597, pr: 0.7277 }
   ],
   'I': [
     { ta: 'Metabolic / Endocrine', n: 51, roc: 0.7295, pr: 0.9094 },
+    { ta: 'Oncology', n: 303, roc: 0.6535, pr: 0.5964 },
     { ta: 'Neurology / CNS', n: 61, roc: 0.6235, pr: 0.7189 },
-    { ta: 'Oncology', n: 303, roc: 0.6097, pr: 0.5595 },
     { ta: 'Other / Rare', n: 62, roc: 0.5859, pr: 0.7316 },
     { ta: 'Cardiovascular', n: 25, roc: 0.5733, pr: 0.6893 },
     { ta: 'Infectious / Immune', n: 125, roc: 0.5539, pr: 0.6374 }
@@ -393,7 +401,7 @@ const CASES = [
     reasoning: 'Dual cardiometabolic mechanism targeting GLP1R and SGLT2 (SLC5A2) combines orthogonal validated pathways with strong genetic validation (0.78), low organ safety liability count (2), and rigorous Phase III design. System One assigns P(Pass) = 94.6% (AUTO_PASS, low_risk).' }
 ];
 
-let activeArch = 's1', activeBench = 'Phase III', activeTriagePhase = 'III', activeTaPhase = 'III', activeCase = 'NCT02488525';
+let activeArch = 's1', activeBench = 'Phase III', activeTriagePhase = 'III', activeTaPhase = 'Cancer', activeCase = 'NCT02488525';
 
 function renderArch() {
   document.getElementById('archNodes').innerHTML = ARCH.map(n => `
@@ -452,8 +460,8 @@ function renderTriage() {
 }
 
 function renderTA() {
-  document.getElementById('taPhaseBtns').innerHTML = ['I', 'II', 'III'].map(p => `
-    <button class="tab ${p === activeTaPhase ? 'active' : ''}" onclick="activeTaPhase='${p}';renderTA()">Ph ${p}</button>`).join('');
+  document.getElementById('taPhaseBtns').innerHTML = [['Cancer','Cancer Deep-Dive'], ['III','Ph III'], ['II','Ph II'], ['I','Ph I']].map(([k, lbl]) => `
+    <button class="tab ${k === activeTaPhase ? 'active' : ''}" onclick="activeTaPhase='${k}';renderTA()">${lbl}</button>`).join('');
   const colors = ['var(--accent)', 'var(--accent-2)', 'var(--accent-3)', 'var(--warn)', 'var(--danger)', '#a78bfa'];
   document.getElementById('taChart').innerHTML = TA_DATA[activeTaPhase].map((r, i) => {
     const pct = Math.max(10, Math.min(100, ((r.roc - 0.45) / 0.47) * 100));

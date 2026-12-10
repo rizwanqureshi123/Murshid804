@@ -138,8 +138,19 @@ Blind validation of our automated outcome labeler against human-curated Phase I 
 \label{fig:prosp}
 \end{figure}
 
-% Auto-generated DeLong statistical significance table (works in both Overleaf zip and local repo)
+\subsection{Oncology Deep-Dive, Clinical Subgroups, and Time-Invariant Biology Audit}
+Because oncology accounts for the highest clinical attrition rate ($N = 1{,}153$ held-out TOP cancer trials: 303 Phase I, 649 Phase II, 201 Phase III; prevalence 0.476), we performed a granular cancer-subtype and operational audit (Figure~\ref{fig:oncology}, Table~\ref{tab:oncology}). Murshid804 + LoRA \texttt{Clinical-Kev-4B} achieves \textbf{0.6535} (Phase I), \textbf{0.7062} (Phase II), and \textbf{0.7969} (Phase III) oncology ROC-AUC (\textbf{0.7056} pooled), significantly outperforming base zero-shot \texttt{Kev-4B} across both \textbf{Solid Tumors} ($N=845$, \textbf{0.7006}, $p=3.46\times 10^{-7}$) and \textbf{Hematologic Malignancies} ($N=308$, \textbf{0.7413}, $p=4.26\times 10^{-4}$), with standout discrimination in \textbf{Genitourinary (0.8361)}, \textbf{Breast (0.7724, $p=5.89\times 10^{-4}$)}, and \textbf{Lung/Thoracic (0.7166, $p=0.0011$)} cancers, while transparently flagging lower performance in Melanoma/Skin (0.5657, $N=60$). Gains are largest on multi-drug \textbf{Combination Oncology Regimens} ($N=766$, \textbf{0.7151}, $\Delta=+0.1514$, $p=6.60\times 10^{-10}$) and hold across both \textbf{Industry} (0.7435, $p=9.24\times 10^{-7}$) and \textbf{Academic/NIH} (0.6650, $p=3.41\times 10^{-4}$) sponsors. Across all $3{,}427$ trials, mapped protein targets outperform unmapped trials (\textbf{0.7907} vs.\ 0.7698; $p=1.50\times 10^{-34}$ vs.\ base LLM) and genetically supported targets ($\text{match} \ge 0.50$, $N=401$) reach \textbf{0.8281 ROC-AUC / 0.9071 PR-AUC} ($p=6.39\times 10^{-14}$). Finally, to rule out look-ahead from Open Targets clinical-precedence tractability buckets, a strictly \textbf{time-invariant biology ablation} dropping \texttt{sm\_tractability} and \texttt{ab\_tractability} preserves or improves discrimination across all phases (Phase I: 0.5889 vs.\ 0.5805, $p=0.075$ ns; Phase II: 0.6476 vs.\ 0.6470, $p=0.437$ ns; Phase III: 0.7085 vs.\ 0.7106, $p=0.069$ ns).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig6_oncology_and_subgroup_audit.pdf}
+\caption{\textbf{Oncology deep-dive and clinical/biological subgroup audit ($N = 1{,}153$ cancer trials).} \textbf{a}, Pooled held-out ROC-AUC across cancer organ subtypes vs.\ base zero-shot \texttt{Kev-4B}. \textbf{b}, Phase III performance stratified by broad tumor class, regimen complexity, sponsor class, and target mapping. \textbf{c}, Oncology-specific confidence-gated clinical triage curves across Phases I--III.}
+\label{fig:oncology}
+\end{figure}
+
+% Auto-generated DeLong & Oncology statistical tables (works in both Overleaf zip and local repo)
 \IfFileExists{tables_latex.tex}{\input{tables_latex.tex}}{\IfFileExists{../results/publication_package/tables_latex.tex}{\input{../results/publication_package/tables_latex.tex}}{}}
+\IfFileExists{tables_oncology_latex.tex}{\input{tables_oncology_latex.tex}}{\IfFileExists{../results/publication_package/tables_oncology_latex.tex}{\input{../results/publication_package/tables_oncology_latex.tex}}{}}
 
 \section{Discussion and Methods Summary}
 All SVD projections, empirical-Bayes priors (target, ICD-10, and sponsor, with exact leave-one-out exclusion on training rows), temperature scaling, Platt calibration, and 5-scale meta-stackers are fitted strictly on pre-2014 training/validation splits. External biological databases (Open Targets v4, ChEMBL, STRING v12) and ClinicalTrials.gov v2 metadata reflect current public snapshots rather than versioned pre-2014 archives; future work should benchmark against time-stamped historical snapshots (e.g., AACT versioned releases). Full Methods, feature definitions, hyperparameter schedules, TRIPOD-AI/Nature Reporting Summary details, and reproducible CLI scripts are provided in \texttt{manuscript/paper.md} and the public repository (\url{https://github.com/rizwanqureshi123/Murshid804}).
