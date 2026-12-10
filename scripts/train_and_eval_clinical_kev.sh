@@ -14,6 +14,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 KEV_DIR="${KEV_DIR:-$HOME/kev}"
 OUT_RUN="${OUT_RUN:-$KEV_DIR/runs/clinical-kev-4b}"
 PORT="${PORT:-8010}"
