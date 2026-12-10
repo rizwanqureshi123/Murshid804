@@ -38,6 +38,7 @@ from murshid804.protein_mapping import normalize_drug_names
 
 CTGOV_V2_STUDY = "https://clinicaltrials.gov/api/v2/studies"
 PUBMED_EFETCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
+PUBMED_ESEARCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
 
 _PHASE_RANK = {
     "early phase 1": 0.5,
@@ -273,6 +274,21 @@ def extract_pmids_from_ctgov_study(study_json: Dict[str, Any]) -> List[str]:
     return [str(r["pmid"]) for r in refs if r.get("pmid")][:2]
 
 
+def extract_outcome_record_from_ctgov_study(data: Dict[str, Any]) -> Dict[str, Any]:
+    """Extract normalized outcome fields from a raw ClinicalTrials.gov v2 study JSON."""
+    proto = data.get("protocolSection") or {}
+    status_mod = proto.get("statusModule") or {}
+    return {
+        "overall_status": status_mod.get("overallStatus") or "",
+        "why_stopped": status_mod.get("whyStopped") or "",
+        "start_date": (status_mod.get("startDateStruct") or {}).get("date") or "",
+        "completion_date": (status_mod.get("completionDateStruct") or {}).get("date") or "",
+        "has_results": bool(data.get("hasResults")),
+        "primary_pvalues": extract_primary_pvalues_from_ctgov_study(data),
+        "result_pmids": extract_pmids_from_ctgov_study(data),
+    }
+
+
 class CTGovEnricher:
     """Cached bulk fetcher for ClinicalTrials.gov v2 study metadata/results and PubMed abstracts."""
 
@@ -283,8 +299,10 @@ class CTGovEnricher:
         self.max_workers = max_workers
         self.study_cache_path = self.cache_dir / "ctgov_v2_outcomes_cache.json"
         self.pubmed_cache_path = self.cache_dir / "pubmed_abstracts_cache.json"
+        self.nct_pubmed_cache_path = self.cache_dir / "nctid_pubmed_search_cache.json"
         self.study_cache: Dict[str, Dict[str, Any]] = self._load_json(self.study_cache_path)
         self.pubmed_cache: Dict[str, str] = self._load_json(self.pubmed_cache_path)
+        self.nct_pubmed_cache: Dict[str, List[str]] = self._load_json(self.nct_pubmed_cache_path)
 
     @staticmethod
     def _load_json(path: Path) -> Dict[str, Any]:
@@ -298,6 +316,7 @@ class CTGovEnricher:
     def save_caches(self) -> None:
         self.study_cache_path.write_text(json.dumps(self.study_cache, indent=2), encoding="utf-8")
         self.pubmed_cache_path.write_text(json.dumps(self.pubmed_cache, indent=2), encoding="utf-8")
+        self.nct_pubmed_cache_path.write_text(json.dumps(self.nct_pubmed_cache, indent=2), encoding="utf-8")
 
     def fetch_studies(self, nctids: Sequence[str], offline: bool = False) -> None:
         if offline or requests is None:
@@ -311,18 +330,7 @@ class CTGovEnricher:
                 try:
                     resp = requests.get(f"{CTGOV_V2_STUDY}/{quote(nctid)}", timeout=self.timeout)
                     if resp.status_code == 200:
-                        data = resp.json()
-                        proto = data.get("protocolSection") or {}
-                        status_mod = proto.get("statusModule") or {}
-                        return nctid, {
-                            "overall_status": status_mod.get("overallStatus") or "",
-                            "why_stopped": status_mod.get("whyStopped") or "",
-                            "start_date": (status_mod.get("startDateStruct") or {}).get("date") or "",
-                            "completion_date": (status_mod.get("completionDateStruct") or {}).get("date") or "",
-                            "has_results": bool(data.get("hasResults")),
-                            "primary_pvalues": extract_primary_pvalues_from_ctgov_study(data),
-                            "result_pmids": extract_pmids_from_ctgov_study(data),
-                        }
+                        return nctid, extract_outcome_record_from_ctgov_study(resp.json())
                     if resp.status_code == 404:
                         return nctid, {}
                     time.sleep(0.5 * (2**attempt))
@@ -334,6 +342,52 @@ class CTGovEnricher:
             for nctid, rec in pool.map(fetch_one, missing):
                 self.study_cache[nctid] = rec
         self.save_caches()
+
+    def search_pubmed_by_nctids(self, nctids: Sequence[str], offline: bool = False) -> None:
+        """Discover PubMed PMIDs that cite an NCT ID even if missing from CT.gov referencesModule."""
+        if offline or requests is None:
+            return
+        missing = sorted({nid for nid in nctids if nid and nid not in self.nct_pubmed_cache})
+        if not missing:
+            return
+
+        for idx, nctid in enumerate(missing):
+            pmids: List[str] = []
+            for attempt in range(2):
+                try:
+                    resp = requests.get(
+                        PUBMED_ESEARCH,
+                        params={
+                            "db": "pubmed",
+                            "term": f"{nctid}[si] OR {nctid}[All Fields]",
+                            "retmode": "json",
+                            "retmax": 3,
+                        },
+                        timeout=self.timeout,
+                    )
+                    if resp.status_code == 200:
+                        pmids = [str(p) for p in ((resp.json().get("esearchresult") or {}).get("idlist") or [])]
+                        break
+                    time.sleep(0.5 * (2**attempt))
+                except Exception:
+                    time.sleep(0.5 * (2**attempt))
+            self.nct_pubmed_cache[nctid] = pmids[:3]
+            time.sleep(0.34)  # Stay strictly under NCBI 3 req/sec limit without API key
+            if (idx + 1) % 50 == 0:
+                self.save_caches()
+        self.save_caches()
+
+    def get_all_pmids(self, nctid: str) -> List[str]:
+        """Return deduplicated PMIDs from CT.gov referencesModule plus PubMed NCT-ID search."""
+        ct_pmids = list((self.study_cache.get(nctid) or {}).get("result_pmids") or [])
+        search_pmids = list(self.nct_pubmed_cache.get(nctid) or [])
+        seen = set()
+        out: List[str] = []
+        for p in ct_pmids + search_pmids:
+            if p and p not in seen:
+                seen.add(p)
+                out.append(p)
+        return out[:3]
 
     def fetch_pubmed_abstracts(self, pmids: Sequence[str], offline: bool = False) -> None:
         if offline or requests is None:

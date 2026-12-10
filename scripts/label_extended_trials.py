@@ -53,6 +53,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--cache-dir", type=Path, default=PROJECT_DIR / "results" / "extended_labeling_cache")
     parser.add_argument("--output-dir", type=Path, default=PROJECT_DIR / "results" / "extended_labeled")
     parser.add_argument("--fetch-ctgov", action="store_true", help="Query ClinicalTrials.gov v2 API for missing fields.")
+    parser.add_argument(
+        "--search-pubmed-nct",
+        action="store_true",
+        help="Search PubMed ESearch by NCT ID for unresolved trials without CT.gov PMIDs.",
+    )
     parser.add_argument("--fetch-pubmed", action="store_true", help="Fetch linked PubMed abstracts for Tier-2 adjudication.")
     parser.add_argument(
         "--adjudicate-with-kev",
@@ -230,12 +235,31 @@ def main() -> None:
     progressed_map = detect_phase_progressions(ref_rows)
     print(f"Detected cross-trial phase progressions: {len(progressed_map):,}")
 
+    # Optionally search PubMed by NCT ID for unresolved trials without CT.gov PMIDs
+    if args.search_pubmed_nct:
+        need_search = []
+        for r in rows:
+            nid = r.get("nctid", "")
+            ct_rec = enricher.study_cache.get(nid, {})
+            if ct_rec.get("result_pmids"):
+                continue
+            pre_out = resolve_trial_outcome_tier1(
+                row=r,
+                progressed_map=progressed_map,
+                ctgov_record=ct_rec,
+                maturity_cutoff_year=args.maturity_cutoff_year,
+            )
+            if pre_out.label is None and pre_out.censor_status in {"unreported_completed", "ambiguous_termination"}:
+                need_search.append(nid)
+        print(f"Searching PubMed by NCT ID for {len(need_search):,} unresolved trials...")
+        enricher.search_pubmed_by_nctids(need_search, offline=False)
+
     # Optionally fetch linked PubMed abstracts for unresolved trials
     if args.fetch_pubmed:
         pmids = [
             pmid
             for r in rows
-            for pmid in (enricher.study_cache.get(r.get("nctid", ""), {}).get("result_pmids") or [])
+            for pmid in enricher.get_all_pmids(r.get("nctid", ""))
         ]
         print(f"Fetching {len(set(pmids)):,} linked PubMed abstracts...")
         enricher.fetch_pubmed_abstracts(pmids, offline=False)
@@ -280,7 +304,7 @@ def main() -> None:
                 and kev_client is not None
                 and outcome.censor_status in {"unreported_completed", "ambiguous_termination"}
             ):
-                pmids = ct_rec.get("result_pmids") or []
+                pmids = enricher.get_all_pmids(nctid)
                 abstracts = [enricher.pubmed_cache[p] for p in pmids if enricher.pubmed_cache.get(p)]
                 if abstracts or (ct_rec.get("why_stopped") or row.get("why_stop")):
                     t2 = adjudicate_tier2_with_kev(

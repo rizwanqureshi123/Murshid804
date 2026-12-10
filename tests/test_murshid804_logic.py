@@ -465,6 +465,57 @@ class TestOutcomeLabeling(unittest.TestCase):
             self.assertTrue((out_dir / "labeler_validation_report.md").exists())
             self.assertTrue((out_dir / "labeled_for_eval.csv").exists())
 
+    def test_ctgov_study_json_parsing_for_extended_cohort(self):
+        from murshid804.outcome_labeling import extract_outcome_record_from_ctgov_study
+
+        sys.path.insert(0, str(PROJECT_DIR / "scripts"))
+        from download_extended_ctgov import parse_ctgov_study_to_row
+
+        fake_study = {
+            "hasResults": True,
+            "protocolSection": {
+                "identificationModule": {"nctId": "NCT09999999"},
+                "statusModule": {
+                    "overallStatus": "COMPLETED",
+                    "startDateStruct": {"date": "2022-05-01"},
+                    "completionDateStruct": {"date": "2024-08-15"},
+                },
+                "designModule": {"enrollmentInfo": {"count": 120}},
+                "armsInterventionsModule": {
+                    "interventions": [{"type": "DRUG", "name": "Osimertinib"}]
+                },
+                "conditionsModule": {"conditions": ["Lung Cancer"]},
+                "eligibilityModule": {"eligibilityCriteria": "Inclusion Criteria:\nAge >= 18"},
+                "descriptionModule": {"briefSummary": "Phase 2 study of osimertinib."},
+                "sponsorCollaboratorsModule": {
+                    "leadSponsor": {"name": "AstraZeneca", "class": "INDUSTRY"}
+                },
+                "outcomesModule": {"primaryOutcomes": [{"measure": "Overall Response Rate"}]},
+                "referencesModule": {"references": [{"pmid": "39000001", "type": "RESULT"}]},
+            },
+            "resultsSection": {
+                "outcomeMeasuresModule": {
+                    "outcomeMeasures": [{"type": "PRIMARY", "analyses": [{"pValue": "0.012"}]}]
+                }
+            },
+        }
+        rec = extract_outcome_record_from_ctgov_study(fake_study)
+        self.assertEqual(rec["overall_status"], "COMPLETED")
+        self.assertEqual(rec["primary_pvalues"], [0.012])
+        self.assertEqual(rec["result_pmids"], ["39000001"])
+
+        row = parse_ctgov_study_to_row(
+            fake_study,
+            phase_str="II",
+            drug_to_smiles={"osimertinib": "COc1cc(Nc2nccc(-c3cn(C)c4ccccc34)n2)c(NC(=O)C=C)cc1N(C)CCN(C)C"},
+            disease_to_icds={"lung cancer": ["C34.9"]},
+        )
+        self.assertIsNotNone(row)
+        self.assertEqual(row["nctid"], "NCT09999999")
+        self.assertEqual(row["phase"], "phase 2")
+        self.assertIn("C34.9", row["icdcodes"])
+        self.assertNotEqual(row["smiless"], "[]")
+
 
 from murshid804.multiscale_hybrid import (
     aggregate_multiseed_signals,
