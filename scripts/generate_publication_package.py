@@ -480,7 +480,7 @@ def main() -> None:
                 br_s = f"{bs['brier_score']['delta']:+.4f} [{bs['brier_score']['ci_95'][0]:+.4f}, {bs['brier_score']['ci_95'][1]:+.4f}]" if "brier_score" in bs else "—"
                 md_lines.append(
                     f"| `{cmp_name}` | {dl['delta_auc']:+.4f} [{dl['ci_95'][0]:+.4f}, {dl['ci_95'][1]:+.4f}] | "
-                    f"{dl['p_value']:.4g} | **{dl['significance']}** | {pr_s} | {br_s} |"
+                    f"{dl['p_value']:.4g} | `{dl['significance']}` | {pr_s} | {br_s} |"
                 )
             md_lines.append("")
 
@@ -511,11 +511,11 @@ def main() -> None:
         all5_m = (reps.get("GBDT Scales 1-5 (All Biology)") or {}).get("metrics") or {}
         zs_m = (kev_rep.get("Jev Zero-Shot") or {}).get("metrics") or {}
         stk_m = (kev_rep.get("Murshid804 + 5-Scale Kev Stack") or {}).get("metrics") or {}
-        n_prosp = (reps.get("GBDT Scales 1-5 (All Biology)") or {}).get("n_samples", 0)
 
         # DeLong: Grounded 5-Scale Biology vs Zero-Shot LLM on 2021-2025!
         p_csv = pdir / f"phase_{phase}_prospective_enriched.csv"
         p_rows = load_csv(p_csv)
+        n_prosp = len(p_rows)
         p_sigs = load_json(pdir / "stage3a_hybrid" / "test_hybrid_signals.json")
         zs_map, _, _ = _get_kev_probs_by_nctid(pdir / "stage3b_kev_stack")
         dl_vs_llm = {}
@@ -536,7 +536,7 @@ def main() -> None:
             "delong_5scale_vs_zeroshot_llm": dl_vs_llm,
         }
         full_report["prospective_2021_2025"][f"phase_{phase}"] = prosp_plot_data[phase]
-        p_str = f"DeLong p = {dl_vs_llm['p_value']:.4g} (**{dl_vs_llm['significance']}**)" if dl_vs_llm else ""
+        p_str = f"DeLong p = {dl_vs_llm['p_value']:.4g} (`{dl_vs_llm['significance']}`)" if dl_vs_llm else ""
         md_lines.append(
             f"- **2021–2025 Phase {phase} (`N = {n_prosp}`):** Zero-Shot LLM ROC-AUC `{zs_m.get('roc_auc', 0):.4f}` vs. "
             f"Mol+Clinical `{mol_m.get('roc_auc', 0):.4f}` vs. **Murshid804 All 5 Scales `{all5_m.get('roc_auc', 0):.4f}`** "
