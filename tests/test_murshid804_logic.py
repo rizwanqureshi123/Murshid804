@@ -393,6 +393,43 @@ class TestOutcomeLabeling(unittest.TestCase):
             self.assertEqual(summary["censor_status_counts"]["right_censored_ongoing"], 1)
             self.assertEqual(summary["censor_status_counts"]["admin_censored"], 1)
 
+    def test_label_extended_trials_blind_gold_validation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            inp = tmp_path / "heldout.csv"
+            inp.write_text(
+                "nctid,status,why_stop,phase,diseases,drugs,start_date,label\n"
+                "NCT100,completed,,phase 1,['lung cancer'],['osimertinib'],2019-01,1\n"
+                "NCT200,recruiting,,phase 2,['lung cancer'],['osimertinib'],2023-06,1\n"
+                "NCT300,terminated,lack of efficacy,phase 1,['breast cancer'],['drugz'],2022-02,0\n",
+                encoding="utf-8",
+            )
+            out_dir = tmp_path / "val_out"
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(PROJECT_DIR / "scripts" / "label_extended_trials.py"),
+                    "--input-csv",
+                    str(inp),
+                    "--validate-gold-column",
+                    "label",
+                    "--output-dir",
+                    str(out_dir),
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            summary = json.loads((out_dir / "labeling_summary.json").read_text(encoding="utf-8"))
+            val = summary["validation_against_gold"]
+            self.assertEqual(val["gold_total"], 3)
+            t1 = val["by_tier"]["tier1_verified"]
+            self.assertEqual(t1["labeled_count"], 2)
+            self.assertAlmostEqual(t1["accuracy"], 1.0, places=4)
+            self.assertAlmostEqual(t1["cohen_kappa"], 1.0, places=4)
+            self.assertTrue((out_dir / "labeler_validation_report.md").exists())
+            self.assertTrue((out_dir / "labeled_for_eval.csv").exists())
+
 
 from murshid804.multiscale_hybrid import (
     aggregate_multiseed_signals,

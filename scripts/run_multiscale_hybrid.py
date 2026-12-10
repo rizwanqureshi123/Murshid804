@@ -163,6 +163,12 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Directory with Protein-HINT v2 valid_signals_seed*.json & test_signals_seed*.json",
     )
+    parser.add_argument(
+        "--test-csv",
+        type=Path,
+        default=None,
+        help="Optional external held-out test CSV (e.g. Stage 4 tier1_verified_trials.csv) instead of phase_<PHASE>_test.csv",
+    )
     parser.add_argument("--svd-dim", type=int, default=16)
     parser.add_argument("--bootstrap", type=int, default=1000)
     parser.add_argument("--output-dir", type=Path, default=None)
@@ -174,9 +180,10 @@ def main() -> None:
     out_dir = args.output_dir or (PROJECT_DIR / "results" / "multiscale_hybrid" / f"phase_{args.phase}")
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    train_rows = load_rows(args.data_dir / f"phase_{args.phase}_train.csv")
-    valid_rows = load_rows(args.data_dir / f"phase_{args.phase}_valid.csv")
-    test_rows = load_rows(args.data_dir / f"phase_{args.phase}_test.csv")
+    train_rows = [r for r in load_rows(args.data_dir / f"phase_{args.phase}_train.csv") if str(r.get("label", "")).strip() in {"0", "1"}]
+    valid_rows = [r for r in load_rows(args.data_dir / f"phase_{args.phase}_valid.csv") if str(r.get("label", "")).strip() in {"0", "1"}]
+    test_path = args.test_csv or (args.data_dir / f"phase_{args.phase}_test.csv")
+    test_rows = [r for r in load_rows(test_path) if str(r.get("label", "")).strip() in {"0", "1"}]
 
     y_tr = np.array([int(r["label"]) for r in train_rows], dtype=int)
     y_va = np.array([int(r["label"]) for r in valid_rows], dtype=int)
@@ -345,66 +352,92 @@ def main() -> None:
     hybrid_va_probs = full_va_probs
     hybrid_te_probs = full_te_probs
 
+    fused_with_gnn = False
     if val_sig_files and test_sig_files:
         val_sigs = [json.loads(p.read_text(encoding="utf-8")) for p in val_sig_files]
         test_sigs = [json.loads(p.read_text(encoding="utf-8")) for p in test_sig_files]
-        va_agg = aggregate_multiseed_signals(val_sigs, [r["nctid"] for r in valid_rows])
-        te_agg = aggregate_multiseed_signals(test_sigs, [r["nctid"] for r in test_rows])
+        gnn_test_overlap = sum(1 for r in test_rows if any(r["nctid"] in s for s in test_sigs))
+        if gnn_test_overlap >= 0.8 * max(len(test_rows), 1):
+            fused_with_gnn = True
+            va_agg = aggregate_multiseed_signals(val_sigs, [r["nctid"] for r in valid_rows])
+            te_agg = aggregate_multiseed_signals(test_sigs, [r["nctid"] for r in test_rows])
 
-        p_va_gnn = np.array([va_agg[r["nctid"]]["gnn_prob_mean"] for r in valid_rows])
-        p_te_gnn = np.array([te_agg[r["nctid"]]["gnn_prob_mean"] for r in test_rows])
+            p_va_gnn = np.array([va_agg[r["nctid"]]["gnn_prob_mean"] for r in valid_rows])
+            p_te_gnn = np.array([te_agg[r["nctid"]]["gnn_prob_mean"] for r in test_rows])
 
-        gnn_thr, _ = select_validation_f1_threshold(y_va.tolist(), p_va_gnn.tolist())
-        gnn_rep = evaluate_predictions_report(args.phase, y_te.tolist(), p_te_gnn.tolist(), bootstrap=args.bootstrap)
-        gnn_rep["num_seeds"] = len(test_sig_files)
-        gnn_rep["val_tuned_threshold"] = round(gnn_thr, 4)
-        gnn_rep["test_f1_at_val_threshold"] = round(
-            compute_binary_metrics_pure(y_te.tolist(), p_te_gnn.tolist(), threshold=gnn_thr)["f1_at_0_5"], 4
-        )
-        reports[f"Protein-HINT v2 ({len(test_sig_files)}-seed ens)"] = gnn_rep
+            gnn_thr, _ = select_validation_f1_threshold(y_va.tolist(), p_va_gnn.tolist())
+            gnn_rep = evaluate_predictions_report(args.phase, y_te.tolist(), p_te_gnn.tolist(), bootstrap=args.bootstrap)
+            gnn_rep["num_seeds"] = len(test_sig_files)
+            gnn_rep["val_tuned_threshold"] = round(gnn_thr, 4)
+            gnn_rep["test_f1_at_val_threshold"] = round(
+                compute_binary_metrics_pure(y_te.tolist(), p_te_gnn.tolist(), threshold=gnn_thr)["f1_at_0_5"], 4
+            )
+            reports[f"Protein-HINT v2 ({len(test_sig_files)}-seed ens)"] = gnn_rep
 
-        # Convex fusion (strictly fitted on validation split)
-        w_gnn, val_brier = fit_convex_fusion_weight(
-            y_va.tolist(), p_va_gnn.tolist(), full_va_probs.tolist(), objective="brier"
-        )
-        hybrid_va_probs = np.array(apply_convex_fusion(p_va_gnn.tolist(), full_va_probs.tolist(), w_gnn))
-        hybrid_te_probs = np.array(apply_convex_fusion(p_te_gnn.tolist(), full_te_probs.tolist(), w_gnn))
+            # Convex fusion (strictly fitted on validation split)
+            w_gnn, val_brier = fit_convex_fusion_weight(
+                y_va.tolist(), p_va_gnn.tolist(), full_va_probs.tolist(), objective="brier"
+            )
+            hybrid_va_probs = np.array(apply_convex_fusion(p_va_gnn.tolist(), full_va_probs.tolist(), w_gnn))
+            hybrid_te_probs = np.array(apply_convex_fusion(p_te_gnn.tolist(), full_te_probs.tolist(), w_gnn))
 
-        hyb_thr, _ = select_validation_f1_threshold(y_va.tolist(), hybrid_va_probs.tolist())
-        hyb_rep = evaluate_predictions_report(
-            args.phase, y_te.tolist(), hybrid_te_probs.tolist(), bootstrap=args.bootstrap
-        )
-        hyb_rep["weight_protein_hint_v2"] = round(w_gnn, 4)
-        hyb_rep["weight_multiscale_gbdt"] = round(1.0 - w_gnn, 4)
-        hyb_rep["val_brier_objective"] = round(val_brier, 5)
-        hyb_rep["val_tuned_threshold"] = round(hyb_thr, 4)
-        hyb_rep["test_f1_at_val_threshold"] = round(
-            compute_binary_metrics_pure(y_te.tolist(), hybrid_te_probs.tolist(), threshold=hyb_thr)["f1_at_0_5"], 4
-        )
-        reports["Murshid804 Hybrid (v2 + 5-Scale GBDT)"] = hyb_rep
+            hyb_thr, _ = select_validation_f1_threshold(y_va.tolist(), hybrid_va_probs.tolist())
+            hyb_rep = evaluate_predictions_report(
+                args.phase, y_te.tolist(), hybrid_te_probs.tolist(), bootstrap=args.bootstrap
+            )
+            hyb_rep["weight_protein_hint_v2"] = round(w_gnn, 4)
+            hyb_rep["weight_multiscale_gbdt"] = round(1.0 - w_gnn, 4)
+            hyb_rep["val_brier_objective"] = round(val_brier, 5)
+            hyb_rep["val_tuned_threshold"] = round(hyb_thr, 4)
+            hyb_rep["test_f1_at_val_threshold"] = round(
+                compute_binary_metrics_pure(y_te.tolist(), hybrid_te_probs.tolist(), threshold=hyb_thr)["f1_at_0_5"], 4
+            )
+            reports["Murshid804 Hybrid (v2 + 5-Scale GBDT)"] = hyb_rep
 
-        # Export enriched hybrid signals for local Kev / TypeSafe Jev decision layer
-        def export_signals(rows, probs, agg_map, out_file: Path):
+            # Export enriched hybrid signals for local Kev / TypeSafe Jev decision layer
+            def export_signals(rows, probs, agg_map, out_file: Path):
+                payload = {}
+                for r, p in zip(rows, probs.tolist()):
+                    nid = r["nctid"]
+                    g = agg_map[nid]
+                    payload[nid] = {
+                        "nctid": nid,
+                        "label": int(r["label"]),
+                        "prob_calibrated": round(float(p), 6),
+                        "prob_raw": round(float(p), 6),
+                        "gnn_prob_mean": round(float(g["gnn_prob_mean"]), 6),
+                        "gnn_prob_std": round(float(g["gnn_prob_std"]), 6),
+                        "has_protein_target": bool(nid in prot_embs),
+                        "attn_dti_to_final": round(float(g["gnn_dti_cos_mean"]), 4),
+                        "attn_pk_to_final": round(float(g["gnn_pk_attn_mean"]), 4),
+                        "attn_protein_disease_to_aug": round(float(g["gnn_pd_cos_mean"]), 4),
+                    }
+                out_file.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+            export_signals(valid_rows, hybrid_va_probs, va_agg, out_dir / "valid_hybrid_signals.json")
+            export_signals(test_rows, hybrid_te_probs, te_agg, out_dir / "test_hybrid_signals.json")
+        else:
+            print(
+                f"Note: GNN signals cover {gnn_test_overlap}/{len(test_rows)} test trials (<80%); "
+                "exporting 5-Scale Multiscale GBDT signals without GNN fusion."
+            )
+
+    if not fused_with_gnn and full_va_probs is not None and full_te_probs is not None:
+        def export_gbdt_signals(rows, probs, out_file: Path):
             payload = {}
             for r, p in zip(rows, probs.tolist()):
                 nid = r["nctid"]
-                g = agg_map[nid]
                 payload[nid] = {
                     "nctid": nid,
                     "label": int(r["label"]),
                     "prob_calibrated": round(float(p), 6),
                     "prob_raw": round(float(p), 6),
-                    "gnn_prob_mean": round(float(g["gnn_prob_mean"]), 6),
-                    "gnn_prob_std": round(float(g["gnn_prob_std"]), 6),
                     "has_protein_target": bool(nid in prot_embs),
-                    "attn_dti_to_final": round(float(g["gnn_dti_cos_mean"]), 4),
-                    "attn_pk_to_final": round(float(g["gnn_pk_attn_mean"]), 4),
-                    "attn_protein_disease_to_aug": round(float(g["gnn_pd_cos_mean"]), 4),
                 }
             out_file.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
-        export_signals(valid_rows, hybrid_va_probs, va_agg, out_dir / "valid_hybrid_signals.json")
-        export_signals(test_rows, hybrid_te_probs, te_agg, out_dir / "test_hybrid_signals.json")
+        export_gbdt_signals(valid_rows, full_va_probs, out_dir / "valid_hybrid_signals.json")
+        export_gbdt_signals(test_rows, full_te_probs, out_dir / "test_hybrid_signals.json")
 
     # Save full report & markdown table
     (out_dir / "multiscale_hybrid_report.json").write_text(

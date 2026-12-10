@@ -460,3 +460,132 @@ def resolve_trial_outcome_tier1(
         censor_status="unknown",
         start_year=start_year,
     )
+
+
+def _binary_agreement_stats(pairs: List[Tuple[int, int]], total_n: int) -> Dict[str, Any]:
+    """Compute agreement metrics (accuracy, precision, recall, F1, Cohen's kappa) on (gold, pred) pairs."""
+    n = len(pairs)
+    if n == 0:
+        return {
+            "labeled_count": 0,
+            "total_count": total_n,
+            "coverage": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "accuracy": None,
+            "precision": None,
+            "recall": None,
+            "f1": None,
+            "cohen_kappa": None,
+        }
+    tp = sum(1 for g, p in pairs if g == 1 and p == 1)
+    fp = sum(1 for g, p in pairs if g == 0 and p == 1)
+    tn = sum(1 for g, p in pairs if g == 0 and p == 0)
+    fn = sum(1 for g, p in pairs if g == 1 and p == 0)
+    acc = (tp + tn) / n
+    prec = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+    rec = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+    f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) > 0 else 0.0
+    p_gold_pos = (tp + fn) / n
+    p_pred_pos = (tp + fp) / n
+    p_expected = p_gold_pos * p_pred_pos + (1.0 - p_gold_pos) * (1.0 - p_pred_pos)
+    kappa = (acc - p_expected) / (1.0 - p_expected) if abs(1.0 - p_expected) > 1e-12 else 0.0
+    return {
+        "labeled_count": n,
+        "total_count": total_n,
+        "coverage": round(n / max(total_n, 1), 4),
+        "tp": tp,
+        "fp": fp,
+        "tn": tn,
+        "fn": fn,
+        "accuracy": round(acc, 4),
+        "precision": round(prec, 4),
+        "recall": round(rec, 4),
+        "f1": round(f1, 4),
+        "cohen_kappa": round(kappa, 4),
+    }
+
+
+def compute_labeler_validation_metrics(records: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Audit automated outcome labels blindly against human-curated gold labels.
+
+    Each record should contain `gold_label` ('0' or '1'), `label` ('' or '0'/'1'),
+    `label_tier`, and `label_reason`.
+    """
+    valid_records = [r for r in records if str(r.get("gold_label", "")).strip() in {"0", "1"}]
+    total_n = len(valid_records)
+
+    tier_buckets: Dict[str, List[Tuple[int, int]]] = {
+        "tier1_verified": [],
+        "tier2_kev_adjudicated": [],
+        "combined_labeled": [],
+    }
+    reason_buckets: Dict[str, List[Tuple[int, int]]] = {}
+
+    for rec in valid_records:
+        pred_raw = str(rec.get("label", "")).strip()
+        if pred_raw not in {"0", "1"}:
+            continue
+        gold = int(str(rec["gold_label"]).strip())
+        pred = int(pred_raw)
+        tier = str(rec.get("label_tier", ""))
+        reason_key = str(rec.get("label_reason", "unknown")).split(":")[0]
+
+        tier_buckets["combined_labeled"].append((gold, pred))
+        if tier in tier_buckets:
+            tier_buckets[tier].append((gold, pred))
+        reason_buckets.setdefault(reason_key, []).append((gold, pred))
+
+    by_tier = {k: _binary_agreement_stats(v, total_n) for k, v in tier_buckets.items()}
+    by_reason = {
+        k: _binary_agreement_stats(v, total_n)
+        for k, v in sorted(reason_buckets.items(), key=lambda kv: -len(kv[1]))
+    }
+    return {
+        "gold_total": total_n,
+        "by_tier": by_tier,
+        "by_reason": by_reason,
+    }
+
+
+def format_labeler_validation_markdown(validation: Dict[str, Any], title: str = "Automated Outcome Labeler Validation") -> str:
+    """Format blind labeler validation metrics as a publication-ready Markdown table."""
+    lines = [
+        f"# {title}",
+        "",
+        f"Evaluated blindly on **{validation['gold_total']:,}** held-out trials with human-curated ground truth.",
+        "",
+        "## Agreement by Labeling Tier",
+        "",
+        "| Tier | Labeled / Total | Coverage | Accuracy | Precision | Recall | F1 | Cohen's kappa | TP / FP / TN / FN |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for tier_name, stats in validation["by_tier"].items():
+        if stats["labeled_count"] == 0:
+            lines.append(f"| {tier_name} | 0 / {stats['total_count']} | 0.0% | — | — | — | — | — | 0/0/0/0 |")
+        else:
+            lines.append(
+                f"| {tier_name} | {stats['labeled_count']} / {stats['total_count']} | "
+                f"{stats['coverage']*100:.1f}% | {stats['accuracy']:.4f} | {stats['precision']:.4f} | "
+                f"{stats['recall']:.4f} | {stats['f1']:.4f} | {stats['cohen_kappa']:.4f} | "
+                f"{stats['tp']}/{stats['fp']}/{stats['tn']}/{stats['fn']} |"
+            )
+
+    if validation.get("by_reason"):
+        lines += [
+            "",
+            "## Accuracy Breakdown by Labeling Rule",
+            "",
+            "| Rule / Reason | Labeled | Accuracy | Precision | Recall | TP / FP / TN / FN |",
+            "|---|---:|---:|---:|---:|---:|",
+        ]
+        for reason, stats in validation["by_reason"].items():
+            lines.append(
+                f"| `{reason}` | {stats['labeled_count']} | {stats['accuracy']:.4f} | "
+                f"{stats['precision']:.4f} | {stats['recall']:.4f} | "
+                f"{stats['tp']}/{stats['fp']}/{stats['tn']}/{stats['fn']} |"
+            )
+    return "\n".join(lines) + "\n"
+
