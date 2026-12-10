@@ -817,6 +817,62 @@ class TestReviewAuditHardening(unittest.TestCase):
         ap_tie, _ = _pure_pr_and_roc_auc([1, 0, 1, 0], [0.9, 0.5, 0.5, 0.1])
         self.assertAlmostEqual(ap_tie, 5.0 / 6.0, places=6)
 
+    def test_dual_process_reasoning_interface(self):
+        from murshid804.reasoning_interface import (
+            MurshidReasoningClient,
+            TrialDossierStore,
+            build_grounded_system_prompt,
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            ddir = tdir / "data"
+            rdir = tdir / "results"
+            ddir.mkdir()
+            (rdir / "protein_cache").mkdir(parents=True)
+            (rdir / "multiscale_cache").mkdir(parents=True)
+            (rdir / "multiscale_hybrid" / "phase_III").mkdir(parents=True)
+            (rdir / "kev_local" / "phase_III").mkdir(parents=True)
+
+            (ddir / "phase_III_test.csv").write_text(
+                "nctid,status,why_stop,label,phase,diseases,icdcodes,drugs,smiless,criteria\n"
+                "NCT02488525,terminated,toxicity,0,phase 3,['pulmonary hypertension'],\"[['I27.0']]\",['bosentan'],['CC'],Inclusion: adult\n",
+                encoding="utf-8",
+            )
+            (rdir / "protein_cache" / "phase_III_protein_metadata.json").write_text(
+                json.dumps({"NCT02488525": [{"gene_symbol": "EDNRA", "uniprot_id": "P25101", "mechanism_of_action": "Antagonist"}]}),
+                encoding="utf-8",
+            )
+            (rdir / "multiscale_cache" / "phase_III_multiscale.json").write_text(
+                json.dumps({"NCT02488525": {"dossier": {"scale4_safety_liability_count": 25, "scale5_genetic_disease_match": 0.76}}}),
+                encoding="utf-8",
+            )
+            (rdir / "multiscale_hybrid" / "phase_III" / "test_hybrid_signals.json").write_text(
+                json.dumps({"NCT02488525": {"prob_calibrated": 0.200}}),
+                encoding="utf-8",
+            )
+            (rdir / "kev_local" / "phase_III" / "test_hybrid_decisions.jsonl").write_text(
+                json.dumps({"nctid": "NCT02488525", "decision": "FAIL", "primary_risk": "scale4_organ_safety_essentiality"}) + "\n",
+                encoding="utf-8",
+            )
+
+            store = TrialDossierStore(ddir, rdir, phases=("III",))
+            dossier = store.get("NCT02488525")
+            self.assertIsNotNone(dossier)
+            self.assertEqual(dossier["system1_prediction"]["triage_decision"], "AUTO_FAIL")
+            self.assertEqual(len(store.search(query="EDNRA")), 1)
+
+            sys_prompt = build_grounded_system_prompt(dossier)
+            self.assertIn("NEVER contradict or alter", sys_prompt)
+            self.assertIn("EDNRA", sys_prompt)
+
+            client = MurshidReasoningClient(backend="deterministic")
+            out = client.reason(dossier, question="Why is this trial high risk?")
+            self.assertEqual(out["backend_used"], "deterministic-grounded")
+            self.assertIn("20.0%", out["answer"])
+            self.assertIn("EDNRA", out["answer"])
+            self.assertIn("`25` Open Targets organ safety liabilities", out["answer"])
+
 
 if __name__ == "__main__":
     unittest.main()
