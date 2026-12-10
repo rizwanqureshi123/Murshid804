@@ -60,6 +60,7 @@ def build_trial_state(
     hint_signal: Optional[Dict[str, Any]] = None,
     multiscale_dossier: Optional[Dict[str, Any]] = None,
     max_criteria_chars: int = 2400,
+    protocol_text: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Assemble a concise, structured 5-scale state payload for Jev / Kev evaluation."""
     criteria_text = (trial_row.get("criteria") or "").strip()
@@ -100,6 +101,9 @@ def build_trial_state(
             "scale5_genetic_disease_match": multiscale_dossier.get("scale5_genetic_disease_match", 0.0),
             "scale5_matched_disease": multiscale_dossier.get("scale5_matched_disease", ""),
         }
+
+    if protocol_text:
+        state["scale5_prestart_protocol"] = protocol_text[:900]
 
     if hint_signal is not None:
         p_cal = float(hint_signal.get("prob_calibrated", hint_signal.get("prob_raw", 0.5)))
@@ -322,6 +326,7 @@ class JevTrialClassifier:
         hint_signal: Optional[Dict[str, Any]] = None,
         multiscale_dossier: Optional[Dict[str, Any]] = None,
         mode: str = "hybrid",
+        protocol_text: Optional[str] = None,
     ) -> JevDecisionResult:
         nctid = trial_row["nctid"]
         effective_model = f"{self.model}-dry-run" if self.dry_run else self.model
@@ -330,6 +335,8 @@ class JevTrialClassifier:
             protein_meta=protein_meta,
             hint_signal=hint_signal if mode == "hybrid" else None,
             multiscale_dossier=multiscale_dossier,
+            max_criteria_chars=650 if protocol_text else 2400,
+            protocol_text=protocol_text,
         )
         state_hash = compute_state_hash(state)
         key = self._cache_key(nctid, mode, effective_model, state_hash)

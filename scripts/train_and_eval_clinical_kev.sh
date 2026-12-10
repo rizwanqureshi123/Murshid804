@@ -77,6 +77,7 @@ case "${ACTION}" in
         --provider local \
         --base-url "http://127.0.0.1:${PORT}" \
         --model clinical-kev-4b \
+        --include-protocol \
         --valid-signals "${HYB_DIR}/valid_hybrid_signals.json" \
         --test-signals "${HYB_DIR}/test_hybrid_signals.json" \
         --output-dir "results/clinical_kev_4b/phase_${PHASE}"
@@ -95,6 +96,7 @@ case "${ACTION}" in
           --valid-signals "${P_DIR}/stage3a_hybrid/valid_hybrid_signals.json" \
           --test-signals "${P_DIR}/stage3a_hybrid/test_hybrid_signals.json" \
           --seed-cache "results/clinical_kev_4b/phase_${PHASE}/jev_responses_cache.jsonl" \
+          --include-protocol \
           --provider local \
           --base-url "http://127.0.0.1:${PORT}" \
           --model clinical-kev-4b \

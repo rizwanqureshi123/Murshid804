@@ -98,6 +98,17 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Optional existing jev_responses_cache.jsonl to pre-seed cache.",
     )
+    parser.add_argument(
+        "--include-protocol",
+        action="store_true",
+        help="Include strictly pre-start CT.gov v2 protocol summary in Kev/Jev state (matches Clinical-Kev-4B LoRA training).",
+    )
+    parser.add_argument(
+        "--protocol-cache",
+        type=Path,
+        default=None,
+        help="Optional ctgov_v2_protocol_cache.json path (defaults to results/protocol_cache/ctgov_v2_protocol_cache.json).",
+    )
     parser.add_argument("--dry-run", action="store_true", help="Run deterministic offline simulator (no API calls).")
     return parser.parse_args()
 
@@ -109,7 +120,10 @@ def run_split(
     multiscale_data: Dict[str, Any],
     signals: Dict[str, Any],
     mode: str,
+    protocol_cache: Optional[Dict[str, Any]] = None,
 ) -> List[JevDecisionResult]:
+    from murshid804.protocol_enrichment import build_prestart_protocol_text
+
     results: List[JevDecisionResult] = []
     try:
         from tqdm import tqdm
@@ -121,12 +135,18 @@ def run_split(
     for row in iterator:
         nctid = row["nctid"]
         ms_dossier = (multiscale_data.get(nctid) or {}).get("dossier")
+        proto_text = None
+        if protocol_cache:
+            prec = protocol_cache.get(nctid)
+            if prec:
+                proto_text = build_prestart_protocol_text(prec) or None
         res = classifier.classify_trial(
             trial_row=row,
             protein_meta=protein_meta.get(nctid),
             hint_signal=signals.get(nctid),
             multiscale_dossier=ms_dossier,
             mode=mode,
+            protocol_text=proto_text,
         )
         results.append(res)
     return results
@@ -159,6 +179,15 @@ def main() -> None:
     valid_signals = load_optional_json(args.valid_signals)
     test_signals = load_optional_json(args.test_signals)
 
+    protocol_cache: Dict[str, Any] = {}
+    if args.include_protocol or args.protocol_cache is not None:
+        pcache_path = args.protocol_cache or (
+            PROJECT_DIR / "results" / "protocol_cache" / "ctgov_v2_protocol_cache.json"
+        )
+        protocol_cache = load_optional_json(pcache_path)
+        if protocol_cache:
+            print(f"Loaded pre-start protocol context for Kev/Jev states: {len(protocol_cache):,} trials")
+
     cache_path = args.output_dir / "jev_responses_cache.jsonl"
     if args.seed_cache and args.seed_cache.exists() and not cache_path.exists():
         cache_path.write_text(args.seed_cache.read_text(encoding="utf-8"), encoding="utf-8")
@@ -190,7 +219,9 @@ def main() -> None:
 
         # 2. Jev/Kev Zero-Shot (Multiscale)
         if "zeroshot" in args.modes:
-            zs_test = run_split(classifier, test_rows, protein_meta, multiscale_data, {}, mode="zeroshot")
+            zs_test = run_split(
+                classifier, test_rows, protein_meta, multiscale_data, {}, mode="zeroshot", protocol_cache=protocol_cache
+            )
             summary_reports["Jev Zero-Shot"] = evaluate_predictions_report(
                 phase=args.phase,
                 labels=test_labels,
@@ -206,8 +237,24 @@ def main() -> None:
         if "hybrid" in args.modes:
             if not test_signals:
                 print("Warning: --test-signals not provided; hybrid mode will run without Protein-HINT inputs.")
-            hyb_val = run_split(classifier, valid_rows, protein_meta, multiscale_data, valid_signals, mode="hybrid")
-            hyb_test = run_split(classifier, test_rows, protein_meta, multiscale_data, test_signals, mode="hybrid")
+            hyb_val = run_split(
+                classifier,
+                valid_rows,
+                protein_meta,
+                multiscale_data,
+                valid_signals,
+                mode="hybrid",
+                protocol_cache=protocol_cache,
+            )
+            hyb_test = run_split(
+                classifier,
+                test_rows,
+                protein_meta,
+                multiscale_data,
+                test_signals,
+                mode="hybrid",
+                protocol_cache=protocol_cache,
+            )
 
             summary_reports["Jev Hybrid Direct"] = evaluate_predictions_report(
                 phase=args.phase,
