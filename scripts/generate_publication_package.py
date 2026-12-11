@@ -505,7 +505,7 @@ def build_overleaf_zip(output_dir: Path, project_dir: Path) -> Optional[Path]:
         zf.write(main_tex, arcname="main.tex")
         if bib_file.exists():
             zf.write(bib_file, arcname="references.bib")
-        for tname in ("tables_latex.tex", "tables_oncology_latex.tex"):
+        for tname in ("tables_latex.tex", "tables_oncology_latex.tex", "tables_extended_latex.tex"):
             tpath = output_dir / tname
             if tpath.exists():
                 zf.write(tpath, arcname=tname)
@@ -516,6 +516,7 @@ def build_overleaf_zip(output_dir: Path, project_dir: Path) -> Optional[Path]:
             "fig4_calibration_triage_and_subgroups.pdf",
             "fig5_temporal_generalization_and_labeler.pdf",
             "fig6_oncology_and_subgroup_audit.pdf",
+            "ext_fig1_coldstart_dca_protocol.pdf",
         )
         for fname in canonical_figs:
             pdf_path = output_dir / fname

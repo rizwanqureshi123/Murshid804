@@ -245,3 +245,163 @@ def run_comprehensive_subgroup_audit(
         "organ_safety_strata": evaluate_group_dict(safety_strata, min_n=min_n),
         "genetic_support_strata": evaluate_group_dict(genetic_strata, min_n=min_n),
     }
+
+
+def compute_decision_curve(
+    labels: Sequence[int],
+    probs: Sequence[float],
+    thresholds: Optional[Sequence[float]] = None,
+) -> List[Dict[str, float]]:
+    """Compute Vickers & Elkin (2006) Decision Curve Analysis (DCA) net benefit.
+
+    Net Benefit at threshold probability p_t:
+        NB(p_t) = TP / N - (FP / N) * (p_t / (1 - p_t))
+    Also computes Treat-All net benefit, Treat-None (0.0), and net futile trials
+    avoided per 100 screened trials relative to an Advance-All baseline.
+    """
+    n = len(labels)
+    if n == 0:
+        return []
+    if thresholds is None:
+        thresholds = [round(0.10 + 0.05 * i, 2) for i in range(17)]  # 0.10 .. 0.90
+
+    prev = sum(int(y) for y in labels) / n
+    out: List[Dict[str, float]] = []
+    for pt in thresholds:
+        if not (0.0 < pt < 1.0):
+            continue
+        odds = pt / (1.0 - pt)
+        tp = sum(1 for y, p in zip(labels, probs) if p >= pt and int(y) == 1)
+        fp = sum(1 for y, p in zip(labels, probs) if p >= pt and int(y) == 0)
+        nb_model = (tp / n) - (fp / n) * odds
+        nb_all = prev - (1.0 - prev) * odds
+        # Net futile trials avoided per 100 screened vs Advance All
+        net_avoided_100 = 100.0 * (nb_model - nb_all) / max(odds, 1e-9)
+        out.append(
+            {
+                "threshold": round(float(pt), 3),
+                "net_benefit_model": round(float(nb_model), 5),
+                "net_benefit_all": round(float(nb_all), 5),
+                "net_benefit_none": 0.0,
+                "delta_vs_all": round(float(nb_model - nb_all), 5),
+                "delta_vs_best_default": round(float(nb_model - max(nb_all, 0.0)), 5),
+                "net_futile_avoided_per_100": round(float(net_avoided_100), 2),
+            }
+        )
+    return out
+
+
+def extract_protocol_design_groups(rec: Dict[str, Any]) -> Dict[str, Optional[str]]:
+    """Classify a strictly pre-start CT.gov v2 protocol record into clinical trial design strata."""
+    if not rec:
+        return {
+            "allocation": None,
+            "masking": None,
+            "control_arm": None,
+            "geography": None,
+        }
+    alloc = str(rec.get("allocation") or "").upper()
+    if alloc == "RANDOMIZED":
+        alloc_lbl: Optional[str] = "Randomized (RCT)"
+    elif alloc in {"NON_RANDOMIZED", "NA"} or str(rec.get("intervention_model") or "").upper() == "SINGLE_GROUP":
+        alloc_lbl = "Non-Randomized / Single-Arm"
+    else:
+        alloc_lbl = None
+
+    mask = str(rec.get("masking") or "").upper()
+    if mask in {"SINGLE", "DOUBLE", "TRIPLE", "QUADRUPLE"}:
+        mask_lbl: Optional[str] = "Blinded (Single–Quadruple)"
+    elif mask == "NONE":
+        mask_lbl = "Open-Label"
+    else:
+        mask_lbl = None
+
+    ctrl_lbl: Optional[str] = (
+        "Controlled Arm" if rec.get("has_control_arm") else "Uncontrolled / Single-Arm"
+    ) if "has_control_arm" in rec else None
+
+    nc = int(rec.get("num_countries") or 0)
+    geo_lbl: Optional[str] = (
+        "Multinational (>=2 countries)" if nc >= 2 else ("Single-Country (1 country)" if nc == 1 else None)
+    )
+    return {
+        "allocation": alloc_lbl,
+        "masking": mask_lbl,
+        "control_arm": ctrl_lbl,
+        "geography": geo_lbl,
+    }
+
+
+def _extract_uniprot_set(pmeta: Dict[str, Any], nctid: str) -> set[str]:
+    v = pmeta.get(nctid)
+    if isinstance(v, dict):
+        return {str(u) for u in (v.get("uniprot_ids") or []) if u}
+    if isinstance(v, list):
+        return {
+            str(x.get("uniprot_id") or x.get("accession"))
+            for x in v
+            if isinstance(x, dict) and (x.get("uniprot_id") or x.get("accession"))
+        }
+    return set()
+
+
+def run_cold_start_and_protocol_audit(
+    rows: Sequence[Dict[str, str]],
+    probs: Sequence[float],
+    seen_smiles: set[str],
+    seen_targets: set[str],
+    protein_meta: Optional[Dict[str, Any]] = None,
+    protocol_cache: Optional[Dict[str, Any]] = None,
+    baseline_probs: Optional[Sequence[Optional[float]]] = None,
+    min_n: int = 12,
+) -> Dict[str, Any]:
+    """Run strict cold-start novel drug/target stratification and within-protocol design audit."""
+    pmeta = protein_meta or {}
+    pcache = protocol_cache or {}
+
+    drug_novelty: Dict[str, List[Tuple[int, float, Optional[float]]]] = {}
+    target_novelty: Dict[str, List[Tuple[int, float, Optional[float]]]] = {}
+    proto_alloc: Dict[str, List[Tuple[int, float, Optional[float]]]] = {}
+    proto_mask: Dict[str, List[Tuple[int, float, Optional[float]]]] = {}
+    proto_ctrl: Dict[str, List[Tuple[int, float, Optional[float]]]] = {}
+    proto_geo: Dict[str, List[Tuple[int, float, Optional[float]]]] = {}
+
+    for idx, row in enumerate(rows):
+        nid = row["nctid"]
+        y = int(float(row["label"]))
+        pf = float(probs[idx])
+        bpf = float(baseline_probs[idx]) if (baseline_probs is not None and baseline_probs[idx] is not None) else None
+        tup = (y, pf, bpf)
+
+        sm_set = set(parse_list_field(row.get("smiless", "")))
+        if sm_set & seen_smiles:
+            drug_novelty.setdefault("Seen Drug (>=1 SMILES in pre-2014)", []).append(tup)
+        else:
+            drug_novelty.setdefault("Strictly Unseen Drug (0 SMILES overlap)", []).append(tup)
+
+        tg_set = _extract_uniprot_set(pmeta, nid)
+        if tg_set:
+            if tg_set & seen_targets:
+                target_novelty.setdefault("Seen Target (>=1 UniProt in pre-2014)", []).append(tup)
+            else:
+                target_novelty.setdefault("Strictly Unseen Target (0 UniProt overlap)", []).append(tup)
+
+        pg = extract_protocol_design_groups(pcache.get(nid) or {})
+        if pg["allocation"]:
+            proto_alloc.setdefault(pg["allocation"], []).append(tup)
+        if pg["masking"]:
+            proto_mask.setdefault(pg["masking"], []).append(tup)
+        if pg["control_arm"]:
+            proto_ctrl.setdefault(pg["control_arm"], []).append(tup)
+        if pg["geography"]:
+            proto_geo.setdefault(pg["geography"], []).append(tup)
+
+    return {
+        "drug_novelty": evaluate_group_dict(drug_novelty, min_n=min_n),
+        "target_novelty": evaluate_group_dict(target_novelty, min_n=min_n),
+        "protocol_allocation": evaluate_group_dict(proto_alloc, min_n=min_n),
+        "protocol_masking": evaluate_group_dict(proto_mask, min_n=min_n),
+        "protocol_control_arm": evaluate_group_dict(proto_ctrl, min_n=min_n),
+        "protocol_geography": evaluate_group_dict(proto_geo, min_n=min_n),
+    }
+
