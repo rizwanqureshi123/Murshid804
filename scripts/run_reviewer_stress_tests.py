@@ -125,15 +125,15 @@ def generate_extended_fig1(out_dir: Path, report: Dict[str, Any]) -> List[Path]:
         (
             "drug_novelty",
             {
-                "Strictly Unseen Drug (0 SMILES overlap)": "Unseen Drug\n(0 pre-2014 SMILES)",
-                "Seen Drug (>=1 SMILES in pre-2014)": "Seen Drug\n(>=1 pre-2014 SMILES)",
+                "Strictly Unseen Drug (0 SMILES overlap)": "Unseen\nDrug",
+                "Seen Drug (>=1 SMILES in pre-2014)": "Seen\nDrug",
             },
         ),
         (
             "target_novelty",
             {
-                "Strictly Unseen Target (0 UniProt overlap)": "Unseen Target\n(0 pre-2014 UniProt)",
-                "Seen Target (>=1 UniProt in pre-2014)": "Seen Target\n(>=1 pre-2014 UniProt)",
+                "Strictly Unseen Target (0 UniProt overlap)": "Unseen\nTarget",
+                "Seen Target (>=1 UniProt in pre-2014)": "Seen\nTarget",
             },
         ),
     ]:
@@ -179,7 +179,7 @@ def generate_extended_fig1(out_dir: Path, report: Dict[str, Any]) -> List[Path]:
             )
         ax.axhline(0.50, color="#999999", ls="--", lw=0.9)
         ax.set_xticks(x)
-        ax.set_xticklabels([r[0] for r in cold_rows], fontsize=7.6)
+        ax.set_xticklabels([r[0] for r in cold_rows], fontsize=8.0)
         ax.set_ylim(0.45, 0.94)
         ax.set_ylabel("Held-Out ROC-AUC (Phases I–III)")
         ax.set_title("a | Strict Cold-Start Novel Drug & Target Audit", pad=10)
@@ -207,11 +207,11 @@ def generate_extended_fig1(out_dir: Path, report: Dict[str, Any]) -> List[Path]:
             ax.plot(ts_b, [p["net_benefit_model"] for p in pts_b], "--", color=C_ORANGE, lw=1.5, label="Base Zero-Shot Kev-4B (Ph III)")
     ax.axhline(0.0, color=C_GREY, ls="-", lw=1.0, label="Advance None (0.0)")
     ax.set_xlim(0.15, 0.88)
-    ax.set_ylim(-0.08, 0.72)
+    ax.set_ylim(-0.08, 0.74)
     ax.set_xlabel("Decision Threshold Probability ($p_t$)")
     ax.set_ylabel("Net Benefit (TP/N − FP/N × odds)")
     ax.set_title("b | Decision Curve Analysis (Clinical Utility)", pad=10)
-    ax.legend(loc="upper right", fontsize=7.0)
+    ax.legend(loc="lower left", fontsize=6.9, frameon=True, facecolor="white", framealpha=0.88, edgecolor="none")
     ax.grid(alpha=0.22, lw=0.6)
 
     # ------------------------------------------------------------------
@@ -257,7 +257,7 @@ def build_extended_latex_table(report: Dict[str, Any]) -> str:
     pooled = report.get("pooled_all_phases") or {}
     lines = [
         "% Auto-generated Extended Stress-Test Table (scripts/run_reviewer_stress_tests.py)",
-        "\\begin{table}[t]",
+        "\\begin{table}[htbp]",
         "\\centering",
         "\\caption{\\textbf{Reviewer stress tests: strict cross-phase cold-start drug/target generalization and within-protocol design stratification (held-out TOP Phases I--III, $N = 3{,}427$).} Cold-start strata exclude any SMILES or UniProt target appearing in \\emph{any} pre-2014 training or validation split across all three phases.}",
         "\\label{tab:extended}",
@@ -285,7 +285,7 @@ def build_extended_latex_table(report: Dict[str, Any]) -> str:
             lines.append("\\midrule")
         first = False
         for k, v in grp.items():
-            nice_k = k.replace(">=", "$\\ge$").replace("&", "\\&")
+            nice_k = k.replace(">=", "$\\ge$").replace("&", "\\&").replace("\u2013", "--").replace("\u2014", "---")
             b_roc = f"{v['baseline_roc_auc']:.4f}" if "baseline_roc_auc" in v else "--"
             pval = (
                 f"{v['delong_p_vs_baseline']:.3g} ({v['delong_sig']})"

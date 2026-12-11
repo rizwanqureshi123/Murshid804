@@ -312,7 +312,7 @@ def generate_fig6(out_dir: Path, audit_by_phase: Dict[str, Any], pooled_onc: Dic
 def build_oncology_latex_table(pooled_onc: Dict[str, Any]) -> str:
     lines = [
         "% Auto-generated Oncology Subgroup Audit Table (scripts/run_deep_subgroup_audit.py)",
-        "\\begin{table}[t]",
+        "\\begin{table}[htbp]",
         "\\centering",
         "\\caption{\\textbf{Oncology deep-dive subgroup performance (pooled held-out TOP Phases I--III, $N = 1{,}153$ cancer trials).} Exact paired DeLong tests compare Murshid804 + LoRA \\texttt{Clinical-Kev-4B} against base zero-shot \\texttt{Kev-4B}.}",
         "\\label{tab:oncology}",
