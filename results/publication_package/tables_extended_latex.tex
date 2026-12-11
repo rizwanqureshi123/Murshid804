@@ -1,0 +1,20 @@
+% Auto-generated Extended Stress-Test Table (scripts/run_reviewer_stress_tests.py)
+\begin{table}[t]
+\centering
+\caption{\textbf{Reviewer stress tests: strict cross-phase cold-start drug/target generalization and within-protocol design stratification (held-out TOP Phases I--III, $N = 3{,}427$).} Cold-start strata exclude any SMILES or UniProt target appearing in \emph{any} pre-2014 training or validation split across all three phases.}
+\label{tab:extended}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+Audit Axis & Subgroup & $N$ & Prev. & ROC-AUC & PR-AUC & Base LLM ROC & DeLong $p$ \\
+\midrule
+Cold-Start Drug & Seen Drug ($\ge$1 SMILES in pre-2014) & 3,210 & 0.618 & \textbf{0.7817} & 0.8532 & 0.6073 & 1.48e-56 (***) \\
+Cold-Start Drug & Strictly Unseen Drug (0 SMILES overlap) & 217 & 0.641 & \textbf{0.7897} & 0.8558 & 0.5797 & 2.04e-06 (***) \\
+\midrule
+Cold-Start Target & Seen Target ($\ge$1 UniProt in pre-2014) & 1,731 & 0.616 & \textbf{0.7924} & 0.8626 & 0.6166 & 2.94e-32 (***) \\
+Cold-Start Target & Strictly Unseen Target (0 UniProt overlap) & 112 & 0.473 & \textbf{0.7691} & 0.7707 & 0.6356 & 0.0726 (ns) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

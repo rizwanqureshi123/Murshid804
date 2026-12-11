@@ -921,6 +921,72 @@ class TestReviewAuditHardening(unittest.TestCase):
         self.assertIn("Industry Sponsor", audit["sponsor_oncology"])
         self.assertGreater(audit["oncology_broad_class"]["Solid Tumor"]["roc_auc"], 0.95)
 
+    def test_cold_start_dca_and_protocol_audit(self):
+        from murshid804.subgroup_analysis import (
+            compute_decision_curve,
+            extract_protocol_design_groups,
+            run_cold_start_and_protocol_audit,
+        )
+
+        # Exact Vickers-Elkin Net Benefit math check at pt = 0.5 (odds = 1.0)
+        # 4 trials: TP=2, FP=0 -> NB_model = 2/4 - 0 = 0.50; prev=0.5 -> NB_all = 0.5 - 0.5*1 = 0.0
+        dca = compute_decision_curve([1, 1, 0, 0], [0.9, 0.8, 0.2, 0.1], thresholds=[0.50])
+        self.assertEqual(len(dca), 1)
+        self.assertAlmostEqual(dca[0]["net_benefit_model"], 0.50, places=5)
+        self.assertAlmostEqual(dca[0]["net_benefit_all"], 0.0, places=5)
+        self.assertAlmostEqual(dca[0]["net_futile_avoided_per_100"], 50.0, places=2)
+
+        # Protocol design classification
+        g_rct = extract_protocol_design_groups({
+            "allocation": "RANDOMIZED",
+            "masking": "DOUBLE",
+            "has_control_arm": True,
+            "num_countries": 5,
+        })
+        self.assertEqual(g_rct["allocation"], "Randomized (RCT)")
+        self.assertEqual(g_rct["masking"], "Blinded (Single–Quadruple)")
+        self.assertEqual(g_rct["control_arm"], "Controlled Arm")
+        self.assertEqual(g_rct["geography"], "Multinational (>=2 countries)")
+
+        # Cold-start + within-protocol audit
+        rows, probs, base = [], [], []
+        pmeta, pcache = {}, {}
+        for i in range(20):
+            y = 1 if i % 2 == 0 else 0
+            nid = f"NCT_CS_{i}"
+            is_unseen = i < 10
+            rows.append({
+                "nctid": nid,
+                "label": str(y),
+                "smiless": "['NOVEL_SMILES']" if is_unseen else "['SEEN_SMILES']",
+            })
+            probs.append(0.85 if y == 1 else 0.15)
+            base.append(0.55 if y == 1 else 0.48)
+            pmeta[nid] = [{"uniprot_id": "P_NEW" if is_unseen else "P_OLD"}]
+            pcache[nid] = {
+                "allocation": "RANDOMIZED" if i < 10 else "NON_RANDOMIZED",
+                "masking": "DOUBLE" if i < 10 else "NONE",
+                "has_control_arm": i < 10,
+                "num_countries": 4 if i < 10 else 1,
+            }
+
+        res = run_cold_start_and_protocol_audit(
+            rows=rows,
+            probs=probs,
+            seen_smiles={"SEEN_SMILES"},
+            seen_targets={"P_OLD"},
+            protein_meta=pmeta,
+            protocol_cache=pcache,
+            baseline_probs=base,
+            min_n=6,
+        )
+        self.assertIn("Strictly Unseen Drug (0 SMILES overlap)", res["drug_novelty"])
+        self.assertIn("Strictly Unseen Target (0 UniProt overlap)", res["target_novelty"])
+        self.assertIn("Randomized (RCT)", res["protocol_allocation"])
+        self.assertIn("Open-Label", res["protocol_masking"])
+        self.assertGreater(res["drug_novelty"]["Strictly Unseen Drug (0 SMILES overlap)"]["roc_auc"], 0.95)
+
 
 if __name__ == "__main__":
     unittest.main()
+

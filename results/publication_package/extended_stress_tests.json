@@ -1,0 +1,1692 @@
+{
+  "strict_pre2014_counts": {
+    "unique_seen_smiles": 1488,
+    "unique_seen_uniprot_targets": 532,
+    "protocol_cache_loaded": false
+  },
+  "pooled_all_phases": {
+    "drug_novelty": {
+      "Seen Drug (>=1 SMILES in pre-2014)": {
+        "n": 3210,
+        "positives": 1985,
+        "prevalence": 0.6184,
+        "roc_auc": 0.7817,
+        "pr_auc": 0.8532,
+        "npr_auc": 0.6153,
+        "f1_at_0_5": 0.7812,
+        "brier_score": 0.1835,
+        "ece": 0.0243,
+        "baseline_roc_auc": 0.6073,
+        "delta_roc_vs_baseline": 0.1743,
+        "delong_p_vs_baseline": 1.48e-56,
+        "delong_sig": "***"
+      },
+      "Strictly Unseen Drug (0 SMILES overlap)": {
+        "n": 217,
+        "positives": 139,
+        "prevalence": 0.6406,
+        "roc_auc": 0.7897,
+        "pr_auc": 0.8558,
+        "npr_auc": 0.5989,
+        "f1_at_0_5": 0.8085,
+        "brier_score": 0.1765,
+        "ece": 0.067,
+        "baseline_roc_auc": 0.5797,
+        "delta_roc_vs_baseline": 0.21,
+        "delong_p_vs_baseline": 2.041e-06,
+        "delong_sig": "***"
+      }
+    },
+    "target_novelty": {
+      "Seen Target (>=1 UniProt in pre-2014)": {
+        "n": 1731,
+        "positives": 1066,
+        "prevalence": 0.6158,
+        "roc_auc": 0.7924,
+        "pr_auc": 0.8626,
+        "npr_auc": 0.6423,
+        "f1_at_0_5": 0.7827,
+        "brier_score": 0.1795,
+        "ece": 0.0257,
+        "baseline_roc_auc": 0.6166,
+        "delta_roc_vs_baseline": 0.1758,
+        "delong_p_vs_baseline": 2.944e-32,
+        "delong_sig": "***"
+      },
+      "Strictly Unseen Target (0 UniProt overlap)": {
+        "n": 112,
+        "positives": 53,
+        "prevalence": 0.4732,
+        "roc_auc": 0.7691,
+        "pr_auc": 0.7707,
+        "npr_auc": 0.5647,
+        "f1_at_0_5": 0.704,
+        "brier_score": 0.2117,
+        "ece": 0.1178,
+        "baseline_roc_auc": 0.6356,
+        "delta_roc_vs_baseline": 0.1335,
+        "delong_p_vs_baseline": 0.07255,
+        "delong_sig": "ns"
+      }
+    },
+    "protocol_allocation": {},
+    "protocol_masking": {},
+    "protocol_control_arm": {},
+    "protocol_geography": {}
+  },
+  "by_phase": {
+    "phase_I": {
+      "drug_novelty": {
+        "Seen Drug (>=1 SMILES in pre-2014)": {
+          "n": 579,
+          "positives": 315,
+          "prevalence": 0.544,
+          "roc_auc": 0.6907,
+          "pr_auc": 0.7092,
+          "npr_auc": 0.3621,
+          "f1_at_0_5": 0.7031,
+          "brier_score": 0.2228,
+          "ece": 0.055,
+          "baseline_roc_auc": 0.566,
+          "delta_roc_vs_baseline": 0.1247,
+          "delong_p_vs_baseline": 1.638e-05,
+          "delong_sig": "***"
+        },
+        "Strictly Unseen Drug (0 SMILES overlap)": {
+          "n": 48,
+          "positives": 32,
+          "prevalence": 0.6667,
+          "roc_auc": 0.7324,
+          "pr_auc": 0.8068,
+          "npr_auc": 0.4204,
+          "f1_at_0_5": 0.8182,
+          "brier_score": 0.1906,
+          "ece": 0.137,
+          "baseline_roc_auc": 0.5703,
+          "delta_roc_vs_baseline": 0.1621,
+          "delong_p_vs_baseline": 0.07041,
+          "delong_sig": "ns"
+        }
+      },
+      "target_novelty": {
+        "Seen Target (>=1 UniProt in pre-2014)": {
+          "n": 361,
+          "positives": 190,
+          "prevalence": 0.5263,
+          "roc_auc": 0.6963,
+          "pr_auc": 0.7021,
+          "npr_auc": 0.3712,
+          "f1_at_0_5": 0.6943,
+          "brier_score": 0.2244,
+          "ece": 0.0742,
+          "baseline_roc_auc": 0.5776,
+          "delta_roc_vs_baseline": 0.1187,
+          "delong_p_vs_baseline": 0.001238,
+          "delong_sig": "**"
+        },
+        "Strictly Unseen Target (0 UniProt overlap)": {
+          "n": 35,
+          "positives": 20,
+          "prevalence": 0.5714,
+          "roc_auc": 0.6833,
+          "pr_auc": 0.7885,
+          "npr_auc": 0.5066,
+          "f1_at_0_5": 0.7308,
+          "brier_score": 0.2369,
+          "ece": 0.1716,
+          "baseline_roc_auc": 0.6267,
+          "delta_roc_vs_baseline": 0.0567,
+          "delong_p_vs_baseline": 0.6704,
+          "delong_sig": "ns"
+        }
+      },
+      "protocol_allocation": {},
+      "protocol_masking": {},
+      "protocol_control_arm": {},
+      "protocol_geography": {}
+    },
+    "phase_II": {
+      "drug_novelty": {
+        "Seen Drug (>=1 SMILES in pre-2014)": {
+          "n": 1535,
+          "positives": 850,
+          "prevalence": 0.5537,
+          "roc_auc": 0.7484,
+          "pr_auc": 0.7919,
+          "npr_auc": 0.5337,
+          "f1_at_0_5": 0.7151,
+          "brier_score": 0.2018,
+          "ece": 0.0185,
+          "baseline_roc_auc": 0.5883,
+          "delta_roc_vs_baseline": 0.1601,
+          "delong_p_vs_baseline": 1.175e-22,
+          "delong_sig": "***"
+        },
+        "Strictly Unseen Drug (0 SMILES overlap)": {
+          "n": 119,
+          "positives": 68,
+          "prevalence": 0.5714,
+          "roc_auc": 0.7892,
+          "pr_auc": 0.8152,
+          "npr_auc": 0.5688,
+          "f1_at_0_5": 0.7761,
+          "brier_score": 0.186,
+          "ece": 0.082,
+          "baseline_roc_auc": 0.5603,
+          "delta_roc_vs_baseline": 0.229,
+          "delong_p_vs_baseline": 0.0004256,
+          "delong_sig": "***"
+        }
+      },
+      "target_novelty": {
+        "Seen Target (>=1 UniProt in pre-2014)": {
+          "n": 772,
+          "positives": 407,
+          "prevalence": 0.5272,
+          "roc_auc": 0.7433,
+          "pr_auc": 0.775,
+          "npr_auc": 0.524,
+          "f1_at_0_5": 0.6879,
+          "brier_score": 0.2045,
+          "ece": 0.0197,
+          "baseline_roc_auc": 0.5781,
+          "delta_roc_vs_baseline": 0.1652,
+          "delong_p_vs_baseline": 1.032e-11,
+          "delong_sig": "***"
+        },
+        "Strictly Unseen Target (0 UniProt overlap)": {
+          "n": 54,
+          "positives": 20,
+          "prevalence": 0.3704,
+          "roc_auc": 0.7382,
+          "pr_auc": 0.6889,
+          "npr_auc": 0.5059,
+          "f1_at_0_5": 0.5854,
+          "brier_score": 0.204,
+          "ece": 0.1176,
+          "baseline_roc_auc": 0.6912,
+          "delta_roc_vs_baseline": 0.0471,
+          "delong_p_vs_baseline": 0.6928,
+          "delong_sig": "ns"
+        }
+      },
+      "protocol_allocation": {},
+      "protocol_masking": {},
+      "protocol_control_arm": {},
+      "protocol_geography": {}
+    },
+    "phase_III": {
+      "drug_novelty": {
+        "Seen Drug (>=1 SMILES in pre-2014)": {
+          "n": 1096,
+          "positives": 820,
+          "prevalence": 0.7482,
+          "roc_auc": 0.8254,
+          "pr_auc": 0.9239,
+          "npr_auc": 0.6976,
+          "f1_at_0_5": 0.8795,
+          "brier_score": 0.1371,
+          "ece": 0.0392,
+          "baseline_roc_auc": 0.6122,
+          "delta_roc_vs_baseline": 0.2132,
+          "delong_p_vs_baseline": 4.397e-27,
+          "delong_sig": "***"
+        },
+        "Strictly Unseen Drug (0 SMILES overlap)": {
+          "n": 50,
+          "positives": 39,
+          "prevalence": 0.78,
+          "roc_auc": 0.7972,
+          "pr_auc": 0.9178,
+          "npr_auc": 0.6262,
+          "f1_at_0_5": 0.8537,
+          "brier_score": 0.1403,
+          "ece": 0.0913,
+          "baseline_roc_auc": 0.6527,
+          "delta_roc_vs_baseline": 0.1445,
+          "delong_p_vs_baseline": 0.004605,
+          "delong_sig": "**"
+        }
+      },
+      "target_novelty": {
+        "Seen Target (>=1 UniProt in pre-2014)": {
+          "n": 598,
+          "positives": 469,
+          "prevalence": 0.7843,
+          "roc_auc": 0.8401,
+          "pr_auc": 0.94,
+          "npr_auc": 0.7219,
+          "f1_at_0_5": 0.8985,
+          "brier_score": 0.1201,
+          "ece": 0.0426,
+          "baseline_roc_auc": 0.6285,
+          "delta_roc_vs_baseline": 0.2116,
+          "delong_p_vs_baseline": 8.07e-15,
+          "delong_sig": "***"
+        },
+        "Strictly Unseen Target (0 UniProt overlap)": {
+          "n": 23,
+          "positives": 13,
+          "prevalence": 0.5652,
+          "roc_auc": 0.8692,
+          "pr_auc": 0.8982,
+          "npr_auc": 0.7659,
+          "f1_at_0_5": 0.8125,
+          "brier_score": 0.1916,
+          "ece": 0.2041,
+          "baseline_roc_auc": 0.6154,
+          "delta_roc_vs_baseline": 0.2538,
+          "delong_p_vs_baseline": 0.06594,
+          "delong_sig": "ns"
+        }
+      },
+      "protocol_allocation": {},
+      "protocol_masking": {},
+      "protocol_control_arm": {},
+      "protocol_geography": {}
+    }
+  },
+  "decision_curve_analysis": {
+    "phase_I": {
+      "murshid_clinical_kev": [
+        {
+          "threshold": 0.1,
+          "net_benefit_model": 0.50381,
+          "net_benefit_all": 0.50381,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.0,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 0.0
+        },
+        {
+          "threshold": 0.15,
+          "net_benefit_model": 0.47462,
+          "net_benefit_all": 0.47462,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.0,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 0.0
+        },
+        {
+          "threshold": 0.2,
+          "net_benefit_model": 0.44099,
+          "net_benefit_all": 0.44179,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": -0.0008,
+          "delta_vs_best_default": -0.0008,
+          "net_futile_avoided_per_100": -0.32
+        },
+        {
+          "threshold": 0.25,
+          "net_benefit_model": 0.40457,
+          "net_benefit_all": 0.40457,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.0,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 0.0
+        },
+        {
+          "threshold": 0.3,
+          "net_benefit_model": 0.36865,
+          "net_benefit_all": 0.36204,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.00661,
+          "delta_vs_best_default": 0.00661,
+          "net_futile_avoided_per_100": 1.54
+        },
+        {
+          "threshold": 0.35,
+          "net_benefit_model": 0.32892,
+          "net_benefit_all": 0.31297,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.01595,
+          "delta_vs_best_default": 0.01595,
+          "net_futile_avoided_per_100": 2.96
+        },
+        {
+          "threshold": 0.4,
+          "net_benefit_model": 0.28495,
+          "net_benefit_all": 0.25572,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.02924,
+          "delta_vs_best_default": 0.02924,
+          "net_futile_avoided_per_100": 4.39
+        },
+        {
+          "threshold": 0.45,
+          "net_benefit_model": 0.23662,
+          "net_benefit_all": 0.18805,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.04857,
+          "delta_vs_best_default": 0.04857,
+          "net_futile_avoided_per_100": 5.94
+        },
+        {
+          "threshold": 0.5,
+          "net_benefit_model": 0.19617,
+          "net_benefit_all": 0.10686,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.08931,
+          "delta_vs_best_default": 0.08931,
+          "net_futile_avoided_per_100": 8.93
+        },
+        {
+          "threshold": 0.55,
+          "net_benefit_model": 0.17615,
+          "net_benefit_all": 0.00762,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.16853,
+          "delta_vs_best_default": 0.16853,
+          "net_futile_avoided_per_100": 13.79
+        },
+        {
+          "threshold": 0.6,
+          "net_benefit_model": 0.13876,
+          "net_benefit_all": -0.11643,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.25518,
+          "delta_vs_best_default": 0.13876,
+          "net_futile_avoided_per_100": 17.01
+        },
+        {
+          "threshold": 0.65,
+          "net_benefit_model": 0.06243,
+          "net_benefit_all": -0.27592,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.33835,
+          "delta_vs_best_default": 0.06243,
+          "net_futile_avoided_per_100": 18.22
+        },
+        {
+          "threshold": 0.7,
+          "net_benefit_model": 0.04944,
+          "net_benefit_all": -0.48857,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.53801,
+          "delta_vs_best_default": 0.04944,
+          "net_futile_avoided_per_100": 23.06
+        },
+        {
+          "threshold": 0.75,
+          "net_benefit_model": -0.01754,
+          "net_benefit_all": -0.78628,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.76874,
+          "delta_vs_best_default": -0.01754,
+          "net_futile_avoided_per_100": 25.62
+        },
+        {
+          "threshold": 0.8,
+          "net_benefit_model": -0.00159,
+          "net_benefit_all": -1.23285,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 1.23126,
+          "delta_vs_best_default": -0.00159,
+          "net_futile_avoided_per_100": 30.78
+        },
+        {
+          "threshold": 0.85,
+          "net_benefit_model": 0.01329,
+          "net_benefit_all": -1.97714,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 1.99043,
+          "delta_vs_best_default": 0.01329,
+          "net_futile_avoided_per_100": 35.13
+        },
+        {
+          "threshold": 0.9,
+          "net_benefit_model": 0.00319,
+          "net_benefit_all": -3.46571,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 3.4689,
+          "delta_vs_best_default": 0.00319,
+          "net_futile_avoided_per_100": 38.54
+        }
+      ],
+      "murshid_stage3a_hybrid": [
+        {
+          "threshold": 0.1,
+          "net_benefit_model": 0.50381,
+          "net_benefit_all": 0.50381,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.0,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 0.0
+        },
+        {
+          "threshold": 0.15,
+          "net_benefit_model": 0.47462,
+          "net_benefit_all": 0.47462,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.0,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 0.0
+        },
+        {
+          "threshold": 0.2,
+          "net_benefit_model": 0.44179,
+          "net_benefit_all": 0.44179,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.0,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 0.0
+        },
+        {
+          "threshold": 0.25,
+          "net_benefit_model": 0.40457,
+          "net_benefit_all": 0.40457,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.0,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 0.0
+        },
+        {
+          "threshold": 0.3,
+          "net_benefit_model": 0.36272,
+          "net_benefit_all": 0.36204,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.00068,
+          "delta_vs_best_default": 0.00068,
+          "net_futile_avoided_per_100": 0.16
+        },
+        {
+          "threshold": 0.35,
+          "net_benefit_model": 0.31199,
+          "net_benefit_all": 0.31297,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": -0.00098,
+          "delta_vs_best_default": -0.00098,
+          "net_futile_avoided_per_100": -0.18
+        },
+        {
+          "threshold": 0.4,
+          "net_benefit_model": 0.27379,
+          "net_benefit_all": 0.25572,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.01808,
+          "delta_vs_best_default": 0.01808,
+          "net_futile_avoided_per_100": 2.71
+        },
+        {
+          "threshold": 0.45,
+          "net_benefit_model": 0.22909,
+          "net_benefit_all": 0.18805,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.04103,
+          "delta_vs_best_default": 0.04103,
+          "net_futile_avoided_per_100": 5.02
+        },
+        {
+          "threshold": 0.5,
+          "net_benefit_model": 0.20893,
+          "net_benefit_all": 0.10686,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.10207,
+          "delta_vs_best_default": 0.10207,
+          "net_futile_avoided_per_100": 10.21
+        },
+        {
+          "threshold": 0.55,
+          "net_benefit_model": 0.1501,
+          "net_benefit_all": 0.00762,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.14248,
+          "delta_vs_best_default": 0.14248,
+          "net_futile_avoided_per_100": 11.66
+        },
+        {
+          "threshold": 0.6,
+          "net_benefit_model": 0.11244,
+          "net_benefit_all": -0.11643,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.22887,
+          "delta_vs_best_default": 0.11244,
+          "net_futile_avoided_per_100": 15.26
+        },
+        {
+          "threshold": 0.65,
+          "net_benefit_model": 0.06152,
+          "net_benefit_all": -0.27592,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.33743,
+          "delta_vs_best_default": 0.06152,
+          "net_futile_avoided_per_100": 18.17
+        },
+        {
+          "threshold": 0.7,
+          "net_benefit_model": 0.02818,
+          "net_benefit_all": -0.48857,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.51675,
+          "delta_vs_best_default": 0.02818,
+          "net_futile_avoided_per_100": 22.15
+        },
+        {
+          "threshold": 0.75,
+          "net_benefit_model": 0.01595,
+          "net_benefit_all": -0.78628,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.80223,
+          "delta_vs_best_default": 0.01595,
+          "net_futile_avoided_per_100": 26.74
+        },
+        {
+          "threshold": 0.8,
+          "net_benefit_model": -0.0,
+          "net_benefit_all": -1.23285,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 1.23285,
+          "delta_vs_best_default": -0.0,
+          "net_futile_avoided_per_100": 30.82
+        },
+        {
+          "threshold": 0.85,
+          "net_benefit_model": 0.00478,
+          "net_benefit_all": -1.97714,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 1.98192,
+          "delta_vs_best_default": 0.00478,
+          "net_futile_avoided_per_100": 34.98
+        },
+        {
+          "threshold": 0.9,
+          "net_benefit_model": 0.0,
+          "net_benefit_all": -3.46571,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 3.46571,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 38.51
+        }
+      ],
+      "base_zeroshot_kev": [
+        {
+          "threshold": 0.1,
+          "net_benefit_model": 0.50381,
+          "net_benefit_all": 0.50381,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.0,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 0.0
+        },
+        {
+          "threshold": 0.15,
+          "net_benefit_model": 0.47331,
+          "net_benefit_all": 0.47462,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": -0.00131,
+          "delta_vs_best_default": -0.00131,
+          "net_futile_avoided_per_100": -0.74
+        },
+        {
+          "threshold": 0.2,
+          "net_benefit_model": 0.439,
+          "net_benefit_all": 0.44179,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": -0.00279,
+          "delta_vs_best_default": -0.00279,
+          "net_futile_avoided_per_100": -1.12
+        },
+        {
+          "threshold": 0.25,
+          "net_benefit_model": 0.40191,
+          "net_benefit_all": 0.40457,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": -0.00266,
+          "delta_vs_best_default": -0.00266,
+          "net_futile_avoided_per_100": -0.8
+        },
+        {
+          "threshold": 0.3,
+          "net_benefit_model": 0.35931,
+          "net_benefit_all": 0.36204,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": -0.00273,
+          "delta_vs_best_default": -0.00273,
+          "net_futile_avoided_per_100": -0.64
+        },
+        {
+          "threshold": 0.35,
+          "net_benefit_model": 0.31015,
+          "net_benefit_all": 0.31297,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": -0.00282,
+          "delta_vs_best_default": -0.00282,
+          "net_futile_avoided_per_100": -0.52
+        },
+        {
+          "threshold": 0.4,
+          "net_benefit_model": 0.25625,
+          "net_benefit_all": 0.25572,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.00053,
+          "delta_vs_best_default": 0.00053,
+          "net_futile_avoided_per_100": 0.08
+        },
+        {
+          "threshold": 0.45,
+          "net_benefit_model": 0.19197,
+          "net_benefit_all": 0.18805,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.00391,
+          "delta_vs_best_default": 0.00391,
+          "net_futile_avoided_per_100": 0.48
+        },
+        {
+          "threshold": 0.5,
+          "net_benefit_model": 0.12121,
+          "net_benefit_all": 0.10686,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.01435,
+          "delta_vs_best_default": 0.01435,
+          "net_futile_avoided_per_100": 1.44
+        },
+        {
+          "threshold": 0.55,
+          "net_benefit_model": 0.02144,
+          "net_benefit_all": 0.00762,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.01382,
+          "delta_vs_best_default": 0.01382,
+          "net_futile_avoided_per_100": 1.13
+        },
+        {
+          "threshold": 0.6,
+          "net_benefit_model": -0.06778,
+          "net_benefit_all": -0.11643,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.04864,
+          "delta_vs_best_default": -0.06778,
+          "net_futile_avoided_per_100": 3.24
+        },
+        {
+          "threshold": 0.65,
+          "net_benefit_model": -0.16769,
+          "net_benefit_all": -0.27592,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.10823,
+          "delta_vs_best_default": -0.16769,
+          "net_futile_avoided_per_100": 5.83
+        },
+        {
+          "threshold": 0.7,
+          "net_benefit_model": -0.20999,
+          "net_benefit_all": -0.48857,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.27858,
+          "delta_vs_best_default": -0.20999,
+          "net_futile_avoided_per_100": 11.94
+        },
+        {
+          "threshold": 0.75,
+          "net_benefit_model": -0.26156,
+          "net_benefit_all": -0.78628,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.52472,
+          "delta_vs_best_default": -0.26156,
+          "net_futile_avoided_per_100": 17.49
+        },
+        {
+          "threshold": 0.8,
+          "net_benefit_model": -0.11164,
+          "net_benefit_all": -1.23285,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 1.12121,
+          "delta_vs_best_default": -0.11164,
+          "net_futile_avoided_per_100": 28.03
+        },
+        {
+          "threshold": 0.85,
+          "net_benefit_model": -0.04306,
+          "net_benefit_all": -1.97714,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 1.93408,
+          "delta_vs_best_default": -0.04306,
+          "net_futile_avoided_per_100": 34.13
+        },
+        {
+          "threshold": 0.9,
+          "net_benefit_model": 0.0,
+          "net_benefit_all": -3.46571,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 3.46571,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 38.51
+        }
+      ]
+    },
+    "phase_II": {
+      "murshid_clinical_kev": [
+        {
+          "threshold": 0.1,
+          "net_benefit_model": 0.50558,
+          "net_benefit_all": 0.50558,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.0,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 0.0
+        },
+        {
+          "threshold": 0.15,
+          "net_benefit_model": 0.47614,
+          "net_benefit_all": 0.47649,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": -0.00036,
+          "delta_vs_best_default": -0.00036,
+          "net_futile_avoided_per_100": -0.2
+        },
+        {
+          "threshold": 0.2,
+          "net_benefit_model": 0.4406,
+          "net_benefit_all": 0.44377,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": -0.00317,
+          "delta_vs_best_default": -0.00317,
+          "net_futile_avoided_per_100": -1.27
+        },
+        {
+          "threshold": 0.25,
+          "net_benefit_model": 0.4085,
+          "net_benefit_all": 0.40669,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.00181,
+          "delta_vs_best_default": 0.00181,
+          "net_futile_avoided_per_100": 0.54
+        },
+        {
+          "threshold": 0.3,
+          "net_benefit_model": 0.37312,
+          "net_benefit_all": 0.36431,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.00881,
+          "delta_vs_best_default": 0.00881,
+          "net_futile_avoided_per_100": 2.06
+        },
+        {
+          "threshold": 0.35,
+          "net_benefit_model": 0.3342,
+          "net_benefit_all": 0.31541,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.01879,
+          "delta_vs_best_default": 0.01879,
+          "net_futile_avoided_per_100": 3.49
+        },
+        {
+          "threshold": 0.4,
+          "net_benefit_model": 0.30532,
+          "net_benefit_all": 0.25836,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.04696,
+          "delta_vs_best_default": 0.04696,
+          "net_futile_avoided_per_100": 7.04
+        },
+        {
+          "threshold": 0.45,
+          "net_benefit_model": 0.27586,
+          "net_benefit_all": 0.19094,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.08492,
+          "delta_vs_best_default": 0.08492,
+          "net_futile_avoided_per_100": 10.38
+        },
+        {
+          "threshold": 0.5,
+          "net_benefit_model": 0.24063,
+          "net_benefit_all": 0.11004,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.13059,
+          "delta_vs_best_default": 0.13059,
+          "net_futile_avoided_per_100": 13.06
+        },
+        {
+          "threshold": 0.55,
+          "net_benefit_model": 0.20865,
+          "net_benefit_all": 0.01115,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.1975,
+          "delta_vs_best_default": 0.1975,
+          "net_futile_avoided_per_100": 16.16
+        },
+        {
+          "threshold": 0.6,
+          "net_benefit_model": 0.19105,
+          "net_benefit_all": -0.11245,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.30351,
+          "delta_vs_best_default": 0.19105,
+          "net_futile_avoided_per_100": 20.23
+        },
+        {
+          "threshold": 0.65,
+          "net_benefit_model": 0.16022,
+          "net_benefit_all": -0.27138,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.43159,
+          "delta_vs_best_default": 0.16022,
+          "net_futile_avoided_per_100": 23.24
+        },
+        {
+          "threshold": 0.7,
+          "net_benefit_model": 0.12717,
+          "net_benefit_all": -0.48327,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.61044,
+          "delta_vs_best_default": 0.12717,
+          "net_futile_avoided_per_100": 26.16
+        },
+        {
+          "threshold": 0.75,
+          "net_benefit_model": 0.1058,
+          "net_benefit_all": -0.77993,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.88573,
+          "delta_vs_best_default": 0.1058,
+          "net_futile_avoided_per_100": 29.52
+        },
+        {
+          "threshold": 0.8,
+          "net_benefit_model": 0.0653,
+          "net_benefit_all": -1.22491,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 1.29021,
+          "delta_vs_best_default": 0.0653,
+          "net_futile_avoided_per_100": 32.26
+        },
+        {
+          "threshold": 0.85,
+          "net_benefit_model": 0.04313,
+          "net_benefit_all": -1.96655,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 2.00967,
+          "delta_vs_best_default": 0.04313,
+          "net_futile_avoided_per_100": 35.46
+        },
+        {
+          "threshold": 0.9,
+          "net_benefit_model": 0.00786,
+          "net_benefit_all": -3.44982,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 3.45768,
+          "delta_vs_best_default": 0.00786,
+          "net_futile_avoided_per_100": 38.42
+        }
+      ],
+      "murshid_stage3a_hybrid": [
+        {
+          "threshold": 0.1,
+          "net_benefit_model": 0.50558,
+          "net_benefit_all": 0.50558,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.0,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 0.0
+        },
+        {
+          "threshold": 0.15,
+          "net_benefit_model": 0.47671,
+          "net_benefit_all": 0.47649,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.00021,
+          "delta_vs_best_default": 0.00021,
+          "net_futile_avoided_per_100": 0.12
+        },
+        {
+          "threshold": 0.2,
+          "net_benefit_model": 0.44392,
+          "net_benefit_all": 0.44377,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.00015,
+          "delta_vs_best_default": 0.00015,
+          "net_futile_avoided_per_100": 0.06
+        },
+        {
+          "threshold": 0.25,
+          "net_benefit_model": 0.4077,
+          "net_benefit_all": 0.40669,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.00101,
+          "delta_vs_best_default": 0.00101,
+          "net_futile_avoided_per_100": 0.3
+        },
+        {
+          "threshold": 0.3,
+          "net_benefit_model": 0.36725,
+          "net_benefit_all": 0.36431,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.00294,
+          "delta_vs_best_default": 0.00294,
+          "net_futile_avoided_per_100": 0.69
+        },
+        {
+          "threshold": 0.35,
+          "net_benefit_model": 0.32309,
+          "net_benefit_all": 0.31541,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.00767,
+          "delta_vs_best_default": 0.00767,
+          "net_futile_avoided_per_100": 1.43
+        },
+        {
+          "threshold": 0.4,
+          "net_benefit_model": 0.27973,
+          "net_benefit_all": 0.25836,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.02136,
+          "delta_vs_best_default": 0.02136,
+          "net_futile_avoided_per_100": 3.2
+        },
+        {
+          "threshold": 0.45,
+          "net_benefit_model": 0.23585,
+          "net_benefit_all": 0.19094,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.0449,
+          "delta_vs_best_default": 0.0449,
+          "net_futile_avoided_per_100": 5.49
+        },
+        {
+          "threshold": 0.5,
+          "net_benefit_model": 0.20073,
+          "net_benefit_all": 0.11004,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.09069,
+          "delta_vs_best_default": 0.09069,
+          "net_futile_avoided_per_100": 9.07
+        },
+        {
+          "threshold": 0.55,
+          "net_benefit_model": 0.15679,
+          "net_benefit_all": 0.01115,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.14564,
+          "delta_vs_best_default": 0.14564,
+          "net_futile_avoided_per_100": 11.92
+        },
+        {
+          "threshold": 0.6,
+          "net_benefit_model": 0.14299,
+          "net_benefit_all": -0.11245,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.25544,
+          "delta_vs_best_default": 0.14299,
+          "net_futile_avoided_per_100": 17.03
+        },
+        {
+          "threshold": 0.65,
+          "net_benefit_model": 0.1299,
+          "net_benefit_all": -0.27138,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.40128,
+          "delta_vs_best_default": 0.1299,
+          "net_futile_avoided_per_100": 21.61
+        },
+        {
+          "threshold": 0.7,
+          "net_benefit_model": 0.08484,
+          "net_benefit_all": -0.48327,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.56812,
+          "delta_vs_best_default": 0.08484,
+          "net_futile_avoided_per_100": 24.35
+        },
+        {
+          "threshold": 0.75,
+          "net_benefit_model": 0.05865,
+          "net_benefit_all": -0.77993,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.83857,
+          "delta_vs_best_default": 0.05865,
+          "net_futile_avoided_per_100": 27.95
+        },
+        {
+          "threshold": 0.8,
+          "net_benefit_model": 0.01935,
+          "net_benefit_all": -1.22491,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 1.24426,
+          "delta_vs_best_default": 0.01935,
+          "net_futile_avoided_per_100": 31.11
+        },
+        {
+          "threshold": 0.85,
+          "net_benefit_model": 0.00121,
+          "net_benefit_all": -1.96655,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 1.96775,
+          "delta_vs_best_default": 0.00121,
+          "net_futile_avoided_per_100": 34.73
+        },
+        {
+          "threshold": 0.9,
+          "net_benefit_model": 0.0,
+          "net_benefit_all": -3.44982,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 3.44982,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 38.33
+        }
+      ],
+      "base_zeroshot_kev": [
+        {
+          "threshold": 0.1,
+          "net_benefit_model": 0.50558,
+          "net_benefit_all": 0.50558,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.0,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 0.0
+        },
+        {
+          "threshold": 0.15,
+          "net_benefit_model": 0.47649,
+          "net_benefit_all": 0.47649,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.0,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 0.0
+        },
+        {
+          "threshold": 0.2,
+          "net_benefit_model": 0.44392,
+          "net_benefit_all": 0.44377,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.00015,
+          "delta_vs_best_default": 0.00015,
+          "net_futile_avoided_per_100": 0.06
+        },
+        {
+          "threshold": 0.25,
+          "net_benefit_model": 0.40709,
+          "net_benefit_all": 0.40669,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.0004,
+          "delta_vs_best_default": 0.0004,
+          "net_futile_avoided_per_100": 0.12
+        },
+        {
+          "threshold": 0.3,
+          "net_benefit_model": 0.36448,
+          "net_benefit_all": 0.36431,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.00017,
+          "delta_vs_best_default": 0.00017,
+          "net_futile_avoided_per_100": 0.04
+        },
+        {
+          "threshold": 0.35,
+          "net_benefit_model": 0.3176,
+          "net_benefit_all": 0.31541,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.00219,
+          "delta_vs_best_default": 0.00219,
+          "net_futile_avoided_per_100": 0.41
+        },
+        {
+          "threshold": 0.4,
+          "net_benefit_model": 0.26522,
+          "net_benefit_all": 0.25836,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.00685,
+          "delta_vs_best_default": 0.00685,
+          "net_futile_avoided_per_100": 1.03
+        },
+        {
+          "threshold": 0.45,
+          "net_benefit_model": 0.20248,
+          "net_benefit_all": 0.19094,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.01154,
+          "delta_vs_best_default": 0.01154,
+          "net_futile_avoided_per_100": 1.41
+        },
+        {
+          "threshold": 0.5,
+          "net_benefit_model": 0.13059,
+          "net_benefit_all": 0.11004,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.02056,
+          "delta_vs_best_default": 0.02056,
+          "net_futile_avoided_per_100": 2.06
+        },
+        {
+          "threshold": 0.55,
+          "net_benefit_model": 0.04199,
+          "net_benefit_all": 0.01115,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.03083,
+          "delta_vs_best_default": 0.03083,
+          "net_futile_avoided_per_100": 2.52
+        },
+        {
+          "threshold": 0.6,
+          "net_benefit_model": -0.06197,
+          "net_benefit_all": -0.11245,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.05048,
+          "delta_vs_best_default": -0.06197,
+          "net_futile_avoided_per_100": 3.37
+        },
+        {
+          "threshold": 0.65,
+          "net_benefit_model": -0.17024,
+          "net_benefit_all": -0.27138,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.10114,
+          "delta_vs_best_default": -0.17024,
+          "net_futile_avoided_per_100": 5.45
+        },
+        {
+          "threshold": 0.7,
+          "net_benefit_model": -0.24526,
+          "net_benefit_all": -0.48327,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.23801,
+          "delta_vs_best_default": -0.24526,
+          "net_futile_avoided_per_100": 10.2
+        },
+        {
+          "threshold": 0.75,
+          "net_benefit_model": -0.3029,
+          "net_benefit_all": -0.77993,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.47703,
+          "delta_vs_best_default": -0.3029,
+          "net_futile_avoided_per_100": 15.9
+        },
+        {
+          "threshold": 0.8,
+          "net_benefit_model": -0.16264,
+          "net_benefit_all": -1.22491,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 1.06227,
+          "delta_vs_best_default": -0.16264,
+          "net_futile_avoided_per_100": 26.56
+        },
+        {
+          "threshold": 0.85,
+          "net_benefit_model": -0.03728,
+          "net_benefit_all": -1.96655,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 1.92926,
+          "delta_vs_best_default": -0.03728,
+          "net_futile_avoided_per_100": 34.05
+        },
+        {
+          "threshold": 0.9,
+          "net_benefit_model": 0.0,
+          "net_benefit_all": -3.44982,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 3.44982,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 38.33
+        }
+      ]
+    },
+    "phase_III": {
+      "murshid_clinical_kev": [
+        {
+          "threshold": 0.1,
+          "net_benefit_model": 0.72174,
+          "net_benefit_all": 0.72174,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.0,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 0.0
+        },
+        {
+          "threshold": 0.15,
+          "net_benefit_model": 0.70552,
+          "net_benefit_all": 0.70537,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.00015,
+          "delta_vs_best_default": 0.00015,
+          "net_futile_avoided_per_100": 0.09
+        },
+        {
+          "threshold": 0.2,
+          "net_benefit_model": 0.68652,
+          "net_benefit_all": 0.68695,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": -0.00044,
+          "delta_vs_best_default": -0.00044,
+          "net_futile_avoided_per_100": -0.17
+        },
+        {
+          "threshold": 0.25,
+          "net_benefit_model": 0.66667,
+          "net_benefit_all": 0.66608,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.00058,
+          "delta_vs_best_default": 0.00058,
+          "net_futile_avoided_per_100": 0.17
+        },
+        {
+          "threshold": 0.3,
+          "net_benefit_model": 0.64498,
+          "net_benefit_all": 0.64223,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.00274,
+          "delta_vs_best_default": 0.00274,
+          "net_futile_avoided_per_100": 0.64
+        },
+        {
+          "threshold": 0.35,
+          "net_benefit_model": 0.62599,
+          "net_benefit_all": 0.61471,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.01128,
+          "delta_vs_best_default": 0.01128,
+          "net_futile_avoided_per_100": 2.09
+        },
+        {
+          "threshold": 0.4,
+          "net_benefit_model": 0.59889,
+          "net_benefit_all": 0.58261,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.01629,
+          "delta_vs_best_default": 0.01629,
+          "net_futile_avoided_per_100": 2.44
+        },
+        {
+          "threshold": 0.45,
+          "net_benefit_model": 0.57774,
+          "net_benefit_all": 0.54466,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.03308,
+          "delta_vs_best_default": 0.03308,
+          "net_futile_avoided_per_100": 4.04
+        },
+        {
+          "threshold": 0.5,
+          "net_benefit_model": 0.55759,
+          "net_benefit_all": 0.49913,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.05846,
+          "delta_vs_best_default": 0.05846,
+          "net_futile_avoided_per_100": 5.85
+        },
+        {
+          "threshold": 0.55,
+          "net_benefit_model": 0.53461,
+          "net_benefit_all": 0.44347,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.09114,
+          "delta_vs_best_default": 0.09114,
+          "net_futile_avoided_per_100": 7.46
+        },
+        {
+          "threshold": 0.6,
+          "net_benefit_model": 0.49869,
+          "net_benefit_all": 0.37391,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.12478,
+          "delta_vs_best_default": 0.12478,
+          "net_futile_avoided_per_100": 8.32
+        },
+        {
+          "threshold": 0.65,
+          "net_benefit_model": 0.4732,
+          "net_benefit_all": 0.28447,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.18873,
+          "delta_vs_best_default": 0.18873,
+          "net_futile_avoided_per_100": 10.16
+        },
+        {
+          "threshold": 0.7,
+          "net_benefit_model": 0.42816,
+          "net_benefit_all": 0.16521,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.26294,
+          "delta_vs_best_default": 0.26294,
+          "net_futile_avoided_per_100": 11.27
+        },
+        {
+          "threshold": 0.75,
+          "net_benefit_model": 0.37173,
+          "net_benefit_all": -0.00175,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.37347,
+          "delta_vs_best_default": 0.37173,
+          "net_futile_avoided_per_100": 12.45
+        },
+        {
+          "threshold": 0.8,
+          "net_benefit_model": 0.30803,
+          "net_benefit_all": -0.25218,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.56021,
+          "delta_vs_best_default": 0.30803,
+          "net_futile_avoided_per_100": 14.01
+        },
+        {
+          "threshold": 0.85,
+          "net_benefit_model": 0.22251,
+          "net_benefit_all": -0.66958,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.89209,
+          "delta_vs_best_default": 0.22251,
+          "net_futile_avoided_per_100": 15.74
+        },
+        {
+          "threshold": 0.9,
+          "net_benefit_model": 0.13438,
+          "net_benefit_all": -1.50436,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 1.63874,
+          "delta_vs_best_default": 0.13438,
+          "net_futile_avoided_per_100": 18.21
+        }
+      ],
+      "murshid_stage3a_hybrid": [
+        {
+          "threshold": 0.1,
+          "net_benefit_model": 0.72174,
+          "net_benefit_all": 0.72174,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.0,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 0.0
+        },
+        {
+          "threshold": 0.15,
+          "net_benefit_model": 0.70537,
+          "net_benefit_all": 0.70537,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.0,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 0.0
+        },
+        {
+          "threshold": 0.2,
+          "net_benefit_model": 0.68695,
+          "net_benefit_all": 0.68695,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.0,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 0.0
+        },
+        {
+          "threshold": 0.25,
+          "net_benefit_model": 0.66608,
+          "net_benefit_all": 0.66608,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.0,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 0.0
+        },
+        {
+          "threshold": 0.3,
+          "net_benefit_model": 0.64261,
+          "net_benefit_all": 0.64223,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.00037,
+          "delta_vs_best_default": 0.00037,
+          "net_futile_avoided_per_100": 0.09
+        },
+        {
+          "threshold": 0.35,
+          "net_benefit_model": 0.61424,
+          "net_benefit_all": 0.61471,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": -0.00047,
+          "delta_vs_best_default": -0.00047,
+          "net_futile_avoided_per_100": -0.09
+        },
+        {
+          "threshold": 0.4,
+          "net_benefit_model": 0.57359,
+          "net_benefit_all": 0.58261,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": -0.00902,
+          "delta_vs_best_default": -0.00902,
+          "net_futile_avoided_per_100": -1.35
+        },
+        {
+          "threshold": 0.45,
+          "net_benefit_model": 0.5357,
+          "net_benefit_all": 0.54466,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": -0.00896,
+          "delta_vs_best_default": -0.00896,
+          "net_futile_avoided_per_100": -1.1
+        },
+        {
+          "threshold": 0.5,
+          "net_benefit_model": 0.50262,
+          "net_benefit_all": 0.49913,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.00349,
+          "delta_vs_best_default": 0.00349,
+          "net_futile_avoided_per_100": 0.35
+        },
+        {
+          "threshold": 0.55,
+          "net_benefit_model": 0.4618,
+          "net_benefit_all": 0.44347,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.01832,
+          "delta_vs_best_default": 0.01832,
+          "net_futile_avoided_per_100": 1.5
+        },
+        {
+          "threshold": 0.6,
+          "net_benefit_model": 0.42888,
+          "net_benefit_all": 0.37391,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.05497,
+          "delta_vs_best_default": 0.05497,
+          "net_futile_avoided_per_100": 3.66
+        },
+        {
+          "threshold": 0.65,
+          "net_benefit_model": 0.39466,
+          "net_benefit_all": 0.28447,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.1102,
+          "delta_vs_best_default": 0.1102,
+          "net_futile_avoided_per_100": 5.93
+        },
+        {
+          "threshold": 0.7,
+          "net_benefit_model": 0.35893,
+          "net_benefit_all": 0.16521,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.19372,
+          "delta_vs_best_default": 0.19372,
+          "net_futile_avoided_per_100": 8.3
+        },
+        {
+          "threshold": 0.75,
+          "net_benefit_model": 0.28534,
+          "net_benefit_all": -0.00175,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.28709,
+          "delta_vs_best_default": 0.28534,
+          "net_futile_avoided_per_100": 9.57
+        },
+        {
+          "threshold": 0.8,
+          "net_benefit_model": 0.18237,
+          "net_benefit_all": -0.25218,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.43455,
+          "delta_vs_best_default": 0.18237,
+          "net_futile_avoided_per_100": 10.86
+        },
+        {
+          "threshold": 0.85,
+          "net_benefit_model": 0.07621,
+          "net_benefit_all": -0.66958,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.74578,
+          "delta_vs_best_default": 0.07621,
+          "net_futile_avoided_per_100": 13.16
+        },
+        {
+          "threshold": 0.9,
+          "net_benefit_model": 0.0096,
+          "net_benefit_all": -1.50436,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 1.51396,
+          "delta_vs_best_default": 0.0096,
+          "net_futile_avoided_per_100": 16.82
+        }
+      ],
+      "base_zeroshot_kev": [
+        {
+          "threshold": 0.1,
+          "net_benefit_model": 0.72174,
+          "net_benefit_all": 0.72174,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.0,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 0.0
+        },
+        {
+          "threshold": 0.15,
+          "net_benefit_model": 0.70537,
+          "net_benefit_all": 0.70537,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.0,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 0.0
+        },
+        {
+          "threshold": 0.2,
+          "net_benefit_model": 0.68695,
+          "net_benefit_all": 0.68695,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.0,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 0.0
+        },
+        {
+          "threshold": 0.25,
+          "net_benefit_model": 0.66638,
+          "net_benefit_all": 0.66608,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.00029,
+          "delta_vs_best_default": 0.00029,
+          "net_futile_avoided_per_100": 0.09
+        },
+        {
+          "threshold": 0.3,
+          "net_benefit_model": 0.64174,
+          "net_benefit_all": 0.64223,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": -0.0005,
+          "delta_vs_best_default": -0.0005,
+          "net_futile_avoided_per_100": -0.12
+        },
+        {
+          "threshold": 0.35,
+          "net_benefit_model": 0.61351,
+          "net_benefit_all": 0.61471,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": -0.00121,
+          "delta_vs_best_default": -0.00121,
+          "net_futile_avoided_per_100": -0.22
+        },
+        {
+          "threshold": 0.4,
+          "net_benefit_model": 0.58028,
+          "net_benefit_all": 0.58261,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": -0.00233,
+          "delta_vs_best_default": -0.00233,
+          "net_futile_avoided_per_100": -0.35
+        },
+        {
+          "threshold": 0.45,
+          "net_benefit_model": 0.54411,
+          "net_benefit_all": 0.54466,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": -0.00056,
+          "delta_vs_best_default": -0.00056,
+          "net_futile_avoided_per_100": -0.07
+        },
+        {
+          "threshold": 0.5,
+          "net_benefit_model": 0.49738,
+          "net_benefit_all": 0.49913,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": -0.00175,
+          "delta_vs_best_default": -0.00175,
+          "net_futile_avoided_per_100": -0.17
+        },
+        {
+          "threshold": 0.55,
+          "net_benefit_model": 0.44028,
+          "net_benefit_all": 0.44347,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": -0.0032,
+          "delta_vs_best_default": -0.0032,
+          "net_futile_avoided_per_100": -0.26
+        },
+        {
+          "threshold": 0.6,
+          "net_benefit_model": 0.3726,
+          "net_benefit_all": 0.37391,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": -0.00131,
+          "delta_vs_best_default": -0.00131,
+          "net_futile_avoided_per_100": -0.09
+        },
+        {
+          "threshold": 0.65,
+          "net_benefit_model": 0.28958,
+          "net_benefit_all": 0.28447,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.00511,
+          "delta_vs_best_default": 0.00511,
+          "net_futile_avoided_per_100": 0.28
+        },
+        {
+          "threshold": 0.7,
+          "net_benefit_model": 0.18528,
+          "net_benefit_all": 0.16521,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.02007,
+          "delta_vs_best_default": 0.02007,
+          "net_futile_avoided_per_100": 0.86
+        },
+        {
+          "threshold": 0.75,
+          "net_benefit_model": 0.10297,
+          "net_benefit_all": -0.00175,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.10471,
+          "delta_vs_best_default": 0.10297,
+          "net_futile_avoided_per_100": 3.49
+        },
+        {
+          "threshold": 0.8,
+          "net_benefit_model": 0.06719,
+          "net_benefit_all": -0.25218,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.31937,
+          "delta_vs_best_default": 0.06719,
+          "net_futile_avoided_per_100": 7.98
+        },
+        {
+          "threshold": 0.85,
+          "net_benefit_model": 0.02705,
+          "net_benefit_all": -0.66958,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 0.69663,
+          "delta_vs_best_default": 0.02705,
+          "net_futile_avoided_per_100": 12.29
+        },
+        {
+          "threshold": 0.9,
+          "net_benefit_model": 0.0,
+          "net_benefit_all": -1.50436,
+          "net_benefit_none": 0.0,
+          "delta_vs_all": 1.50436,
+          "delta_vs_best_default": 0.0,
+          "net_futile_avoided_per_100": 16.72
+        }
+      ]
+    }
+  }
+}

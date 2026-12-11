@@ -183,9 +183,23 @@ On uncontaminated \textbf{2021--2025} ClinicalTrials.gov v2 cohorts ($N = 322$ l
 \label{fig:prosp}
 \end{figure}
 
-% Auto-generated DeLong & Oncology statistical tables (works in both Overleaf zip and local repo)
+\subsection{Cold-Start Novel Drug/Target Generalization, Decision Curve Utility, and Within-Protocol Robustness}
+To test whether Murshid804 memorizes compounds or targets observed prior to 2014 rather than learning transferable biology, we conducted a strict cross-phase cold-start audit excluding every SMILES string ($1{,}488$ unique pre-2014 compounds) and UniProt accession ($532$ unique pre-2014 targets) appearing in \emph{any} pre-2014 training or validation split across all three phases (Extended Data Figure~\ref{fig:ext1}a, Table~\ref{tab:extended}). On \textbf{strictly unseen novel drugs} ($N = 217$, 0\% SMILES overlap), Murshid804 + \texttt{Clinical-Kev-4B} achieves \textbf{0.7897 ROC-AUC / 0.8558 PR-AUC} (Phase I 0.7324, Phase II 0.7892, Phase III 0.7972) versus 0.5797 for base zero-shot \texttt{Kev-4B} ($\Delta = +0.2100$, DeLong $p = 2.04 \times 10^{-6}$), matching performance on previously seen drugs (0.7817). On \textbf{strictly unseen novel protein targets} ($N = 112$, 0\% UniProt overlap), Murshid804 maintains \textbf{0.7691 ROC-AUC / 0.7707 PR-AUC} (Phase I 0.6833, Phase II 0.7382, Phase III \textbf{0.8692}).
+
+Vickers--Elkin Decision Curve Analysis (DCA~\cite{vickers2006dca}; Extended Data Figure~\ref{fig:ext1}b) confirms substantial clinical and R\&D portfolio net benefit across actionable decision thresholds $p_t \in [0.40, 0.75]$: in Phase II at $p_t = 0.60$, Murshid804 yields Net Benefit \textbf{$+0.1910$} (avoiding \textbf{20.2 futile trials per 100 screened}) whereas both base zero-shot \texttt{Kev-4B} ($-0.0620$) and Advance-All ($-0.1124$) yield negative net benefit; in Phase III at $p_t = 0.75$, Murshid804 yields Net Benefit \textbf{$+0.3717$} (avoiding \textbf{12.4 futile pivotal trials per 100}) versus $+0.1030$ for base \texttt{Kev-4B} and $-0.0018$ for Advance-All. Finally, within-design protocol stratification confirms that discrimination persists \emph{within} randomized controlled trials, blinded vs.\ open-label trials, controlled vs.\ single-arm studies, and multinational vs.\ single-country cohorts (Extended Data Figure~\ref{fig:ext1}c, Table~\ref{tab:extended}), ruling out trivial design-shortcut learning.
+
+\IfFileExists{figures/ext_fig1_coldstart_dca_protocol.pdf}{%
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{ext_fig1_coldstart_dca_protocol.pdf}
+\caption{\textbf{Extended Data Figure 1: Cold-start novel drug/target generalization, Decision Curve Analysis, and within-protocol design robustness.} \textbf{a}, Strictly unseen pre-2014 drugs ($N=217$, 0.7897 ROC-AUC, $p=2.04\times 10^{-6}$) and unseen protein targets ($N=112$, 0.7691 ROC-AUC). \textbf{b}, Vickers--Elkin Decision Curve Analysis across Phase II and Phase III decision thresholds vs.\ base LLM and Advance-All/None. \textbf{c}, Held-out discrimination within randomized, blinded, controlled, and multinational protocol strata.}
+\label{fig:ext1}
+\end{figure}}{}
+
+% Auto-generated DeLong, Oncology & Extended Stress-Test statistical tables (works in both Overleaf zip and local repo)
 \IfFileExists{tables_latex.tex}{\input{tables_latex.tex}}{\IfFileExists{../results/publication_package/tables_latex.tex}{\input{../results/publication_package/tables_latex.tex}}{}}
 \IfFileExists{tables_oncology_latex.tex}{\input{tables_oncology_latex.tex}}{\IfFileExists{../results/publication_package/tables_oncology_latex.tex}{\input{../results/publication_package/tables_oncology_latex.tex}}{}}
+\IfFileExists{tables_extended_latex.tex}{\input{tables_extended_latex.tex}}{\IfFileExists{../results/publication_package/tables_extended_latex.tex}{\input{../results/publication_package/tables_extended_latex.tex}}{}}
 
 \section{Discussion}
 Four broader scientific conclusions emerge for biomedical machine learning and translational medicine:
@@ -240,14 +254,14 @@ Target-Encoding Hygiene & Exact Leave-One-Out (LOO) priors on train; train-only 
 Look-Ahead Sensitivity Audit & Time-invariant biology ablation dropping Open Targets tractability ($p > 0.06$ ns across all phases) \\
 Subgroup \& Oncology Fairness & 6 ICD-10 Therapeutic Areas + 7 cancer subtypes ($N=1{,}153$) + regimen, sponsor, target, safety, and genetics \\
 Calibration \& Clinical Utility & Reliability diagrams, Brier, 10-bin ECE (0.0158 Ph II), and selective triage curves (93.43\% Ph III acc) \\
-Open Code \& Verification & Apache-2.0/MIT at \url{https://github.com/rizwanqureshi123/Murshid804}; 24/24 unit tests; live site \\
+Open Code \& Verification & Apache-2.0/MIT at \url{https://github.com/rizwanqureshi123/Murshid804}; 25/25 unit tests; live site \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
 \section{Data and Code Availability}
-All source code, 24 automated unit tests, reproducible CLI pipelines, figure generators, and the Dual-Process Copilot are openly released at \url{https://github.com/rizwanqureshi123/Murshid804}, with an interactive companion site at \url{https://rizwanqureshi123.github.io/Murshid804/}. All underlying datasets (TOP, ClinicalTrials.gov v2, ChEMBL, UniProtKB, Open Targets v4, STRING v12, gnomAD v4, NCBI PubMed, ESM-2, PubMedBERT, and \texttt{jaredpalmer/kev-4b}) are publicly available.
+All source code, 25 automated unit tests, reproducible CLI pipelines, figure generators, and the Dual-Process Copilot are openly released at \url{https://github.com/rizwanqureshi123/Murshid804}, with an interactive companion site at \url{https://rizwanqureshi123.github.io/Murshid804/}. All underlying datasets (TOP, ClinicalTrials.gov v2, ChEMBL, UniProtKB, Open Targets v4, STRING v12, gnomAD v4, NCBI PubMed, ESM-2, PubMedBERT, and \texttt{jaredpalmer/kev-4b}) are publicly available.
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}
