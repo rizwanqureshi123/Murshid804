@@ -1,10 +1,13 @@
 \documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
 \usepackage[margin=1in]{geometry}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath,amssymb}
 \usepackage{hyperref}
 \usepackage{xcolor}
+\usepackage{placeins}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{authblk}
 
@@ -40,7 +43,7 @@ Yet four fundamental barriers limit scientific reliability and clinical adoption
 
 We introduce \textbf{Murshid804} (Figure~\ref{fig:arch}), an open-source Dual-Process clinical trial prediction and reasoning framework uniting: (i) a lean residual protein-augmented graph neural network (\texttt{Protein-HINT v2}); (ii) a five-scale biological and strictly pre-start ClinicalTrials.gov v2 protocol ensemble with exact leave-one-out (LOO) training priors (Stage 3A); (iii) a decomposed, domain-adapted open-source System One decision model (LoRA \texttt{Clinical-Kev-4B}~\cite{palmer2026kev}, Stage 3B) paired with an evidence-grounded System Two natural-language reasoning copilot; and (iv) a blindly validated ($\kappa = 0.8484$) prospective 2021--2025 evaluation benchmark (Stage 4).
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{fig1_architecture_overview.pdf}
 \caption{\textbf{Murshid804 multiscale biological reasoning and Dual-Process decision architecture.} Five orthogonal biological scales and strictly pre-start ClinicalTrials.gov v2 protocol design features feed dual encoders (\texttt{Protein-HINT v2} residual GNN and Stage 3A LOO hybrid ensemble), followed by decomposed 5-scale System One stacking (\texttt{Kev-4B} / LoRA \texttt{Clinical-Kev-4B}) for calibrated probabilities, failure-scale attribution, confidence-gated triage, and grounded System Two natural-language reasoning.}
@@ -52,7 +55,7 @@ We introduce \textbf{Murshid804} (Figure~\ref{fig:arch}), an open-source Dual-Pr
 \subsection{Cross-Phase Performance on TOP (Phases I--III)}
 Across all $3{,}427$ held-out post-2014 TOP test trials (Table~\ref{tab:master}, Figure~\ref{fig:crossphase}), Murshid804 + LoRA \texttt{Clinical-Kev-4B} outperforms published HINT~\cite{fu2022hint}, reproduced stock HINT, base zero-shot \texttt{Kev-4B}, and our Stage 3A LOO hybrid across every phase: \textbf{0.6939 ROC-AUC / 0.7170 PR-AUC} in Phase I ($+11.79\%$ ROC-AUC over published HINT, exceeding 7B BioMistral~\cite{top2026domainllm}), \textbf{0.7514 / 0.7933} in Phase II ($+10.64\%$ over HINT, ECE = \textbf{0.0158}), and \textbf{0.8239 / 0.9232} in Phase III ($+10.09\%$ over HINT, F1 = \textbf{0.8783}, Brier = \textbf{0.1373}). Standalone LoRA fine-tuning of \texttt{Clinical-Kev-4B} on strictly pre-2014 TOP dossiers ($0/3{,}427$ test NCT-ID overlap) yields massive exact paired DeLong gains~\cite{delong1988comparing,sun2014fast} over base zero-shot \texttt{Kev-4B} across all three phases: $+0.0904$ ($p=1.18\times 10^{-4}$) in Phase I, $+0.1141$ ($p=1.65\times 10^{-16}$) in Phase II, and $+0.1755$ ($p=8.55\times 10^{-22}$) in Phase III, outperforming our full Phase III GNN+GBDT Hybrid standalone (0.7885 vs.\ 0.7547). Scale 5+ pre-start protocol enrichment also adds highly significant discrimination across all phases ($p=1.05\times 10^{-4}$ Phase I; $p=1.92\times 10^{-8}$ Phase II; $p=0.012$ Phase III).
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \caption{\textbf{Master cross-phase held-out performance on TOP ($N = 3{,}427$ test trials).} $^*$Binarized PR-AUC from upstream HINT evaluation script; all Murshid804 PR-AUC values report continuous Average Precision. All Murshid804 LOO Hybrid and \texttt{Clinical-Kev-4B} models use strictly pre-2014 training data (0 test NCT-ID overlap).}
 \label{tab:master}
@@ -87,7 +90,7 @@ Phase III (1,146, 0.750) & Published HINT~\cite{fu2022hint} & -- & 0.723 & 0.847
 }
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{fig2_cross_phase_progression.pdf}
 \caption{\textbf{Cross-phase discrimination and prevalence-normalized PR-AUC progression on TOP.} \textbf{a}, Held-out test ROC-AUC across Phases I--III comparing stock HINT, published HINT, \texttt{Protein-HINT v2}, Murshid804 LOO Hybrid, and LoRA \texttt{Clinical-Kev-4B} 5-Scale Stack. \textbf{b}, Prevalence-normalized PR-AUC $(\text{PR-AUC}-\pi)/(1-\pi)$.}
@@ -101,7 +104,7 @@ Domain-adapted \texttt{Clinical-Kev-4B} exhibits emergent phase-specific pharmac
 
 To audit potential look-ahead bias from Open Targets v4 clinical-precedence tractability buckets (\texttt{sm\_tractability}, \texttt{ab\_tractability}), we performed a strictly \textbf{time-invariant biology ablation} removing both tractability features and retaining only protein sequence (ESM-2), evolutionary constraint (gnomAD LoF), PPI/pathway topology (STRING/Reactome), and target--disease genetics (Table~\ref{tab:timeinv}). Removing tractability caused zero degradation---strictly time-invariant biology was slightly higher in Phase I (0.5889 vs.\ 0.5805, $p=0.075$ ns) and Phase II (0.6476 vs.\ 0.6470, $p=0.437$ ns; $+1.57\%$ over Mol+Clinical), and statistically indistinguishable in Phase III (0.7085 vs.\ 0.7106, $p=0.069$ ns).
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \caption{\textbf{Time-invariant biology look-ahead ablation across TOP Phases I--III.} Dropping Open Targets \texttt{sm\_tractability} and \texttt{ab\_tractability} preserves or improves biological discrimination across every phase.}
 \label{tab:timeinv}
@@ -117,7 +120,7 @@ Phase III ($N=1{,}146$) & 0.7010 & \textbf{0.7085} & 0.7106 & $+0.0021$ & 0.069 
 \end{tabular}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{fig3_multiscale_biology_and_risk_scales.pdf}
 \caption{\textbf{Mechanistic biological ablation and failure-scale attribution.} \textbf{a}, Phase II test PR-AUC gains across Scales 1--5 and Scale 5+ pre-start protocol design ($p = 0.0325$ for biological Scales 2--5 under LOO). \textbf{b}, Cross-phase share of primary biological failure scales attributed by System One.}
@@ -127,7 +130,7 @@ Phase III ($N=1{,}146$) & 0.7010 & \textbf{0.7085} & 0.7106 & $+0.0021$ & 0.069 
 \subsection{Decomposed System One Stacking, Calibration, and Confidence-Gated Triage}
 Across Phases I and II, validation-fitted convex fusion of a single scalar LLM probability received \texttt{weight = 0.00}, whereas stacking \texttt{Clinical-Kev-4B}'s five decomposed biological-scale scores lifted ROC-AUC across every phase ($0.6808 \to 0.6939$ Phase I; $0.7082 \to 0.7514$ Phase II, ECE = \textbf{0.0158}; $0.7547 \to 0.8239$ Phase III, Brier = \textbf{0.1373}, ECE = \textbf{0.0356}). Confidence-gated selective triage (Figure~\ref{fig:triage}a--b) achieves \textbf{93.43\% accuracy (F1 = 0.9660, Brier = 0.0719)} on the top 25.2\% of Phase III trials ($289/1{,}146$), \textbf{89.58\% accuracy} on 54.4\% ($624/1{,}146$), \textbf{83.53\% accuracy} on 74.7\% ($856/1{,}146$), and \textbf{73.68\% accuracy (F1 = 0.8473)} on 24.2\% of Phase I trials (80.0\% at $\tau = 0.6$).
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{fig4_calibration_triage_and_subgroups.pdf}
 \caption{\textbf{Clinical utility: calibration, confidence-gated triage, and Therapeutic-Area generalization.} \textbf{a}, Reliability diagrams across Phases I--III (Phase II ECE = 0.0158). \textbf{b}, Selective triage curves reaching 93.43\% accuracy on Phase III. \textbf{c}, ROC-AUC stratified across six pharmaceutical Therapeutic Areas (0.754--0.884 in Phase III).}
@@ -141,7 +144,7 @@ Because oncology accounts for the highest clinical attrition rate ($N = 1{,}153$
 
 Retrospective biological case studies on held-out Phase III trials illustrate how Murshid804 + \texttt{Clinical-Kev-4B} couples mechanistic biology with interpretable risk attribution (Table~\ref{tab:cases}): flagging failed cardiovascular trial \texttt{NCT02488525} (\texttt{EDNRA/EDNRB}, 25 organ safety liabilities) and failed oncology trials \texttt{NCT02117479} (\texttt{TYMS}, 6 safety liabilities, $P = 0.211$) and \texttt{NCT02106546} (\texttt{FKBP1A/PARP1/PARP2}, $P = 0.212$, \texttt{scale1\_molecular\_pk\_toxicity}), while confidently clearing successful metabolic \texttt{SLC5A2} / \texttt{GLP1R} programs (\texttt{NCT02036515}, \texttt{NCT02305381}; $P = 0.948$--$0.968$, \texttt{low\_risk}).
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \caption{\textbf{Representative held-out Phase III retrospective biological case studies.} Auto-extracted high-confidence true failures and true successes with mechanistic Scale 2--5 and System One attribution.}
 \label{tab:cases}
@@ -164,7 +167,7 @@ NCT ID & Outcome & $P(\text{Pass})$ & Therapeutic Area & Target Genes & Safety L
 }
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{fig6_oncology_and_subgroup_audit.pdf}
 \caption{\textbf{Oncology deep-dive and clinical/biological subgroup audit ($N = 1{,}153$ cancer trials).} \textbf{a}, Pooled held-out ROC-AUC across cancer organ subtypes vs.\ base zero-shot \texttt{Kev-4B}. \textbf{b}, Phase III performance stratified by broad tumor class, regimen complexity, sponsor class, and target mapping. \textbf{c}, Oncology-specific confidence-gated clinical triage curves across Phases I--III.}
@@ -176,7 +179,7 @@ Before deploying automated outcome labeling on post-2021 trials, we blindly audi
 
 On uncontaminated \textbf{2021--2025} ClinicalTrials.gov v2 cohorts ($N = 322$ labeled trials: $N=32$ Phase I, $N=119$ Phase II, $N=171$ Phase III; 0\% overlap with TOP training or test sets; frozen pre-2014 models; Figure~\ref{fig:prosp}a), base zero-shot \texttt{Kev-4B} collapsed below chance in Phase II (ROC-AUC 0.4429), whereas Murshid804's grounded 5-scale biology achieved \textbf{0.6458 ROC-AUC} (DeLong $p = 0.0257$ vs.\ base zero-shot LLM) and \textbf{Murshid804 + LoRA \texttt{Clinical-Kev-4B} Stack} reached \textbf{0.6487 ROC-AUC / 0.4689 PR-AUC} in Phase II and \textbf{0.7722 ROC-AUC / 0.7951 PR-AUC} in 2021--2025 Phase III (standalone LoRA \texttt{Clinical-Kev-4B} = 0.7209 vs.\ 0.6159 base zero-shot LLM); Phase I ($N=32$) remained underpowered ($p = 0.5986$).
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{fig5_temporal_generalization_and_labeler.pdf}
 \caption{\textbf{Uncontaminated 2021--2025 prospective generalization and blind labeler audit.} \textbf{a}, Frozen pre-2014 models evaluated on post-2021 cohorts showing base zero-shot LLM collapse vs.\ grounded 5-scale biological stability ($p=0.0257$ in Phase II, $N=119$) and LoRA \texttt{Clinical-Kev-4B} reaching 0.7722 ROC-AUC in 2021--2025 Phase III ($N=171$). \textbf{b}, Blind inter-rater agreement against IQVIA human labels ($\kappa = 0.8484$).}
@@ -186,20 +189,22 @@ On uncontaminated \textbf{2021--2025} ClinicalTrials.gov v2 cohorts ($N = 322$ l
 \subsection{Cold-Start Novel Drug/Target Generalization, Decision Curve Utility, and Within-Protocol Robustness}
 To test whether Murshid804 memorizes compounds or targets observed prior to 2014 rather than learning transferable biology, we conducted a strict cross-phase cold-start audit excluding every SMILES string ($1{,}488$ unique pre-2014 compounds) and UniProt accession ($532$ unique pre-2014 targets) appearing in \emph{any} pre-2014 training or validation split across all three phases (Extended Data Figure~\ref{fig:ext1}a, Table~\ref{tab:extended}). On \textbf{strictly unseen novel drugs} ($N = 217$, 0\% SMILES overlap), Murshid804 + \texttt{Clinical-Kev-4B} achieves \textbf{0.7897 ROC-AUC / 0.8558 PR-AUC} (Phase I 0.7324, Phase II 0.7892, Phase III 0.7972) versus 0.5797 for base zero-shot \texttt{Kev-4B} ($\Delta = +0.2100$, DeLong $p = 2.04 \times 10^{-6}$), matching performance on previously seen drugs (0.7817). On \textbf{strictly unseen novel protein targets} ($N = 112$, 0\% UniProt overlap), Murshid804 maintains \textbf{0.7691 ROC-AUC / 0.7707 PR-AUC} (Phase I 0.6833, Phase II 0.7382, Phase III \textbf{0.8692}).
 
-Vickers--Elkin Decision Curve Analysis (DCA~\cite{vickers2006dca}; Extended Data Figure~\ref{fig:ext1}b) confirms substantial clinical and R\&D portfolio net benefit across actionable decision thresholds $p_t \in [0.40, 0.75]$: in Phase II at $p_t = 0.60$, Murshid804 yields Net Benefit \textbf{$+0.1910$} (avoiding \textbf{20.2 futile trials per 100 screened}) whereas both base zero-shot \texttt{Kev-4B} ($-0.0620$) and Advance-All ($-0.1124$) yield negative net benefit; in Phase III at $p_t = 0.75$, Murshid804 yields Net Benefit \textbf{$+0.3717$} (avoiding \textbf{12.4 futile pivotal trials per 100}) versus $+0.1030$ for base \texttt{Kev-4B} and $-0.0018$ for Advance-All. Finally, within-design protocol stratification confirms that discrimination persists \emph{within} randomized controlled trials, blinded vs.\ open-label trials, controlled vs.\ single-arm studies, and multinational vs.\ single-country cohorts (Extended Data Figure~\ref{fig:ext1}c, Table~\ref{tab:extended}), ruling out trivial design-shortcut learning.
+Vickers--Elkin Decision Curve Analysis (DCA~\cite{vickers2006dca}; Extended Data Figure~\ref{fig:ext1}b) confirms substantial clinical and R\&D portfolio net benefit across actionable decision thresholds $p_t \in [0.40, 0.75]$: in Phase II at $p_t = 0.60$, Murshid804 yields Net Benefit \textbf{$+0.1910$} (avoiding \textbf{20.2 futile trials per 100 screened}) whereas both base zero-shot \texttt{Kev-4B} ($-0.0620$) and Advance-All ($-0.1124$) yield negative net benefit; in Phase III at $p_t = 0.75$, Murshid804 yields Net Benefit \textbf{$+0.3717$} (avoiding \textbf{12.4 futile pivotal trials per 100}) versus $+0.1030$ for base \texttt{Kev-4B} and $-0.0018$ for Advance-All. Finally, within-design protocol stratification confirms that discrimination persists strongly \emph{within} every design stratum (Extended Data Figure~\ref{fig:ext1}c, Table~\ref{tab:extended}): \textbf{Randomized (RCT)} ($N=2{,}225$, \textbf{0.7973 ROC-AUC}, $p=1.53\times 10^{-49}$), \textbf{Non-Randomized / Single-Arm} ($N=958$, \textbf{0.7307}, $p=1.00\times 10^{-10}$), \textbf{Blinded} ($N=1{,}739$, \textbf{0.7996}, $p=2.83\times 10^{-41}$), \textbf{Open-Label} ($N=1{,}446$, \textbf{0.7516}, $p=1.69\times 10^{-19}$), \textbf{Controlled Arm} ($N=1{,}911$, \textbf{0.8080}, $p=7.27\times 10^{-44}$), \textbf{Uncontrolled / Single-Arm} ($N=1{,}277$, \textbf{0.7417}, $p=1.52\times 10^{-17}$), \textbf{Multinational} ($N=1{,}088$, \textbf{0.8166}, $p=1.89\times 10^{-25}$), and \textbf{Single-Country} ($N=1{,}905$, \textbf{0.7634}, $p=1.94\times 10^{-33}$), ruling out trivial design-shortcut learning.
 
 \IfFileExists{figures/ext_fig1_coldstart_dca_protocol.pdf}{%
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{ext_fig1_coldstart_dca_protocol.pdf}
-\caption{\textbf{Extended Data Figure 1: Cold-start novel drug/target generalization, Decision Curve Analysis, and within-protocol design robustness.} \textbf{a}, Strictly unseen pre-2014 drugs ($N=217$, 0.7897 ROC-AUC, $p=2.04\times 10^{-6}$) and unseen protein targets ($N=112$, 0.7691 ROC-AUC). \textbf{b}, Vickers--Elkin Decision Curve Analysis across Phase II and Phase III decision thresholds vs.\ base LLM and Advance-All/None. \textbf{c}, Held-out discrimination within randomized, blinded, controlled, and multinational protocol strata.}
+\caption{\textbf{Extended Data Figure 1: Cold-start novel drug/target generalization, Decision Curve Analysis, and within-protocol design robustness.} \textbf{a}, Strictly unseen pre-2014 drugs ($N=217$, 0.7897 ROC-AUC, $p=2.04\times 10^{-6}$) and unseen protein targets ($N=112$, 0.7691 ROC-AUC). \textbf{b}, Vickers--Elkin Decision Curve Analysis across Phase II and Phase III decision thresholds vs.\ base LLM and Advance-All/None. \textbf{c}, Held-out discrimination within randomized, blinded, controlled, and multinational protocol strata ($p \le 10^{-10}$ across all 8 strata).}
 \label{fig:ext1}
 \end{figure}}{}
 
+\FloatBarrier
 % Auto-generated DeLong, Oncology & Extended Stress-Test statistical tables (works in both Overleaf zip and local repo)
 \IfFileExists{tables_latex.tex}{\input{tables_latex.tex}}{\IfFileExists{../results/publication_package/tables_latex.tex}{\input{../results/publication_package/tables_latex.tex}}{}}
 \IfFileExists{tables_oncology_latex.tex}{\input{tables_oncology_latex.tex}}{\IfFileExists{../results/publication_package/tables_oncology_latex.tex}{\input{../results/publication_package/tables_oncology_latex.tex}}{}}
 \IfFileExists{tables_extended_latex.tex}{\input{tables_extended_latex.tex}}{\IfFileExists{../results/publication_package/tables_extended_latex.tex}{\input{../results/publication_package/tables_extended_latex.tex}}{}}
+\FloatBarrier
 
 \section{Discussion}
 Four broader scientific conclusions emerge for biomedical machine learning and translational medicine:
@@ -239,7 +244,7 @@ so no training row ever observes its own outcome label ($m = 5.0$ targets, $10.0
 \subsection{Prospective Labeling, Statistical Testing, and Reporting Summary}
 Prospective 2021--2025 small-molecule trials are fetched from ClinicalTrials.gov v2 excluding all TOP NCT IDs and labeled via our 3-tier pipeline: Tier 1 deterministic biological/accrual \texttt{whyStopped} and completed Phase II/III primary \emph{efficacy} p-values (excluding safety/AE/PK measures and Phase I dose-finding p-values) plus temporally ordered non-backbone phase progression; Tier 2 local \texttt{Kev-4B} adjudication on PubMed NCT-ID abstracts; Tier 3 explicit right-censoring for ongoing and COVID-19/administrative stops. All ROC-AUC tests use the exact two-sided paired DeLong test (Sun \& Xu fast midrank algorithm~\cite{delong1988comparing,sun2014fast}) plus $1{,}000\times$ paired bootstrap 95\% CIs, tie-safe Average Precision, prevalence-normalized PR-AUC, and 10-bin ECE. Table~\ref{tab:tripod} summarizes TRIPOD-AI / Nature Reporting compliance.
 
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
 \caption{\textbf{TRIPOD-AI and Nature Machine Intelligence Reporting Summary Checklist.}}
 \label{tab:tripod}
