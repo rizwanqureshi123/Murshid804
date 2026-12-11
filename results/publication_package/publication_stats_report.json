@@ -4,7 +4,7 @@
       "best_model": "Murshid804 + LoRA Clinical-Kev-4B Stack",
       "prevalence": 0.5534,
       "best_metrics": {
-        "pr_auc": 0.7169555170224731,
+        "pr_auc": 0.7169555170224728,
         "roc_auc": 0.6939069575957184,
         "f1_at_0_5": 0.7128205128205128,
         "precision_at_0_5": 0.6420323325635104,
@@ -48,7 +48,7 @@
                 -0.0281,
                 0.026
               ],
-              "p_boot": 0.9
+              "p_boot": 0.902
             },
             "brier_score": {
               "obs_a": 0.2426,
@@ -256,7 +256,7 @@
       "best_model": "Murshid804 + LoRA Clinical-Kev-4B Stack",
       "prevalence": 0.555,
       "best_metrics": {
-        "pr_auc": 0.7933088824169953,
+        "pr_auc": 0.7933088824169959,
         "roc_auc": 0.7514201181680401,
         "f1_at_0_5": 0.7195253505933118,
         "precision_at_0_5": 0.7126068376068376,
@@ -508,7 +508,7 @@
       "best_model": "Murshid804 + LoRA Clinical-Kev-4B Stack",
       "prevalence": 0.7496,
       "best_metrics": {
-        "pr_auc": 0.9231835667282445,
+        "pr_auc": 0.923183566728246,
         "roc_auc": 0.8239262086617207,
         "f1_at_0_5": 0.8783185840707964,
         "precision_at_0_5": 0.8366701791359326,
@@ -767,32 +767,8 @@
       "stack_brier": 0.2927347581418335,
       "clinical_kev_zeroshot_roc": 0.44791666666666663,
       "clinical_kev_roc": 0.421875,
-      "delong_5scale_vs_zeroshot_llm": {
-        "auc_a": 0.4844,
-        "auc_b": 0.4062,
-        "delta_auc": -0.0781,
-        "se_diff": 0.14839,
-        "z_score": -0.5265,
-        "p_value": 0.5986,
-        "significance": "ns",
-        "ci_95": [
-          -0.369,
-          0.2127
-        ]
-      },
-      "delong_clinical_kev_vs_zeroshot_llm": {
-        "auc_a": 0.4844,
-        "auc_b": 0.4219,
-        "delta_auc": -0.0625,
-        "se_diff": 0.08536,
-        "z_score": -0.7322,
-        "p_value": 0.4641,
-        "significance": "ns",
-        "ci_95": [
-          -0.2298,
-          0.1048
-        ]
-      }
+      "delong_5scale_vs_zeroshot_llm": {},
+      "delong_clinical_kev_vs_zeroshot_llm": {}
     },
     "phase_II": {
       "n": 119,
@@ -803,32 +779,8 @@
       "stack_brier": 0.2372603945938294,
       "clinical_kev_zeroshot_roc": 0.5242456896551724,
       "clinical_kev_roc": 0.6487068965517241,
-      "delong_5scale_vs_zeroshot_llm": {
-        "auc_a": 0.4429,
-        "auc_b": 0.6458,
-        "delta_auc": 0.2029,
-        "se_diff": 0.09097,
-        "z_score": 2.2309,
-        "p_value": 0.02569,
-        "significance": "*",
-        "ci_95": [
-          0.0246,
-          0.3812
-        ]
-      },
-      "delong_clinical_kev_vs_zeroshot_llm": {
-        "auc_a": 0.4429,
-        "auc_b": 0.6487,
-        "delta_auc": 0.2058,
-        "se_diff": 0.07502,
-        "z_score": 2.7437,
-        "p_value": 0.006076,
-        "significance": "**",
-        "ci_95": [
-          0.0588,
-          0.3529
-        ]
-      }
+      "delong_5scale_vs_zeroshot_llm": {},
+      "delong_clinical_kev_vs_zeroshot_llm": {}
     },
     "phase_III": {
       "n": 171,
@@ -839,32 +791,8 @@
       "stack_brier": 0.22280034759703482,
       "clinical_kev_zeroshot_roc": 0.7209141274238227,
       "clinical_kev_roc": 0.7721606648199446,
-      "delong_5scale_vs_zeroshot_llm": {
-        "auc_a": 0.6159,
-        "auc_b": 0.7024,
-        "delta_auc": 0.0864,
-        "se_diff": 0.0552,
-        "z_score": 1.5657,
-        "p_value": 0.1174,
-        "significance": "ns",
-        "ci_95": [
-          -0.0218,
-          0.1946
-        ]
-      },
-      "delong_clinical_kev_vs_zeroshot_llm": {
-        "auc_a": 0.6159,
-        "auc_b": 0.7722,
-        "delta_auc": 0.1562,
-        "se_diff": 0.04328,
-        "z_score": 3.6094,
-        "p_value": 0.0003069,
-        "significance": "***",
-        "ci_95": [
-          0.0714,
-          0.2411
-        ]
-      }
+      "delong_5scale_vs_zeroshot_llm": {},
+      "delong_clinical_kev_vs_zeroshot_llm": {}
     }
   },
   "labeler_audit": {

@@ -45,6 +45,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--min-n", type=int, default=12)
     parser.add_argument("--skip-tractability-ablation", action="store_true")
     parser.add_argument("--skip-plots", action="store_true")
+    parser.add_argument("--replot-only", action="store_true", help="Regenerate Fig 6 directly from existing deep_subgroup_audit.json.")
     return parser.parse_args()
 
 
@@ -248,11 +249,12 @@ def generate_fig6(out_dir: Path, audit_by_phase: Dict[str, Any], pooled_onc: Dic
             ax.text(v + 0.008, yi + 0.18, f"{v:.3f}", va="center", fontsize=7.5, fontweight="bold")
         ax.set_yticks(y)
         ax.set_yticklabels(labels, fontsize=7.5)
-        ax.set_xlim(0.42, 0.94)
+        ax.set_xlim(0.42, 0.96)
+        ax.set_ylim(-0.6, len(items) + 0.95)
         ax.axvline(0.5, color="#888888", ls="--", lw=0.7)
         ax.set_xlabel("Held-Out ROC-AUC")
         ax.set_title("a  Oncology Subtypes (Pooled Ph I–III)", loc="left", fontweight="bold")
-        ax.legend(frameon=False, fontsize=7.2, loc="lower right")
+        ax.legend(frameon=False, fontsize=7.2, loc="upper left", ncol=1)
 
     # Panel b: Clinical & Biological Subgroups in Phase III (or Pooled)
     ax = axes[1]
@@ -361,6 +363,13 @@ def _fmt_group_md(title: str, grp: Dict[str, Any]) -> List[str]:
 def main() -> None:
     args = parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
+    if args.replot_only:
+        existing = load_json(args.output_dir / "deep_subgroup_audit.json")
+        if not existing:
+            raise FileNotFoundError(f"Missing {args.output_dir / 'deep_subgroup_audit.json'} for --replot-only.")
+        figs = generate_fig6(args.output_dir, existing.get("by_phase") or {}, existing.get("pooled_all_phases") or {})
+        print(f"Re-rendered {len(figs)} Oncology & Subgroup figure files: {[p.name for p in figs]}")
+        return
     protocol_cache = load_json(args.results_dir / "protocol_cache" / "ctgov_v2_protocol_cache.json")
 
     audit_by_phase: Dict[str, Any] = {}

@@ -121,6 +121,7 @@ def generate_figures(
             "axes.spines.right": False,
             "legend.frameon": False,
             "figure.dpi": 300,
+            "pdf.fonttype": 42,
         }
     )
 
@@ -143,21 +144,21 @@ def generate_figures(
         plt.close(fig)
 
     # ------------------------------------------------------------------
-    # Figure 1: End-to-End 5-Scale Biological & System One Architecture
+    # Figure 1: End-to-End 5-Scale Biological & Dual-Process Architecture
     # ------------------------------------------------------------------
-    fig, ax = plt.subplots(figsize=(12.2, 5.2))
-    ax.set_xlim(0, 12.2)
-    ax.set_ylim(0, 5.2)
+    fig, ax = plt.subplots(figsize=(12.6, 5.4))
+    ax.set_xlim(0, 12.6)
+    ax.set_ylim(0, 5.4)
     ax.axis("off")
 
-    def draw_box(x, y, w, h, title, body, fc, ec="#222222", title_col="#111111"):
+    def draw_box(x, y, w, h, title, body, fc, ec="#222222", title_col="#111111", title_pad=0.14, body_shift=-0.16):
         box = patches.FancyBboxPatch(
-            (x, y), w, h, boxstyle="round,pad=0.08,rounding_size=0.12",
-            facecolor=fc, edgecolor=ec, linewidth=1.1,
+            (x, y), w, h, boxstyle="round,pad=0.07,rounding_size=0.12",
+            facecolor=fc, edgecolor=ec, linewidth=1.15,
         )
         ax.add_patch(box)
-        ax.text(x + w / 2, y + h - 0.22, title, ha="center", va="top", fontsize=8.8, fontweight="bold", color=title_col)
-        ax.text(x + w / 2, y + h / 2 - 0.14, body, ha="center", va="center", fontsize=7.6, color="#222222")
+        ax.text(x + w / 2, y + h - title_pad, title, ha="center", va="top", fontsize=8.6, fontweight="bold", color=title_col)
+        ax.text(x + w / 2, y + h / 2 + body_shift, body, ha="center", va="center", fontsize=7.4, color="#222222", linespacing=1.28)
 
     def draw_arrow(x1, y1, x2, y2):
         ax.annotate(
@@ -165,67 +166,66 @@ def generate_figures(
             arrowprops=dict(arrowstyle="-|>,head_width=0.22,head_length=0.32", color="#444444", lw=1.2),
         )
 
-    ax.text(0.2, 4.95, "Murshid804: Multiscale Biological Reasoning & System One Clinical Trial Decision Architecture",
-            fontsize=11.5, fontweight="bold", color="#111111")
+    ax.text(0.2, 5.12, "Murshid804: Multiscale Biological Reasoning & Dual-Process Clinical Trial Decision Architecture",
+            fontsize=11.4, fontweight="bold", color="#111111")
 
     # Left column: 5 Biological Scales + Pre-Start Protocol
     scales = [
-        (0.2, 3.88, "Scale 1: Molecular & ADMET", "Drug SMILES -> MPNN, RDKit\nQED/Lipinski, Morgan SVD", "#E8F4FA", C_BLUE),
-        (0.2, 3.00, "Scale 2: Target Protein", "ChEMBL + UniProt -> ESM-2\n(480d->32d SVD) + Bayes Priors", "#E6F7F2", C_TEAL),
-        (0.2, 2.12, "Scale 3: Pathways & Network", "Open Targets Reactome Pathways\n+ STRING DB PPI Hubness", "#FFF4E0", C_ORANGE),
-        (0.2, 1.24, "Scale 4: Organ Safety & LoF", "Open Targets Safety Liabilities\n+ gnomAD LoF Constraint", "#F9EBF3", C_PURPLE),
-        (0.2, 0.22, "Scale 5 / 5+: Genetics & Protocol", "Target-Disease Genetics + ICD-10\n+ Pre-Start CT.gov v2 + PubMedBERT", "#FDECE4", C_RED),
+        (0.2, 4.08, "Scale 1: Molecular & ADMET", "Drug SMILES -> MPNN, RDKit\nQED/Lipinski, Morgan SVD", "#E8F4FA", C_BLUE, 0.78),
+        (0.2, 3.14, "Scale 2: Target Protein", "ChEMBL + UniProt -> ESM-2\n(480d->32d SVD) + LOO Priors", "#E6F7F2", C_TEAL, 0.78),
+        (0.2, 2.20, "Scale 3: Pathways & Network", "Open Targets Reactome Pathways\n+ STRING DB PPI Hubness", "#FFF4E0", C_ORANGE, 0.78),
+        (0.2, 1.26, "Scale 4: Organ Safety & LoF", "Open Targets Safety Liabilities\n+ gnomAD LoF Constraint", "#F9EBF3", C_PURPLE, 0.78),
+        (0.2, 0.22, "Scale 5 / 5+: Genetics & Protocol", "Target-Disease Genetics + ICD-10\n+ Pre-Start CT.gov v2 + PubMedBERT", "#FDECE4", C_RED, 0.88),
     ]
-    for sx, sy, st, sb, sfc, sec in scales:
-        h_box = 0.88 if sy < 0.5 else 0.74
-        draw_box(sx, sy, 3.15, h_box, st, sb, sfc, ec=sec)
+    for sx, sy, st, sb, sfc, sec, h_box in scales:
+        draw_box(sx, sy, 3.25, h_box, st, sb, sfc, ec=sec, title_pad=0.11, body_shift=-0.14)
 
     # Middle column: Dual Encoders (Residual GNN + Multiscale Tabular)
     draw_box(
-        4.05, 2.95, 2.55, 1.55,
+        4.15, 3.05, 2.60, 1.65,
         "Protein-HINT v2 (GNN)",
         "13-node HINT backbone\n+ Train-only SVD ESM-2\n+ Zero-init gated DTI residual\n+ 1D temp scaling (5 seeds)",
-        "#EDF6FC", ec=C_BLUE,
+        "#EDF6FC", ec=C_BLUE, title_pad=0.18, body_shift=-0.14,
     )
     draw_box(
-        4.05, 0.70, 2.55, 1.75,
+        4.15, 0.65, 2.60, 1.85,
         "Stage 3A: 5-Scale Hybrid",
-        "HistGBDT + ExtraTrees + L2-LR\nacross Scales 1-5 + Scale 5+\nStrictly leak-free train priors\n& val-fitted convex blend",
-        "#EAF7F2", ec=C_TEAL,
+        "HistGBDT + ExtraTrees + L2-LR\nacross Scales 1-5 + Scale 5+\nExact LOO train priors (0 leak)\n& val-fitted convex blend",
+        "#EAF7F2", ec=C_TEAL, title_pad=0.18, body_shift=-0.14,
     )
 
     # Right-middle: System One Decision Layer
     draw_box(
-        7.30, 1.45, 2.25, 2.50,
-        "Stage 3B: System One\n(Kev-4B / Clinical-Kev-4B)",
-        "Prefill-only Qwen3.5-4B LoRA\nReads 5-scale biological dossier\n\nOutputs 5 decomposed scale\nscores + primary risk scale\n(Platt-calibrated meta-stack)",
-        "#FFF6E5", ec=C_ORANGE,
+        7.45, 1.40, 2.30, 2.65,
+        "Stage 3B: System One\n(LoRA Clinical-Kev-4B)",
+        "Prefill-only Qwen3.5-4B LoRA\nTrained strictly pre-2014 (0 overlap)\n\nOutputs 5 decomposed scale\nscores + primary risk scale\n(Platt-calibrated meta-stack)",
+        "#FFF6E5", ec=C_ORANGE, title_pad=0.20, body_shift=-0.24,
     )
 
     # Far right: Clinical Decision & Prospective Validation
     draw_box(
-        10.10, 2.70, 1.95, 1.75,
+        10.35, 2.75, 2.10, 1.95,
         "Actionable Outputs",
-        "1. Calibrated P(Success)\n2. PASS / FAIL / REVIEW\n3. Confidence Triage\n   (92.2% acc @ 30% cov)\n4. Failure-Scale Audit",
-        "#FDECE4", ec=C_RED,
+        "1. Calibrated P(Success)\n2. PASS / FAIL / REVIEW\n3. Confidence Triage\n   (93.4% acc @ 25% cov)\n4. Failure-Scale Audit\n5. System Two Copilot",
+        "#FDECE4", ec=C_RED, title_pad=0.16, body_shift=-0.16,
     )
     draw_box(
-        10.10, 0.55, 1.95, 1.75,
+        10.35, 0.50, 2.10, 1.85,
         "Stage 4: Prospective\n(2021-2025 Cohort)",
-        "0% overlap with TOP\nAuto-labeled (kappa=0.85)\nCT.gov v2 + PubMed NCT\n+ Kev-4B adjudication\n& right-censoring",
-        "#F3EEF8", ec=C_PURPLE,
+        "0% overlap with TOP\nBlind audit (kappa=0.85)\nCT.gov v2 + PubMed NCT\n+ Kev-4B adjudication\n& right-censoring",
+        "#F3EEF8", ec=C_PURPLE, title_pad=0.16, body_shift=-0.22,
     )
 
     # Arrows
-    for y_src in (4.25, 3.37, 0.66):
-        draw_arrow(3.38, y_src, 4.02, 3.72 if y_src > 2 else 3.25)
-    for y_src in (4.15, 3.30, 2.49, 1.61, 0.66):
-        draw_arrow(3.38, y_src, 4.02, 1.55)
-    draw_arrow(5.32, 2.93, 5.32, 2.48)
-    draw_arrow(6.63, 3.55, 7.27, 3.10)
-    draw_arrow(6.63, 1.55, 7.27, 2.30)
-    draw_arrow(9.58, 3.20, 10.07, 3.55)
-    draw_arrow(9.58, 2.10, 10.07, 1.45)
+    for y_src in (4.47, 3.53, 0.66):
+        draw_arrow(3.52, y_src, 4.10, 3.85 if y_src > 2 else 3.35)
+    for y_src in (4.35, 3.45, 2.59, 1.65, 0.66):
+        draw_arrow(3.52, y_src, 4.10, 1.55)
+    draw_arrow(5.45, 3.00, 5.45, 2.56)
+    draw_arrow(6.80, 3.70, 7.40, 3.20)
+    draw_arrow(6.80, 1.55, 7.40, 2.30)
+    draw_arrow(9.80, 3.25, 10.30, 3.65)
+    draw_arrow(9.80, 2.10, 10.30, 1.45)
 
     _save(fig, "fig1_architecture_overview")
 
@@ -235,7 +235,7 @@ def generate_figures(
     phases = [p for p in ("I", "II", "III") if p in phase_summaries]
     if phases:
         has_clin = any(phase_summaries[p].get("clinical_kev_roc", 0.0) > 0 for p in phases)
-        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.4))
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.5))
         x = np.arange(len(phases))
         n_bars = 6 if has_clin else 5
         w = 0.80 / n_bars
@@ -260,9 +260,9 @@ def generate_figures(
                     ax1.text(rect.get_x() + rect.get_width() / 2, val + 0.008, f"{val:.3f}", ha="center", va="bottom", fontsize=7.8, fontweight="bold")
         ax1.set_xticks(x)
         ax1.set_xticklabels([f"Phase {p}\n(n={phase_summaries[p]['n']:,})" for p in phases])
-        ax1.set_ylim(0.50, 0.83)
+        ax1.set_ylim(0.50, 0.88)
         ax1.set_ylabel("Held-Out Test ROC-AUC")
-        ax1.set_title("a | Cross-Phase Discrimination Progression (TOP Benchmark)")
+        ax1.set_title("a | Cross-Phase Discrimination Progression (TOP Benchmark)", pad=10)
         ax1.legend(loc="upper left", fontsize=7.6)
 
         # Panel B: Prevalence-Normalized PR-AUC
@@ -273,14 +273,14 @@ def generate_figures(
         w2 = 0.24
         ax2.bar(x - w2, mol_npr, w2, label="Mol + Clinical (Scale 1+5)", color=C_GREY)
         ax2.bar(x, hyb_npr, w2, label="Murshid804 (5-Scale + Proto)", color=C_TEAL)
-        bars_n = ax2.bar(x + w2, stk_npr, w2, label="Murshid804 + 5-Scale Kev Stack", color=C_RED)
+        bars_n = ax2.bar(x + w2, stk_npr, w2, label="Murshid804 + Clinical-Kev Stack", color=C_RED)
         for rect, val in zip(bars_n, stk_npr):
             ax2.text(rect.get_x() + rect.get_width() / 2, val + 0.012, f"{val:.3f}", ha="center", va="bottom", fontsize=8, fontweight="bold")
         ax2.set_xticks(x)
         ax2.set_xticklabels([f"Phase {p}\n(prev={phase_summaries[p]['prevalence']:.2f})" for p in phases])
-        ax2.set_ylim(0.0, 0.68)
+        ax2.set_ylim(0.0, 0.78)
         ax2.set_ylabel("Prevalence-Normalized PR-AUC")
-        ax2.set_title("b | Prevalence-Adjusted Precision-Recall Gain")
+        ax2.set_title("b | Prevalence-Adjusted Precision-Recall Gain", pad=10)
         ax2.legend(loc="upper left", fontsize=8)
 
         fig.tight_layout()
@@ -289,7 +289,7 @@ def generate_figures(
     # ------------------------------------------------------------------
     # Figure 3: Multiscale Biological Ablation + Risk-Scale Attribution
     # ------------------------------------------------------------------
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.4))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 4.6))
     if "II" in phase_summaries and phase_summaries["II"].get("scale_ablation_pr"):
         ab_items = phase_summaries["II"]["scale_ablation_pr"]
         labels_ab = [k for k, _ in ab_items]
@@ -298,18 +298,19 @@ def generate_figures(
         colors_ab = [C_GREY, C_SKY, C_BLUE, C_ORANGE, C_TEAL, C_PURPLE, "#2CA02C", C_RED][: len(labels_ab)]
         ax1.barh(y_pos, vals_ab, color=colors_ab)
         for yp, v in zip(y_pos, vals_ab):
-            ax1.text(v + 0.0008, yp, f"{v:.4f}", va="center", fontsize=8.2)
+            ax1.text(v + 0.001, yp, f"{v:.4f}", va="center", fontsize=8.2)
         ax1.set_yticks(y_pos)
         ax1.set_yticklabels(labels_ab, fontsize=8.0)
         ax1.invert_yaxis()
-        ax1.set_xlim(min(vals_ab) - 0.01, max(vals_ab) + 0.018)
+        ax1.set_xlim(min(vals_ab) - 0.01, max(vals_ab) + 0.022)
         ax1.set_xlabel("Phase II Test PR-AUC")
-        ax1.set_title("a | Phase II Cumulative Biological & Protocol Ablation")
+        ax1.set_title("a | Phase II Cumulative Biological & Protocol Ablation", pad=10)
 
     risk_phases = [p for p in ("I", "II", "III") if phase_summaries.get(p, {}).get("risk_scale_counts")]
     if risk_phases:
         cats = [
             ("low_risk", "Low Biological Risk", C_TEAL),
+            ("scale1_molecular_pk_toxicity", "Scale 1: Molecular / PK Toxicity", C_BLUE),
             ("scale2_target_engagement", "Scale 2: Target Engagement", C_RED),
             ("scale5_clinical_genetics_recruitment", "Scale 5: Genetics / Protocol", C_ORANGE),
             ("scale4_organ_safety_essentiality", "Scale 4: Organ Safety / LoF", C_PURPLE),
@@ -322,24 +323,25 @@ def generate_figures(
                 cnts = phase_summaries[p]["risk_scale_counts"]
                 tot = max(sum(cnts.values()), 1)
                 fracs.append(100.0 * cnts.get(key, 0) / tot)
-            ax2.bar(xp, fracs, 0.52, bottom=bottom, label=lbl, color=col)
+            ax2.bar(xp, fracs, 0.50, bottom=bottom, label=lbl, color=col)
             for idx_p, (f_val, b_val) in enumerate(zip(fracs, bottom)):
-                if f_val >= 8.0:
+                if f_val >= 7.5:
                     ax2.text(idx_p, b_val + f_val / 2, f"{f_val:.1f}%", ha="center", va="center", color="white", fontsize=8, fontweight="bold")
             bottom += np.array(fracs)
         ax2.set_xticks(xp)
         ax2.set_xticklabels([f"Phase {p}" for p in risk_phases])
-        ax2.set_ylim(0, 110)
+        ax2.set_ylim(0, 128)
+        ax2.set_yticks([0, 20, 40, 60, 80, 100])
         ax2.set_ylabel("Share of Held-Out Trials (%)")
-        ax2.set_title("b | System One Primary Biological Failure-Scale Attribution")
-        ax2.legend(loc="upper right", fontsize=7.8)
+        ax2.set_title("b | System One Primary Biological Failure-Scale Attribution", pad=10)
+        ax2.legend(loc="upper center", ncol=2, fontsize=7.5, columnspacing=1.0, handletextpad=0.5)
     fig.tight_layout()
     _save(fig, "fig3_multiscale_biology_and_risk_scales")
 
     # ------------------------------------------------------------------
     # Figure 4: Calibration + Clinical Triage + Therapeutic-Area Heatmap
     # ------------------------------------------------------------------
-    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(14.5, 4.3))
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(14.5, 4.4))
     phase_colors = {"I": C_BLUE, "II": C_TEAL, "III": C_RED}
 
     ax1.plot([0, 1], [0, 1], "--", color=C_GREY, lw=1.1, label="Perfect")
@@ -349,7 +351,7 @@ def generate_figures(
             ax1.plot(ps["cal_pred"], ps["cal_obs"], "o-", color=phase_colors[p], lw=1.9, label=f"Phase {p} (ECE={ps.get('best_ece', 0):.3f})")
     ax1.set_xlabel("Mean Predicted Probability")
     ax1.set_ylabel("Observed Success Rate")
-    ax1.set_title("a | Reliability Diagram")
+    ax1.set_title("a | Reliability Diagram", pad=8)
     ax1.legend(loc="upper left", fontsize=8)
 
     for p in ("I", "II", "III"):
@@ -361,7 +363,7 @@ def generate_figures(
             ax2.plot(covs, accs, "s-", color=phase_colors[p], lw=1.9, label=f"Phase {p}")
     ax2.set_xlabel("Auto-Decided Coverage (%)")
     ax2.set_ylabel("Auto-Decided Accuracy (%)")
-    ax2.set_title("b | Confidence-Gated Triage")
+    ax2.set_title("b | Confidence-Gated Triage", pad=8)
     ax2.invert_xaxis()
     ax2.legend(loc="lower right", fontsize=8)
 
@@ -377,17 +379,17 @@ def generate_figures(
                 if ta in sub:
                     mat[i, j] = sub[ta]["roc_auc"]
                     n_mat[i, j] = sub[ta]["n"]
-        im = ax3.imshow(mat, cmap="YlGnBu", vmin=0.52, vmax=0.80, aspect="auto")
+        im = ax3.imshow(mat, cmap="YlGnBu", vmin=0.55, vmax=0.89, aspect="auto")
         for i in range(len(ta_order)):
             for j in range(len(ta_phases)):
                 if not np.isnan(mat[i, j]):
-                    txt_col = "white" if mat[i, j] > 0.68 else "#111111"
+                    txt_col = "white" if mat[i, j] > 0.72 else "#111111"
                     ax3.text(j, i, f"{mat[i, j]:.3f}\n(n={n_mat[i, j]})", ha="center", va="center", fontsize=7.6, color=txt_col, fontweight="bold")
         ax3.set_xticks(range(len(ta_phases)))
         ax3.set_xticklabels([f"Phase {p}" for p in ta_phases])
         ax3.set_yticks(range(len(ta_order)))
         ax3.set_yticklabels(ta_order, fontsize=8.2)
-        ax3.set_title("c | ROC-AUC by Therapeutic Area")
+        ax3.set_title("c | ROC-AUC by Therapeutic Area", pad=8)
         fig.colorbar(im, ax=ax3, fraction=0.046, pad=0.04)
 
     fig.tight_layout()
@@ -396,14 +398,14 @@ def generate_figures(
     # ------------------------------------------------------------------
     # Figure 5: Temporal Generalization (2021-2025) & Blind Labeler Audit
     # ------------------------------------------------------------------
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.4))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 4.5))
     prosp_phases = [p for p in ("I", "II", "III") if p in prospective_summaries]
     if prosp_phases:
         has_clin_p = any(prospective_summaries[p].get("clinical_kev_roc", 0.0) > 0 for p in prosp_phases)
         xp = np.arange(len(prosp_phases))
         n_b = 4 if has_clin_p else 3
-        w = 0.76 / n_b
-        offs = np.linspace(-0.38 + w / 2, 0.38 - w / 2, n_b)
+        w = 0.80 / n_b
+        offs = np.linspace(-0.40 + w / 2, 0.40 - w / 2, n_b)
         p_series = [
             ("Zero-Shot LLM (Kev-4B)", [prospective_summaries[p].get("zeroshot_kev_roc", 0.0) for p in prosp_phases], C_ORANGE),
             ("Mol + Clinical (Scale 1+5)", [prospective_summaries[p].get("mol_clin_roc", 0.0) for p in prosp_phases], C_BLUE),
@@ -415,16 +417,17 @@ def generate_figures(
             )
         ax1.axhline(0.50, color=C_GREY, ls="--", lw=1.0, label="Chance (0.50)")
         for idx_s, (lbl, vals, col) in enumerate(p_series):
-            bars = ax1.bar(xp + offs[idx_s], vals, w * 0.94, label=lbl, color=col)
+            bars = ax1.bar(xp + offs[idx_s], vals, w * 0.90, label=lbl, color=col)
             if idx_s >= 2:
+                y_bump = 0.010 if idx_s == 2 else 0.022
                 for rect, val in zip(bars, vals):
                     if val > 0:
-                        ax1.text(rect.get_x() + rect.get_width() / 2, val + 0.01, f"{val:.3f}", ha="center", va="bottom", fontsize=7.8, fontweight="bold")
+                        ax1.text(rect.get_x() + rect.get_width() / 2, val + y_bump, f"{val:.3f}", ha="center", va="bottom", fontsize=7.2, fontweight="bold")
         ax1.set_xticks(xp)
         ax1.set_xticklabels([f"2021–2025 Phase {p}\n(n={prospective_summaries[p].get('n', 0)})" for p in prosp_phases])
-        ax1.set_ylim(0.35, 0.84)
+        ax1.set_ylim(0.35, 0.87)
         ax1.set_ylabel("Prospective Test ROC-AUC")
-        ax1.set_title("a | Uncontaminated 2021–2025 Prospective Generalization")
+        ax1.set_title("a | Uncontaminated 2021–2025 Prospective Generalization", pad=10)
         ax1.legend(loc="upper left", fontsize=7.6)
 
     val_gold = (labeler_audit.get("validation_against_gold") or {}).get("by_tier") or {}
@@ -438,16 +441,17 @@ def generate_figures(
         b1 = ax2.bar(xt - w / 2, accs, w, label="Accuracy (%)", color=C_TEAL)
         b2 = ax2.bar(xt + w / 2, kappas, w, label="Cohen's kappa × 100", color=C_BLUE)
         for rect, val in zip(b1, accs):
-            ax2.text(rect.get_x() + rect.get_width() / 2, val + 1.2, f"{val:.1f}%", ha="center", va="bottom", fontsize=8)
+            ax2.text(rect.get_x() + rect.get_width() / 2, val + 1.4, f"{val:.1f}%", ha="center", va="bottom", fontsize=8, fontweight="bold")
         for rect, val in zip(b2, kappas):
-            ax2.text(rect.get_x() + rect.get_width() / 2, val + 1.2, f"{val/100:.2f}", ha="center", va="bottom", fontsize=8)
+            ax2.text(rect.get_x() + rect.get_width() / 2, val + 1.4, f"{val/100:.2f}", ha="center", va="bottom", fontsize=8, fontweight="bold")
         ax2.axhline(81.0, color=C_GREY, ls="--", lw=1.0, label="Almost-Perfect kappa (0.81)")
         ax2.set_xticks(xt)
         ax2.set_xticklabels(t_labels)
-        ax2.set_ylim(0, 114)
+        ax2.set_ylim(0, 124)
+        ax2.set_yticks([0, 20, 40, 60, 80, 100])
         ax2.set_ylabel("Agreement vs. Human IQVIA Labels")
-        ax2.set_title("b | Blind Automated Labeler Audit (N = 627 Held-Out)")
-        ax2.legend(loc="lower right", fontsize=8)
+        ax2.set_title("b | Blind Automated Labeler Audit (N = 627 Held-Out)", pad=10)
+        ax2.legend(loc="upper center", ncol=2, fontsize=7.6, columnspacing=1.0)
 
     fig.tight_layout()
     _save(fig, "fig5_temporal_generalization_and_labeler")
@@ -505,8 +509,18 @@ def build_overleaf_zip(output_dir: Path, project_dir: Path) -> Optional[Path]:
             tpath = output_dir / tname
             if tpath.exists():
                 zf.write(tpath, arcname=tname)
-        for pdf_path in sorted(output_dir.glob("fig*.pdf")):
-            zf.write(pdf_path, arcname=f"figures/{pdf_path.name}")
+        canonical_figs = (
+            "fig1_architecture_overview.pdf",
+            "fig2_cross_phase_progression.pdf",
+            "fig3_multiscale_biology_and_risk_scales.pdf",
+            "fig4_calibration_triage_and_subgroups.pdf",
+            "fig5_temporal_generalization_and_labeler.pdf",
+            "fig6_oncology_and_subgroup_audit.pdf",
+        )
+        for fname in canonical_figs:
+            pdf_path = output_dir / fname
+            if pdf_path.exists():
+                zf.write(pdf_path, arcname=f"figures/{pdf_path.name}")
     return zip_path
 
 

@@ -106,6 +106,6 @@ Exact paired DeLong ROC-AUC tests, 1,000x paired bootstrap 95% CIs, prevalence-n
 
 ## Stage 4: Uncontaminated 2021–2025 Prospective Generalization
 
-- **2021–2025 Phase I (`N = 32`):** Zero-Shot LLM `0.4844` vs. Mol+Clinical `0.4792` vs. **Murshid804 All 5 Scales `0.4062`** (PR-AUC `0.2349`) DeLong p = 0.5986 (`ns`) | **LoRA Clinical-Kev Stack `0.4219`** (DeLong vs Base LLM p = 0.4641 `ns`)
-- **2021–2025 Phase II (`N = 119`):** Zero-Shot LLM `0.4429` vs. Mol+Clinical `0.6279` vs. **Murshid804 All 5 Scales `0.6458`** (PR-AUC `0.4538`) DeLong p = 0.02569 (`*`) | **LoRA Clinical-Kev Stack `0.6487`** (DeLong vs Base LLM p = 0.006076 `**`)
-- **2021–2025 Phase III (`N = 171`):** Zero-Shot LLM `0.6159` vs. Mol+Clinical `0.7001` vs. **Murshid804 All 5 Scales `0.7024`** (PR-AUC `0.7545`) DeLong p = 0.1174 (`ns`) | **LoRA Clinical-Kev Stack `0.7722`** (DeLong vs Base LLM p = 0.0003069 `***`)
+- **2021–2025 Phase I (`N = 32`):** Zero-Shot LLM `0.4844` vs. Mol+Clinical `0.4792` vs. **Murshid804 All 5 Scales `0.4062`** (PR-AUC `0.2349`)  | **LoRA Clinical-Kev Stack `0.4219`**
+- **2021–2025 Phase II (`N = 119`):** Zero-Shot LLM `0.4429` vs. Mol+Clinical `0.6279` vs. **Murshid804 All 5 Scales `0.6458`** (PR-AUC `0.4538`)  | **LoRA Clinical-Kev Stack `0.6487`**
+- **2021–2025 Phase III (`N = 171`):** Zero-Shot LLM `0.6159` vs. Mol+Clinical `0.7001` vs. **Murshid804 All 5 Scales `0.7024`** (PR-AUC `0.7545`)  | **LoRA Clinical-Kev Stack `0.7722`**
