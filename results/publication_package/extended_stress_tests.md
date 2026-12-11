@@ -20,6 +20,34 @@ Strict cross-phase pre-2014 reference universe: **1,488** unique SMILES, **532**
 - **Phase II:** Unseen Drugs (`n=119`): ROC **0.7892** / PR 0.8152 | Unseen Targets (`n=54`): ROC **0.7382** / PR 0.6889
 - **Phase III:** Unseen Drugs (`n=50`): ROC **0.7972** / PR 0.9178 | Unseen Targets (`n=23`): ROC **0.8692** / PR 0.8982
 
+### Within-Protocol Allocation (Randomized vs. Non-Randomized/Single-Arm)
+
+| Subgroup | N | Prev. | ROC-AUC | PR-AUC | Brier | Base LLM ROC | Delta ROC | DeLong p |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Randomized (RCT) | 2225 | 0.659 | **0.7973** | 0.8778 | 0.1709 | 0.6057 | +0.1915 | 1.53e-49 (`***`) |
+| Non-Randomized / Single-Arm | 958 | 0.530 | **0.7307** | 0.7659 | 0.2092 | 0.5860 | +0.1447 | 1e-10 (`***`) |
+
+### Within-Protocol Masking (Blinded vs. Open-Label)
+
+| Subgroup | N | Prev. | ROC-AUC | PR-AUC | Brier | Base LLM ROC | Delta ROC | DeLong p |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Blinded (Single–Quadruple) | 1739 | 0.673 | **0.7996** | 0.8881 | 0.1674 | 0.5961 | +0.2034 | 2.83e-41 (`***`) |
+| Open-Label | 1446 | 0.555 | **0.7516** | 0.7965 | 0.2006 | 0.5960 | +0.1557 | 1.69e-19 (`***`) |
+
+### Within-Protocol Control Arm
+
+| Subgroup | N | Prev. | ROC-AUC | PR-AUC | Brier | Base LLM ROC | Delta ROC | DeLong p |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Controlled Arm | 1911 | 0.658 | **0.8080** | 0.8872 | 0.1680 | 0.6150 | +0.1929 | 7.27e-44 (`***`) |
+| Uncontrolled / Single-Arm | 1277 | 0.563 | **0.7417** | 0.7907 | 0.2041 | 0.5847 | +0.1569 | 1.52e-17 (`***`) |
+
+### Within-Protocol Geography (Multinational vs. Single-Country)
+
+| Subgroup | N | Prev. | ROC-AUC | PR-AUC | Brier | Base LLM ROC | Delta ROC | DeLong p |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Single-Country (1 country) | 1905 | 0.591 | **0.7634** | 0.8239 | 0.1935 | 0.5905 | +0.1729 | 1.94e-33 (`***`) |
+| Multinational (>=2 countries) | 1088 | 0.658 | **0.8166** | 0.8873 | 0.1682 | 0.6046 | +0.2120 | 1.89e-25 (`***`) |
+
 ### Decision Curve Analysis (DCA — Net Benefit & Futile Trials Avoided per 100)
 
 | Phase | Threshold $p_t$ | Murshid804 NB | Base LLM NB | Advance-All NB | Gain vs. Best Default | Net Futile Avoided / 100 |

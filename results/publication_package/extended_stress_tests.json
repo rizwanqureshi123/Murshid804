@@ -2,7 +2,7 @@
   "strict_pre2014_counts": {
     "unique_seen_smiles": 1488,
     "unique_seen_uniprot_targets": 532,
-    "protocol_cache_loaded": false
+    "protocol_cache_loaded": true
   },
   "pooled_all_phases": {
     "drug_novelty": {
@@ -69,10 +69,134 @@
         "delong_sig": "ns"
       }
     },
-    "protocol_allocation": {},
-    "protocol_masking": {},
-    "protocol_control_arm": {},
-    "protocol_geography": {}
+    "protocol_allocation": {
+      "Randomized (RCT)": {
+        "n": 2225,
+        "positives": 1467,
+        "prevalence": 0.6593,
+        "roc_auc": 0.7973,
+        "pr_auc": 0.8778,
+        "npr_auc": 0.6414,
+        "f1_at_0_5": 0.8138,
+        "brier_score": 0.1709,
+        "ece": 0.0308,
+        "baseline_roc_auc": 0.6057,
+        "delta_roc_vs_baseline": 0.1915,
+        "delong_p_vs_baseline": 1.532e-49,
+        "delong_sig": "***"
+      },
+      "Non-Randomized / Single-Arm": {
+        "n": 958,
+        "positives": 508,
+        "prevalence": 0.5303,
+        "roc_auc": 0.7307,
+        "pr_auc": 0.7659,
+        "npr_auc": 0.5015,
+        "f1_at_0_5": 0.6934,
+        "brier_score": 0.2092,
+        "ece": 0.024,
+        "baseline_roc_auc": 0.586,
+        "delta_roc_vs_baseline": 0.1447,
+        "delong_p_vs_baseline": 1.004e-10,
+        "delong_sig": "***"
+      }
+    },
+    "protocol_masking": {
+      "Blinded (Single\u2013Quadruple)": {
+        "n": 1739,
+        "positives": 1171,
+        "prevalence": 0.6734,
+        "roc_auc": 0.7996,
+        "pr_auc": 0.8881,
+        "npr_auc": 0.6573,
+        "f1_at_0_5": 0.8244,
+        "brier_score": 0.1674,
+        "ece": 0.0325,
+        "baseline_roc_auc": 0.5961,
+        "delta_roc_vs_baseline": 0.2034,
+        "delong_p_vs_baseline": 2.833e-41,
+        "delong_sig": "***"
+      },
+      "Open-Label": {
+        "n": 1446,
+        "positives": 802,
+        "prevalence": 0.5546,
+        "roc_auc": 0.7516,
+        "pr_auc": 0.7965,
+        "npr_auc": 0.5431,
+        "f1_at_0_5": 0.7211,
+        "brier_score": 0.2006,
+        "ece": 0.0176,
+        "baseline_roc_auc": 0.596,
+        "delta_roc_vs_baseline": 0.1557,
+        "delong_p_vs_baseline": 1.686e-19,
+        "delong_sig": "***"
+      }
+    },
+    "protocol_control_arm": {
+      "Controlled Arm": {
+        "n": 1911,
+        "positives": 1257,
+        "prevalence": 0.6578,
+        "roc_auc": 0.808,
+        "pr_auc": 0.8872,
+        "npr_auc": 0.6703,
+        "f1_at_0_5": 0.8155,
+        "brier_score": 0.168,
+        "ece": 0.041,
+        "baseline_roc_auc": 0.615,
+        "delta_roc_vs_baseline": 0.1929,
+        "delong_p_vs_baseline": 7.271e-44,
+        "delong_sig": "***"
+      },
+      "Uncontrolled / Single-Arm": {
+        "n": 1277,
+        "positives": 719,
+        "prevalence": 0.563,
+        "roc_auc": 0.7417,
+        "pr_auc": 0.7907,
+        "npr_auc": 0.521,
+        "f1_at_0_5": 0.7272,
+        "brier_score": 0.2041,
+        "ece": 0.0271,
+        "baseline_roc_auc": 0.5847,
+        "delta_roc_vs_baseline": 0.1569,
+        "delong_p_vs_baseline": 1.516e-17,
+        "delong_sig": "***"
+      }
+    },
+    "protocol_geography": {
+      "Single-Country (1 country)": {
+        "n": 1905,
+        "positives": 1126,
+        "prevalence": 0.5911,
+        "roc_auc": 0.7634,
+        "pr_auc": 0.8239,
+        "npr_auc": 0.5694,
+        "f1_at_0_5": 0.7447,
+        "brier_score": 0.1935,
+        "ece": 0.0239,
+        "baseline_roc_auc": 0.5905,
+        "delta_roc_vs_baseline": 0.1729,
+        "delong_p_vs_baseline": 1.941e-33,
+        "delong_sig": "***"
+      },
+      "Multinational (>=2 countries)": {
+        "n": 1088,
+        "positives": 716,
+        "prevalence": 0.6581,
+        "roc_auc": 0.8166,
+        "pr_auc": 0.8873,
+        "npr_auc": 0.6704,
+        "f1_at_0_5": 0.8317,
+        "brier_score": 0.1682,
+        "ece": 0.063,
+        "baseline_roc_auc": 0.6046,
+        "delta_roc_vs_baseline": 0.212,
+        "delong_p_vs_baseline": 1.891e-25,
+        "delong_sig": "***"
+      }
+    }
   },
   "by_phase": {
     "phase_I": {
@@ -140,10 +264,134 @@
           "delong_sig": "ns"
         }
       },
-      "protocol_allocation": {},
-      "protocol_masking": {},
-      "protocol_control_arm": {},
-      "protocol_geography": {}
+      "protocol_allocation": {
+        "Non-Randomized / Single-Arm": {
+          "n": 324,
+          "positives": 155,
+          "prevalence": 0.4784,
+          "roc_auc": 0.6541,
+          "pr_auc": 0.6107,
+          "npr_auc": 0.2536,
+          "f1_at_0_5": 0.6239,
+          "brier_score": 0.2367,
+          "ece": 0.0712,
+          "baseline_roc_auc": 0.5713,
+          "delta_roc_vs_baseline": 0.0828,
+          "delong_p_vs_baseline": 0.03543,
+          "delong_sig": "*"
+        },
+        "Randomized (RCT)": {
+          "n": 257,
+          "positives": 168,
+          "prevalence": 0.6537,
+          "roc_auc": 0.7208,
+          "pr_auc": 0.8116,
+          "npr_auc": 0.456,
+          "f1_at_0_5": 0.7914,
+          "brier_score": 0.1954,
+          "ece": 0.0569,
+          "baseline_roc_auc": 0.5654,
+          "delta_roc_vs_baseline": 0.1554,
+          "delong_p_vs_baseline": 7.999e-05,
+          "delong_sig": "***"
+        }
+      },
+      "protocol_masking": {
+        "Open-Label": {
+          "n": 381,
+          "positives": 188,
+          "prevalence": 0.4934,
+          "roc_auc": 0.6794,
+          "pr_auc": 0.6511,
+          "npr_auc": 0.3111,
+          "f1_at_0_5": 0.649,
+          "brier_score": 0.2293,
+          "ece": 0.066,
+          "baseline_roc_auc": 0.5552,
+          "delta_roc_vs_baseline": 0.1242,
+          "delong_p_vs_baseline": 0.0006009,
+          "delong_sig": "***"
+        },
+        "Blinded (Single\u2013Quadruple)": {
+          "n": 203,
+          "positives": 136,
+          "prevalence": 0.67,
+          "roc_auc": 0.6906,
+          "pr_auc": 0.8111,
+          "npr_auc": 0.4277,
+          "f1_at_0_5": 0.7961,
+          "brier_score": 0.1976,
+          "ece": 0.0409,
+          "baseline_roc_auc": 0.5735,
+          "delta_roc_vs_baseline": 0.1171,
+          "delong_p_vs_baseline": 0.0097,
+          "delong_sig": "**"
+        }
+      },
+      "protocol_control_arm": {
+        "Uncontrolled / Single-Arm": {
+          "n": 396,
+          "positives": 202,
+          "prevalence": 0.5101,
+          "roc_auc": 0.6577,
+          "pr_auc": 0.6323,
+          "npr_auc": 0.2495,
+          "f1_at_0_5": 0.6563,
+          "brier_score": 0.2336,
+          "ece": 0.056,
+          "baseline_roc_auc": 0.556,
+          "delta_roc_vs_baseline": 0.1017,
+          "delong_p_vs_baseline": 0.003425,
+          "delong_sig": "**"
+        },
+        "Controlled Arm": {
+          "n": 188,
+          "positives": 122,
+          "prevalence": 0.6489,
+          "roc_auc": 0.7689,
+          "pr_auc": 0.8497,
+          "npr_auc": 0.5718,
+          "f1_at_0_5": 0.8015,
+          "brier_score": 0.1859,
+          "ece": 0.0786,
+          "baseline_roc_auc": 0.5993,
+          "delta_roc_vs_baseline": 0.1696,
+          "delong_p_vs_baseline": 0.0003168,
+          "delong_sig": "***"
+        }
+      },
+      "protocol_geography": {
+        "Single-Country (1 country)": {
+          "n": 462,
+          "positives": 253,
+          "prevalence": 0.5476,
+          "roc_auc": 0.7106,
+          "pr_auc": 0.7325,
+          "npr_auc": 0.4087,
+          "f1_at_0_5": 0.7083,
+          "brier_score": 0.2156,
+          "ece": 0.0406,
+          "baseline_roc_auc": 0.538,
+          "delta_roc_vs_baseline": 0.1727,
+          "delong_p_vs_baseline": 5.334e-08,
+          "delong_sig": "***"
+        },
+        "Multinational (>=2 countries)": {
+          "n": 90,
+          "positives": 58,
+          "prevalence": 0.6444,
+          "roc_auc": 0.6789,
+          "pr_auc": 0.7867,
+          "npr_auc": 0.4,
+          "f1_at_0_5": 0.7692,
+          "brier_score": 0.2176,
+          "ece": 0.0903,
+          "baseline_roc_auc": 0.6633,
+          "delta_roc_vs_baseline": 0.0156,
+          "delong_p_vs_baseline": 0.8383,
+          "delong_sig": "ns"
+        }
+      }
     },
     "phase_II": {
       "drug_novelty": {
@@ -210,10 +458,134 @@
           "delong_sig": "ns"
         }
       },
-      "protocol_allocation": {},
-      "protocol_masking": {},
-      "protocol_control_arm": {},
-      "protocol_geography": {}
+      "protocol_allocation": {
+        "Randomized (RCT)": {
+          "n": 1009,
+          "positives": 592,
+          "prevalence": 0.5867,
+          "roc_auc": 0.7613,
+          "pr_auc": 0.8166,
+          "npr_auc": 0.5561,
+          "f1_at_0_5": 0.748,
+          "brier_score": 0.1948,
+          "ece": 0.0285,
+          "baseline_roc_auc": 0.5905,
+          "delta_roc_vs_baseline": 0.1708,
+          "delong_p_vs_baseline": 2.32e-18,
+          "delong_sig": "***"
+        },
+        "Non-Randomized / Single-Arm": {
+          "n": 540,
+          "positives": 275,
+          "prevalence": 0.5093,
+          "roc_auc": 0.7311,
+          "pr_auc": 0.7439,
+          "npr_auc": 0.4782,
+          "f1_at_0_5": 0.6667,
+          "brier_score": 0.21,
+          "ece": 0.026,
+          "baseline_roc_auc": 0.5804,
+          "delta_roc_vs_baseline": 0.1507,
+          "delong_p_vs_baseline": 7.702e-07,
+          "delong_sig": "***"
+        }
+      },
+      "protocol_masking": {
+        "Blinded (Single\u2013Quadruple)": {
+          "n": 797,
+          "positives": 479,
+          "prevalence": 0.601,
+          "roc_auc": 0.7678,
+          "pr_auc": 0.8261,
+          "npr_auc": 0.5641,
+          "f1_at_0_5": 0.7694,
+          "brier_score": 0.1909,
+          "ece": 0.0356,
+          "baseline_roc_auc": 0.5893,
+          "delta_roc_vs_baseline": 0.1786,
+          "delong_p_vs_baseline": 9.462e-16,
+          "delong_sig": "***"
+        },
+        "Open-Label": {
+          "n": 751,
+          "positives": 385,
+          "prevalence": 0.5126,
+          "roc_auc": 0.73,
+          "pr_auc": 0.7505,
+          "npr_auc": 0.488,
+          "f1_at_0_5": 0.6584,
+          "brier_score": 0.21,
+          "ece": 0.0244,
+          "baseline_roc_auc": 0.5804,
+          "delta_roc_vs_baseline": 0.1496,
+          "delong_p_vs_baseline": 4.698e-09,
+          "delong_sig": "***"
+        }
+      },
+      "protocol_control_arm": {
+        "Controlled Arm": {
+          "n": 872,
+          "positives": 513,
+          "prevalence": 0.5883,
+          "roc_auc": 0.7707,
+          "pr_auc": 0.8371,
+          "npr_auc": 0.6043,
+          "f1_at_0_5": 0.7526,
+          "brier_score": 0.1916,
+          "ece": 0.0437,
+          "baseline_roc_auc": 0.5973,
+          "delta_roc_vs_baseline": 0.1734,
+          "delong_p_vs_baseline": 7.266e-17,
+          "delong_sig": "***"
+        },
+        "Uncontrolled / Single-Arm": {
+          "n": 679,
+          "positives": 354,
+          "prevalence": 0.5214,
+          "roc_auc": 0.73,
+          "pr_auc": 0.7436,
+          "npr_auc": 0.4644,
+          "f1_at_0_5": 0.6792,
+          "brier_score": 0.2111,
+          "ece": 0.0309,
+          "baseline_roc_auc": 0.5753,
+          "delta_roc_vs_baseline": 0.1546,
+          "delong_p_vs_baseline": 4.139e-09,
+          "delong_sig": "***"
+        }
+      },
+      "protocol_geography": {
+        "Single-Country (1 country)": {
+          "n": 1050,
+          "positives": 581,
+          "prevalence": 0.5533,
+          "roc_auc": 0.7517,
+          "pr_auc": 0.7881,
+          "npr_auc": 0.5256,
+          "f1_at_0_5": 0.6997,
+          "brier_score": 0.2018,
+          "ece": 0.0365,
+          "baseline_roc_auc": 0.5966,
+          "delta_roc_vs_baseline": 0.155,
+          "delong_p_vs_baseline": 4.46e-15,
+          "delong_sig": "***"
+        },
+        "Multinational (>=2 countries)": {
+          "n": 429,
+          "positives": 243,
+          "prevalence": 0.5664,
+          "roc_auc": 0.7737,
+          "pr_auc": 0.823,
+          "npr_auc": 0.5917,
+          "f1_at_0_5": 0.7645,
+          "brier_score": 0.1996,
+          "ece": 0.0965,
+          "baseline_roc_auc": 0.5597,
+          "delta_roc_vs_baseline": 0.214,
+          "delong_p_vs_baseline": 2.036e-10,
+          "delong_sig": "***"
+        }
+      }
     },
     "phase_III": {
       "drug_novelty": {
@@ -280,10 +652,134 @@
           "delong_sig": "ns"
         }
       },
-      "protocol_allocation": {},
-      "protocol_masking": {},
-      "protocol_control_arm": {},
-      "protocol_geography": {}
+      "protocol_allocation": {
+        "Randomized (RCT)": {
+          "n": 959,
+          "positives": 707,
+          "prevalence": 0.7372,
+          "roc_auc": 0.8294,
+          "pr_auc": 0.9212,
+          "npr_auc": 0.7002,
+          "f1_at_0_5": 0.8738,
+          "brier_score": 0.1391,
+          "ece": 0.0375,
+          "baseline_roc_auc": 0.6162,
+          "delta_roc_vs_baseline": 0.2132,
+          "delong_p_vs_baseline": 1.368e-25,
+          "delong_sig": "***"
+        },
+        "Non-Randomized / Single-Arm": {
+          "n": 94,
+          "positives": 78,
+          "prevalence": 0.8298,
+          "roc_auc": 0.8245,
+          "pr_auc": 0.9554,
+          "npr_auc": 0.738,
+          "f1_at_0_5": 0.9212,
+          "brier_score": 0.1099,
+          "ece": 0.0516,
+          "baseline_roc_auc": 0.5962,
+          "delta_roc_vs_baseline": 0.2284,
+          "delong_p_vs_baseline": 0.009148,
+          "delong_sig": "**"
+        }
+      },
+      "protocol_masking": {
+        "Blinded (Single\u2013Quadruple)": {
+          "n": 739,
+          "positives": 556,
+          "prevalence": 0.7524,
+          "roc_auc": 0.8363,
+          "pr_auc": 0.934,
+          "npr_auc": 0.7334,
+          "f1_at_0_5": 0.8799,
+          "brier_score": 0.1337,
+          "ece": 0.0401,
+          "baseline_roc_auc": 0.5928,
+          "delta_roc_vs_baseline": 0.2435,
+          "delong_p_vs_baseline": 1.779e-23,
+          "delong_sig": "***"
+        },
+        "Open-Label": {
+          "n": 314,
+          "positives": 229,
+          "prevalence": 0.7293,
+          "roc_auc": 0.8167,
+          "pr_auc": 0.9078,
+          "npr_auc": 0.6594,
+          "f1_at_0_5": 0.8753,
+          "brier_score": 0.1432,
+          "ece": 0.0408,
+          "baseline_roc_auc": 0.6519,
+          "delta_roc_vs_baseline": 0.1648,
+          "delong_p_vs_baseline": 2.803e-07,
+          "delong_sig": "***"
+        }
+      },
+      "protocol_control_arm": {
+        "Controlled Arm": {
+          "n": 851,
+          "positives": 622,
+          "prevalence": 0.7309,
+          "roc_auc": 0.8339,
+          "pr_auc": 0.9222,
+          "npr_auc": 0.711,
+          "f1_at_0_5": 0.8692,
+          "brier_score": 0.1397,
+          "ece": 0.0456,
+          "baseline_roc_auc": 0.6211,
+          "delta_roc_vs_baseline": 0.2128,
+          "delong_p_vs_baseline": 4.015e-23,
+          "delong_sig": "***"
+        },
+        "Uncontrolled / Single-Arm": {
+          "n": 202,
+          "positives": 163,
+          "prevalence": 0.8069,
+          "roc_auc": 0.8079,
+          "pr_auc": 0.9382,
+          "npr_auc": 0.6799,
+          "f1_at_0_5": 0.9138,
+          "brier_score": 0.123,
+          "ece": 0.0666,
+          "baseline_roc_auc": 0.565,
+          "delta_roc_vs_baseline": 0.243,
+          "delong_p_vs_baseline": 1.208e-05,
+          "delong_sig": "***"
+        }
+      },
+      "protocol_geography": {
+        "Multinational (>=2 countries)": {
+          "n": 569,
+          "positives": 415,
+          "prevalence": 0.7293,
+          "roc_auc": 0.8407,
+          "pr_auc": 0.9201,
+          "npr_auc": 0.7048,
+          "f1_at_0_5": 0.8823,
+          "brier_score": 0.1368,
+          "ece": 0.0542,
+          "baseline_roc_auc": 0.6166,
+          "delta_roc_vs_baseline": 0.2241,
+          "delong_p_vs_baseline": 5.83e-15,
+          "delong_sig": "***"
+        },
+        "Single-Country (1 country)": {
+          "n": 393,
+          "positives": 292,
+          "prevalence": 0.743,
+          "roc_auc": 0.8163,
+          "pr_auc": 0.9193,
+          "npr_auc": 0.6858,
+          "f1_at_0_5": 0.862,
+          "brier_score": 0.145,
+          "ece": 0.0513,
+          "baseline_roc_auc": 0.5939,
+          "delta_roc_vs_baseline": 0.2223,
+          "delong_p_vs_baseline": 1.241e-13,
+          "delong_sig": "***"
+        }
+      }
     }
   },
   "decision_curve_analysis": {
