@@ -1,0 +1,31 @@
+% Auto-generated Oncology Subgroup Audit Table (scripts/run_deep_subgroup_audit.py)
+\begin{table}[t]
+\centering
+\caption{\textbf{Oncology deep-dive subgroup performance (pooled held-out TOP Phases I--III, $N = 1{,}153$ cancer trials).} Exact paired DeLong tests compare Murshid804 + LoRA \texttt{Clinical-Kev-4B} against base zero-shot \texttt{Kev-4B}.}
+\label{tab:oncology}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Oncology Subgroup & $N$ & Prev. & ROC-AUC & PR-AUC & $\Delta$ROC vs.\ Base LLM & DeLong $p$ \\
+\midrule
+Solid Tumor & 845 & 0.482 & 0.7006 & 0.6918 & +0.1190 & 3.46e-07 (***) \\
+Hematologic & 308 & 0.461 & 0.7413 & 0.7174 & +0.1374 & 0.000426 (***) \\
+\midrule
+GI / Hepatobiliary / Pancreatic & 357 & 0.457 & 0.6551 & 0.5981 & +0.0644 & 0.0904 (ns) \\
+Hematologic (Leukemia/Lymphoma/Myeloma) & 308 & 0.461 & 0.7413 & 0.7174 & +0.1374 & 0.000426 (***) \\
+Lung / Thoracic & 172 & 0.442 & 0.7166 & 0.6972 & +0.1730 & 0.00105 (**) \\
+Breast & 131 & 0.565 & 0.7724 & 0.8200 & +0.1950 & 0.000589 (***) \\
+Genitourinary (Prostate/Renal/Bladder) & 68 & 0.456 & 0.8361 & 0.8375 & +0.0959 & 0.115 (ns) \\
+Melanoma / Skin & 60 & 0.417 & 0.5657 & 0.4916 & +0.0206 & 0.79 (ns) \\
+Other / Pan-Solid Tumors & 37 & 0.676 & 0.7000 & 0.8589 & +0.1133 & 0.379 (ns) \\
+\midrule
+Combination ($\ge$2 drugs) & 766 & 0.492 & 0.7151 & 0.7153 & +0.1514 & 6.6e-10 (***) \\
+Monotherapy (1 drug) & 387 & 0.444 & 0.6819 & 0.6375 & +0.0595 & 0.0769 (ns) \\
+\midrule
+Academic / NIH / Network & 639 & 0.410 & 0.6650 & 0.5631 & +0.0979 & 0.000341 (***) \\
+Industry Sponsor & 440 & 0.571 & 0.7435 & 0.7886 & +0.1612 & 9.24e-07 (***) \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

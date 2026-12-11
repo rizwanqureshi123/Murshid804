@@ -1,0 +1,595 @@
+{
+  "Protein-HINT": {
+    "phase": "II",
+    "trials": 1654,
+    "positive_prevalence": 0.5550181378476421,
+    "threshold": 0.5,
+    "bootstrap_samples": 1000,
+    "seed": 20260802,
+    "metrics": {
+      "pr_auc": 0.7277517617818363,
+      "roc_auc": 0.6846775243913991,
+      "f1_at_0_5": 0.658953168044077,
+      "precision_at_0_5": 0.6666666666666666,
+      "recall_at_0_5": 0.6514161220043573,
+      "accuracy_at_0_5": 0.6257557436517533,
+      "brier_score": 0.2224237945649214,
+      "ece": 0.04136395042321643
+    },
+    "confidence_intervals": {
+      "pr_auc": {
+        "lower_95": 0.6975720037453024,
+        "upper_95": 0.7571355362106764
+      },
+      "roc_auc": {
+        "lower_95": 0.6585226845981541,
+        "upper_95": 0.7096424123821383
+      },
+      "f1_at_0_5": {
+        "lower_95": 0.6340921710161022,
+        "upper_95": 0.6826347305389222
+      },
+      "precision_at_0_5": {
+        "lower_95": 0.6349557522123894,
+        "upper_95": 0.6954087346024636
+      },
+      "recall_at_0_5": {
+        "lower_95": 0.6218302094818081,
+        "upper_95": 0.6833144154370034
+      },
+      "accuracy_at_0_5": {
+        "lower_95": 0.6027811366384522,
+        "upper_95": 0.6493349455864571
+      },
+      "brier_score": {
+        "lower_95": 0.2162578973015024,
+        "upper_95": 0.22894974269526058
+      },
+      "ece": {
+        "lower_95": 0.025626990931076184,
+        "upper_95": 0.06530326723095527
+      }
+    },
+    "baselines": {
+      "positive_prevalence": 0.5550181378476421,
+      "constant_probability_pr_auc": 0.5550181378476421,
+      "constant_probability_roc_auc": 0.5,
+      "constant_probability_brier_score": 0.24697300450777784,
+      "all_positive_f1": 0.7138413685847589
+    }
+  },
+  "Jev Zero-Shot": {
+    "phase": "II",
+    "trials": 1654,
+    "positive_prevalence": 0.5550181378476421,
+    "threshold": 0.5,
+    "bootstrap_samples": 1000,
+    "seed": 20260802,
+    "metrics": {
+      "pr_auc": 0.6203321540055142,
+      "roc_auc": 0.5861306479113384,
+      "f1_at_0_5": 0.7192000000000001,
+      "precision_at_0_5": 0.56826801517067,
+      "recall_at_0_5": 0.9793028322440087,
+      "accuracy_at_0_5": 0.5755743651753326,
+      "brier_score": 0.270526817980653,
+      "ece": 0.17191064087061667
+    },
+    "confidence_intervals": {
+      "pr_auc": {
+        "lower_95": 0.5855361104245349,
+        "upper_95": 0.6520411249644658
+      },
+      "roc_auc": {
+        "lower_95": 0.5594143628815398,
+        "upper_95": 0.6125444489811068
+      },
+      "f1_at_0_5": {
+        "lower_95": 0.6988543371522093,
+        "upper_95": 0.7386185243328101
+      },
+      "precision_at_0_5": {
+        "lower_95": 0.5432020330368488,
+        "upper_95": 0.5925221799746515
+      },
+      "recall_at_0_5": {
+        "lower_95": 0.9691629955947136,
+        "upper_95": 0.9880304678998912
+      },
+      "accuracy_at_0_5": {
+        "lower_95": 0.5519951632406288,
+        "upper_95": 0.599758162031439
+      },
+      "brier_score": {
+        "lower_95": 0.25908045298065296,
+        "upper_95": 0.28243926821039905
+      },
+      "ece": {
+        "lower_95": 0.15022484885126966,
+        "upper_95": 0.1964281136638452
+      }
+    },
+    "baselines": {
+      "positive_prevalence": 0.5550181378476421,
+      "constant_probability_pr_auc": 0.5550181378476421,
+      "constant_probability_roc_auc": 0.5,
+      "constant_probability_brier_score": 0.24697300450777784,
+      "all_positive_f1": 0.7138413685847589
+    },
+    "triage_curve": [
+      {
+        "confidence_threshold": 0.0,
+        "coverage": 1.0,
+        "auto_decided_trials": 1654,
+        "deferred_trials": 0,
+        "accuracy": 0.5756,
+        "f1": 0.7192,
+        "brier_score": 0.2705
+      },
+      {
+        "confidence_threshold": 0.2,
+        "coverage": 0.5139,
+        "auto_decided_trials": 850,
+        "deferred_trials": 804,
+        "accuracy": 0.5847,
+        "f1": 0.7214,
+        "brier_score": 0.2672
+      },
+      {
+        "confidence_threshold": 0.4,
+        "coverage": 0.0109,
+        "auto_decided_trials": 18,
+        "deferred_trials": 1636,
+        "accuracy": 0.3333,
+        "f1": 0.4545,
+        "brier_score": 0.3972
+      },
+      {
+        "confidence_threshold": 0.6,
+        "coverage": 0.0,
+        "auto_decided_trials": 0,
+        "deferred_trials": 1654,
+        "accuracy": null,
+        "f1": null,
+        "brier_score": null
+      },
+      {
+        "confidence_threshold": 0.8,
+        "coverage": 0.0,
+        "auto_decided_trials": 0,
+        "deferred_trials": 1654,
+        "accuracy": null,
+        "f1": null,
+        "brier_score": null
+      }
+    ]
+  },
+  "Jev Hybrid Direct": {
+    "phase": "II",
+    "trials": 1654,
+    "positive_prevalence": 0.5550181378476421,
+    "threshold": 0.5,
+    "bootstrap_samples": 1000,
+    "seed": 20260802,
+    "metrics": {
+      "pr_auc": 0.6640829947426201,
+      "roc_auc": 0.6245944633892204,
+      "f1_at_0_5": 0.7159183673469388,
+      "precision_at_0_5": 0.5724543080939948,
+      "recall_at_0_5": 0.9553376906318083,
+      "accuracy_at_0_5": 0.5792019347037485,
+      "brier_score": 0.25002408811366383,
+      "ece": 0.12000628778718259
+    },
+    "confidence_intervals": {
+      "pr_auc": {
+        "lower_95": 0.6295879538074705,
+        "upper_95": 0.6962714295813698
+      },
+      "roc_auc": {
+        "lower_95": 0.5979695250753566,
+        "upper_95": 0.6504879018014836
+      },
+      "f1_at_0_5": {
+        "lower_95": 0.6956878850102669,
+        "upper_95": 0.7354941976790715
+      },
+      "precision_at_0_5": {
+        "lower_95": 0.547945205479452,
+        "upper_95": 0.5960912052117264
+      },
+      "recall_at_0_5": {
+        "lower_95": 0.9408482142857143,
+        "upper_95": 0.9685466377440347
+      },
+      "accuracy_at_0_5": {
+        "lower_95": 0.5556227327690447,
+        "upper_95": 0.6027811366384522
+      },
+      "brier_score": {
+        "lower_95": 0.240969372859734,
+        "upper_95": 0.2591125111064087
+      },
+      "ece": {
+        "lower_95": 0.09843935912938334,
+        "upper_95": 0.1442414147521161
+      }
+    },
+    "baselines": {
+      "positive_prevalence": 0.5550181378476421,
+      "constant_probability_pr_auc": 0.5550181378476421,
+      "constant_probability_roc_auc": 0.5,
+      "constant_probability_brier_score": 0.24697300450777784,
+      "all_positive_f1": 0.7138413685847589
+    },
+    "triage_curve": [
+      {
+        "confidence_threshold": 0.0,
+        "coverage": 1.0,
+        "auto_decided_trials": 1654,
+        "deferred_trials": 0,
+        "accuracy": 0.5792,
+        "f1": 0.7159,
+        "brier_score": 0.25
+      },
+      {
+        "confidence_threshold": 0.2,
+        "coverage": 0.9698,
+        "auto_decided_trials": 1604,
+        "deferred_trials": 50,
+        "accuracy": 0.5704,
+        "f1": 0.7077,
+        "brier_score": 0.254
+      },
+      {
+        "confidence_threshold": 0.4,
+        "coverage": 0.7618,
+        "auto_decided_trials": 1260,
+        "deferred_trials": 394,
+        "accuracy": 0.5603,
+        "f1": 0.6973,
+        "brier_score": 0.2535
+      },
+      {
+        "confidence_threshold": 0.6,
+        "coverage": 0.2267,
+        "auto_decided_trials": 375,
+        "deferred_trials": 1279,
+        "accuracy": 0.5253,
+        "f1": 0.6821,
+        "brier_score": 0.268
+      },
+      {
+        "confidence_threshold": 0.8,
+        "coverage": 0.0,
+        "auto_decided_trials": 0,
+        "deferred_trials": 1654,
+        "accuracy": null,
+        "f1": null,
+        "brier_score": null
+      }
+    ]
+  },
+  "Jev/Kev Hybrid (Platt-Calibrated)": {
+    "phase": "II",
+    "trials": 1654,
+    "positive_prevalence": 0.5550181378476421,
+    "threshold": 0.5,
+    "bootstrap_samples": 1000,
+    "seed": 20260802,
+    "metrics": {
+      "pr_auc": 0.6640829947426201,
+      "roc_auc": 0.6245944633892204,
+      "f1_at_0_5": 0.5170797052913596,
+      "precision_at_0_5": 0.671304347826087,
+      "recall_at_0_5": 0.420479302832244,
+      "accuracy_at_0_5": 0.5640870616686819,
+      "brier_score": 0.2455924144115007,
+      "ece": 0.08187472771447962
+    },
+    "confidence_intervals": {
+      "pr_auc": {
+        "lower_95": 0.6295879538074705,
+        "upper_95": 0.6962714295813698
+      },
+      "roc_auc": {
+        "lower_95": 0.5979695250753566,
+        "upper_95": 0.6504879018014836
+      },
+      "f1_at_0_5": {
+        "lower_95": 0.486815415821501,
+        "upper_95": 0.5468852459016393
+      },
+      "precision_at_0_5": {
+        "lower_95": 0.6312178387650086,
+        "upper_95": 0.7061068702290076
+      },
+      "recall_at_0_5": {
+        "lower_95": 0.38870792616720956,
+        "upper_95": 0.4515778019586507
+      },
+      "accuracy_at_0_5": {
+        "lower_95": 0.5405078597339782,
+        "upper_95": 0.5882708585247884
+      },
+      "brier_score": {
+        "lower_95": 0.24322943233653183,
+        "upper_95": 0.2478811070825217
+      },
+      "ece": {
+        "lower_95": 0.06006453380521684,
+        "upper_95": 0.10555691678701137
+      }
+    },
+    "baselines": {
+      "positive_prevalence": 0.5550181378476421,
+      "constant_probability_pr_auc": 0.5550181378476421,
+      "constant_probability_roc_auc": 0.5,
+      "constant_probability_brier_score": 0.24697300450777784,
+      "all_positive_f1": 0.7138413685847589
+    },
+    "triage_curve": [
+      {
+        "confidence_threshold": 0.0,
+        "coverage": 1.0,
+        "auto_decided_trials": 1654,
+        "deferred_trials": 0,
+        "accuracy": 0.5641,
+        "f1": 0.5171,
+        "brier_score": 0.2456
+      },
+      {
+        "confidence_threshold": 0.2,
+        "coverage": 0.0647,
+        "auto_decided_trials": 107,
+        "deferred_trials": 1547,
+        "accuracy": 0.6636,
+        "f1": 0.0,
+        "brier_score": 0.224
+      },
+      {
+        "confidence_threshold": 0.4,
+        "coverage": 0.0012,
+        "auto_decided_trials": 2,
+        "deferred_trials": 1652,
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "brier_score": 0.0838
+      },
+      {
+        "confidence_threshold": 0.6,
+        "coverage": 0.0,
+        "auto_decided_trials": 0,
+        "deferred_trials": 1654,
+        "accuracy": null,
+        "f1": null,
+        "brier_score": null
+      },
+      {
+        "confidence_threshold": 0.8,
+        "coverage": 0.0,
+        "auto_decided_trials": 0,
+        "deferred_trials": 1654,
+        "accuracy": null,
+        "f1": null,
+        "brier_score": null
+      }
+    ]
+  },
+  "Murshid804 + Calibrated Kev Fusion": {
+    "phase": "II",
+    "trials": 1654,
+    "positive_prevalence": 0.5550181378476421,
+    "threshold": 0.5,
+    "bootstrap_samples": 1000,
+    "seed": 20260802,
+    "metrics": {
+      "pr_auc": 0.7277517617818363,
+      "roc_auc": 0.6846775243913991,
+      "f1_at_0_5": 0.658953168044077,
+      "precision_at_0_5": 0.6666666666666666,
+      "recall_at_0_5": 0.6514161220043573,
+      "accuracy_at_0_5": 0.6257557436517533,
+      "brier_score": 0.2224237945649214,
+      "ece": 0.04136395042321643
+    },
+    "confidence_intervals": {
+      "pr_auc": {
+        "lower_95": 0.6975720037453024,
+        "upper_95": 0.7571355362106764
+      },
+      "roc_auc": {
+        "lower_95": 0.6585226845981541,
+        "upper_95": 0.7096424123821383
+      },
+      "f1_at_0_5": {
+        "lower_95": 0.6340921710161022,
+        "upper_95": 0.6826347305389222
+      },
+      "precision_at_0_5": {
+        "lower_95": 0.6349557522123894,
+        "upper_95": 0.6954087346024636
+      },
+      "recall_at_0_5": {
+        "lower_95": 0.6218302094818081,
+        "upper_95": 0.6833144154370034
+      },
+      "accuracy_at_0_5": {
+        "lower_95": 0.6027811366384522,
+        "upper_95": 0.6493349455864571
+      },
+      "brier_score": {
+        "lower_95": 0.2162578973015024,
+        "upper_95": 0.22894974269526058
+      },
+      "ece": {
+        "lower_95": 0.025626990931076184,
+        "upper_95": 0.06530326723095527
+      }
+    },
+    "baselines": {
+      "positive_prevalence": 0.5550181378476421,
+      "constant_probability_pr_auc": 0.5550181378476421,
+      "constant_probability_roc_auc": 0.5,
+      "constant_probability_brier_score": 0.24697300450777784,
+      "all_positive_f1": 0.7138413685847589
+    },
+    "triage_curve": [
+      {
+        "confidence_threshold": 0.0,
+        "coverage": 1.0,
+        "auto_decided_trials": 1654,
+        "deferred_trials": 0,
+        "accuracy": 0.6258,
+        "f1": 0.659,
+        "brier_score": 0.2224
+      },
+      {
+        "confidence_threshold": 0.2,
+        "coverage": 0.5532,
+        "auto_decided_trials": 915,
+        "deferred_trials": 739,
+        "accuracy": 0.7016,
+        "f1": 0.7378,
+        "brier_score": 0.202
+      },
+      {
+        "confidence_threshold": 0.4,
+        "coverage": 0.2177,
+        "auto_decided_trials": 360,
+        "deferred_trials": 1294,
+        "accuracy": 0.8028,
+        "f1": 0.8368,
+        "brier_score": 0.1576
+      },
+      {
+        "confidence_threshold": 0.6,
+        "coverage": 0.0284,
+        "auto_decided_trials": 47,
+        "deferred_trials": 1607,
+        "accuracy": 0.8723,
+        "f1": 0.9167,
+        "brier_score": 0.1119
+      },
+      {
+        "confidence_threshold": 0.8,
+        "coverage": 0.0,
+        "auto_decided_trials": 0,
+        "deferred_trials": 1654,
+        "accuracy": null,
+        "f1": null,
+        "brier_score": null
+      }
+    ],
+    "fusion_weight_protein_hint": 1.0,
+    "fusion_weight_jev": 0.0,
+    "validation_objective": "brier",
+    "validation_objective_score": 0.199179
+  },
+  "Murshid804 + 5-Scale Kev Stack": {
+    "phase": "II",
+    "trials": 1654,
+    "positive_prevalence": 0.5550181378476421,
+    "threshold": 0.5,
+    "bootstrap_samples": 1000,
+    "seed": 20260802,
+    "metrics": {
+      "pr_auc": 0.7297185336466192,
+      "roc_auc": 0.6845013971772284,
+      "f1_at_0_5": 0.6529705719044975,
+      "precision_at_0_5": 0.665911664779162,
+      "recall_at_0_5": 0.6405228758169934,
+      "accuracy_at_0_5": 0.6221281741233373,
+      "brier_score": 0.22360269222219425,
+      "ece": 0.05122102979785238
+    },
+    "confidence_intervals": {
+      "pr_auc": {
+        "lower_95": 0.6984642441020643,
+        "upper_95": 0.7600453662417722
+      },
+      "roc_auc": {
+        "lower_95": 0.6572701915365381,
+        "upper_95": 0.7088509397230056
+      },
+      "f1_at_0_5": {
+        "lower_95": 0.6259977194982896,
+        "upper_95": 0.6769061985737794
+      },
+      "precision_at_0_5": {
+        "lower_95": 0.6351039260969977,
+        "upper_95": 0.6958997722095672
+      },
+      "recall_at_0_5": {
+        "lower_95": 0.6063249727371864,
+        "upper_95": 0.6711409395973155
+      },
+      "accuracy_at_0_5": {
+        "lower_95": 0.5991535671100363,
+        "upper_95": 0.6444981862152358
+      },
+      "brier_score": {
+        "lower_95": 0.21601309662761853,
+        "upper_95": 0.23149746284711628
+      },
+      "ece": {
+        "lower_95": 0.0362993424024745,
+        "upper_95": 0.07615669941096868
+      }
+    },
+    "baselines": {
+      "positive_prevalence": 0.5550181378476421,
+      "constant_probability_pr_auc": 0.5550181378476421,
+      "constant_probability_roc_auc": 0.5,
+      "constant_probability_brier_score": 0.24697300450777784,
+      "all_positive_f1": 0.7138413685847589
+    },
+    "triage_curve": [
+      {
+        "confidence_threshold": 0.0,
+        "coverage": 1.0,
+        "auto_decided_trials": 1654,
+        "deferred_trials": 0,
+        "accuracy": 0.6221,
+        "f1": 0.653,
+        "brier_score": 0.2236
+      },
+      {
+        "confidence_threshold": 0.2,
+        "coverage": 0.6602,
+        "auto_decided_trials": 1092,
+        "deferred_trials": 562,
+        "accuracy": 0.6804,
+        "f1": 0.7118,
+        "brier_score": 0.2094
+      },
+      {
+        "confidence_threshold": 0.4,
+        "coverage": 0.3422,
+        "auto_decided_trials": 566,
+        "deferred_trials": 1088,
+        "accuracy": 0.7668,
+        "f1": 0.7937,
+        "brier_score": 0.1744
+      },
+      {
+        "confidence_threshold": 0.6,
+        "coverage": 0.1016,
+        "auto_decided_trials": 168,
+        "deferred_trials": 1486,
+        "accuracy": 0.8095,
+        "f1": 0.871,
+        "brier_score": 0.152
+      },
+      {
+        "confidence_threshold": 0.8,
+        "coverage": 0.0012,
+        "auto_decided_trials": 2,
+        "deferred_trials": 1652,
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "brier_score": 0.0096
+      }
+    ]
+  }
+}

@@ -1,0 +1,1199 @@
+{
+  "NCT05763121": {
+    "nctid": "NCT05763121",
+    "label": 0,
+    "prob_calibrated": 0.817488,
+    "prob_raw": 0.817488,
+    "has_protein_target": false
+  },
+  "NCT04959032": {
+    "nctid": "NCT04959032",
+    "label": 1,
+    "prob_calibrated": 0.865862,
+    "prob_raw": 0.865862,
+    "has_protein_target": true
+  },
+  "NCT04779216": {
+    "nctid": "NCT04779216",
+    "label": 1,
+    "prob_calibrated": 0.468988,
+    "prob_raw": 0.468988,
+    "has_protein_target": true
+  },
+  "NCT04770532": {
+    "nctid": "NCT04770532",
+    "label": 1,
+    "prob_calibrated": 0.793469,
+    "prob_raw": 0.793469,
+    "has_protein_target": true
+  },
+  "NCT05970679": {
+    "nctid": "NCT05970679",
+    "label": 1,
+    "prob_calibrated": 0.890491,
+    "prob_raw": 0.890491,
+    "has_protein_target": true
+  },
+  "NCT05201079": {
+    "nctid": "NCT05201079",
+    "label": 0,
+    "prob_calibrated": 0.500724,
+    "prob_raw": 0.500724,
+    "has_protein_target": false
+  },
+  "NCT05743075": {
+    "nctid": "NCT05743075",
+    "label": 1,
+    "prob_calibrated": 0.855137,
+    "prob_raw": 0.855137,
+    "has_protein_target": true
+  },
+  "NCT06231745": {
+    "nctid": "NCT06231745",
+    "label": 1,
+    "prob_calibrated": 0.850303,
+    "prob_raw": 0.850303,
+    "has_protein_target": true
+  },
+  "NCT05355818": {
+    "nctid": "NCT05355818",
+    "label": 1,
+    "prob_calibrated": 0.817209,
+    "prob_raw": 0.817209,
+    "has_protein_target": true
+  },
+  "NCT04989413": {
+    "nctid": "NCT04989413",
+    "label": 0,
+    "prob_calibrated": 0.69146,
+    "prob_raw": 0.69146,
+    "has_protein_target": true
+  },
+  "NCT05872620": {
+    "nctid": "NCT05872620",
+    "label": 1,
+    "prob_calibrated": 0.759054,
+    "prob_raw": 0.759054,
+    "has_protein_target": false
+  },
+  "NCT04566484": {
+    "nctid": "NCT04566484",
+    "label": 0,
+    "prob_calibrated": 0.630071,
+    "prob_raw": 0.630071,
+    "has_protein_target": false
+  },
+  "NCT05443984": {
+    "nctid": "NCT05443984",
+    "label": 1,
+    "prob_calibrated": 0.803605,
+    "prob_raw": 0.803605,
+    "has_protein_target": false
+  },
+  "NCT05124691": {
+    "nctid": "NCT05124691",
+    "label": 1,
+    "prob_calibrated": 0.610102,
+    "prob_raw": 0.610102,
+    "has_protein_target": true
+  },
+  "NCT06904274": {
+    "nctid": "NCT06904274",
+    "label": 0,
+    "prob_calibrated": 0.695739,
+    "prob_raw": 0.695739,
+    "has_protein_target": true
+  },
+  "NCT06514742": {
+    "nctid": "NCT06514742",
+    "label": 0,
+    "prob_calibrated": 0.75399,
+    "prob_raw": 0.75399,
+    "has_protein_target": true
+  },
+  "NCT04994483": {
+    "nctid": "NCT04994483",
+    "label": 0,
+    "prob_calibrated": 0.52407,
+    "prob_raw": 0.52407,
+    "has_protein_target": true
+  },
+  "NCT05972928": {
+    "nctid": "NCT05972928",
+    "label": 1,
+    "prob_calibrated": 0.61798,
+    "prob_raw": 0.61798,
+    "has_protein_target": false
+  },
+  "NCT07223502": {
+    "nctid": "NCT07223502",
+    "label": 0,
+    "prob_calibrated": 0.843401,
+    "prob_raw": 0.843401,
+    "has_protein_target": true
+  },
+  "NCT04984993": {
+    "nctid": "NCT04984993",
+    "label": 1,
+    "prob_calibrated": 0.762641,
+    "prob_raw": 0.762641,
+    "has_protein_target": true
+  },
+  "NCT04551053": {
+    "nctid": "NCT04551053",
+    "label": 0,
+    "prob_calibrated": 0.610837,
+    "prob_raw": 0.610837,
+    "has_protein_target": true
+  },
+  "NCT05523895": {
+    "nctid": "NCT05523895",
+    "label": 0,
+    "prob_calibrated": 0.678996,
+    "prob_raw": 0.678996,
+    "has_protein_target": false
+  },
+  "NCT05096468": {
+    "nctid": "NCT05096468",
+    "label": 1,
+    "prob_calibrated": 0.475212,
+    "prob_raw": 0.475212,
+    "has_protein_target": true
+  },
+  "NCT05139316": {
+    "nctid": "NCT05139316",
+    "label": 1,
+    "prob_calibrated": 0.7017,
+    "prob_raw": 0.7017,
+    "has_protein_target": true
+  },
+  "NCT05079230": {
+    "nctid": "NCT05079230",
+    "label": 0,
+    "prob_calibrated": 0.418844,
+    "prob_raw": 0.418844,
+    "has_protein_target": true
+  },
+  "NCT05218499": {
+    "nctid": "NCT05218499",
+    "label": 0,
+    "prob_calibrated": 0.572213,
+    "prob_raw": 0.572213,
+    "has_protein_target": false
+  },
+  "NCT04632940": {
+    "nctid": "NCT04632940",
+    "label": 0,
+    "prob_calibrated": 0.58038,
+    "prob_raw": 0.58038,
+    "has_protein_target": true
+  },
+  "NCT05601882": {
+    "nctid": "NCT05601882",
+    "label": 1,
+    "prob_calibrated": 0.770136,
+    "prob_raw": 0.770136,
+    "has_protein_target": true
+  },
+  "NCT05550532": {
+    "nctid": "NCT05550532",
+    "label": 0,
+    "prob_calibrated": 0.755366,
+    "prob_raw": 0.755366,
+    "has_protein_target": true
+  },
+  "NCT04634604": {
+    "nctid": "NCT04634604",
+    "label": 0,
+    "prob_calibrated": 0.678603,
+    "prob_raw": 0.678603,
+    "has_protein_target": true
+  },
+  "NCT04956692": {
+    "nctid": "NCT04956692",
+    "label": 1,
+    "prob_calibrated": 0.367546,
+    "prob_raw": 0.367546,
+    "has_protein_target": true
+  },
+  "NCT04655144": {
+    "nctid": "NCT04655144",
+    "label": 1,
+    "prob_calibrated": 0.713223,
+    "prob_raw": 0.713223,
+    "has_protein_target": true
+  },
+  "NCT05093621": {
+    "nctid": "NCT05093621",
+    "label": 1,
+    "prob_calibrated": 0.652729,
+    "prob_raw": 0.652729,
+    "has_protein_target": true
+  },
+  "NCT05930938": {
+    "nctid": "NCT05930938",
+    "label": 0,
+    "prob_calibrated": 0.394487,
+    "prob_raw": 0.394487,
+    "has_protein_target": true
+  },
+  "NCT05403580": {
+    "nctid": "NCT05403580",
+    "label": 0,
+    "prob_calibrated": 0.456449,
+    "prob_raw": 0.456449,
+    "has_protein_target": false
+  },
+  "NCT04770220": {
+    "nctid": "NCT04770220",
+    "label": 0,
+    "prob_calibrated": 0.402618,
+    "prob_raw": 0.402618,
+    "has_protein_target": true
+  },
+  "NCT06010173": {
+    "nctid": "NCT06010173",
+    "label": 1,
+    "prob_calibrated": 0.63483,
+    "prob_raw": 0.63483,
+    "has_protein_target": true
+  },
+  "NCT04839562": {
+    "nctid": "NCT04839562",
+    "label": 1,
+    "prob_calibrated": 0.854005,
+    "prob_raw": 0.854005,
+    "has_protein_target": false
+  },
+  "NCT06215820": {
+    "nctid": "NCT06215820",
+    "label": 1,
+    "prob_calibrated": 0.65623,
+    "prob_raw": 0.65623,
+    "has_protein_target": false
+  },
+  "NCT04093362": {
+    "nctid": "NCT04093362",
+    "label": 0,
+    "prob_calibrated": 0.482609,
+    "prob_raw": 0.482609,
+    "has_protein_target": true
+  },
+  "NCT05988528": {
+    "nctid": "NCT05988528",
+    "label": 1,
+    "prob_calibrated": 0.659554,
+    "prob_raw": 0.659554,
+    "has_protein_target": true
+  },
+  "NCT04636671": {
+    "nctid": "NCT04636671",
+    "label": 1,
+    "prob_calibrated": 0.487055,
+    "prob_raw": 0.487055,
+    "has_protein_target": true
+  },
+  "NCT04964089": {
+    "nctid": "NCT04964089",
+    "label": 1,
+    "prob_calibrated": 0.67372,
+    "prob_raw": 0.67372,
+    "has_protein_target": true
+  },
+  "NCT05267535": {
+    "nctid": "NCT05267535",
+    "label": 0,
+    "prob_calibrated": 0.380688,
+    "prob_raw": 0.380688,
+    "has_protein_target": true
+  },
+  "NCT05338450": {
+    "nctid": "NCT05338450",
+    "label": 0,
+    "prob_calibrated": 0.769769,
+    "prob_raw": 0.769769,
+    "has_protein_target": true
+  },
+  "NCT04950127": {
+    "nctid": "NCT04950127",
+    "label": 1,
+    "prob_calibrated": 0.602892,
+    "prob_raw": 0.602892,
+    "has_protein_target": true
+  },
+  "NCT05064735": {
+    "nctid": "NCT05064735",
+    "label": 1,
+    "prob_calibrated": 0.83374,
+    "prob_raw": 0.83374,
+    "has_protein_target": true
+  },
+  "NCT05259033": {
+    "nctid": "NCT05259033",
+    "label": 1,
+    "prob_calibrated": 0.825397,
+    "prob_raw": 0.825397,
+    "has_protein_target": true
+  },
+  "NCT05077917": {
+    "nctid": "NCT05077917",
+    "label": 0,
+    "prob_calibrated": 0.390078,
+    "prob_raw": 0.390078,
+    "has_protein_target": false
+  },
+  "NCT04879368": {
+    "nctid": "NCT04879368",
+    "label": 0,
+    "prob_calibrated": 0.548585,
+    "prob_raw": 0.548585,
+    "has_protein_target": true
+  },
+  "NCT04740931": {
+    "nctid": "NCT04740931",
+    "label": 0,
+    "prob_calibrated": 0.817957,
+    "prob_raw": 0.817957,
+    "has_protein_target": true
+  },
+  "NCT05056727": {
+    "nctid": "NCT05056727",
+    "label": 0,
+    "prob_calibrated": 0.722276,
+    "prob_raw": 0.722276,
+    "has_protein_target": true
+  },
+  "NCT04848480": {
+    "nctid": "NCT04848480",
+    "label": 1,
+    "prob_calibrated": 0.830971,
+    "prob_raw": 0.830971,
+    "has_protein_target": true
+  },
+  "NCT06051227": {
+    "nctid": "NCT06051227",
+    "label": 0,
+    "prob_calibrated": 0.8404,
+    "prob_raw": 0.8404,
+    "has_protein_target": true
+  },
+  "NCT05463744": {
+    "nctid": "NCT05463744",
+    "label": 1,
+    "prob_calibrated": 0.859406,
+    "prob_raw": 0.859406,
+    "has_protein_target": true
+  },
+  "NCT06340854": {
+    "nctid": "NCT06340854",
+    "label": 1,
+    "prob_calibrated": 0.845938,
+    "prob_raw": 0.845938,
+    "has_protein_target": true
+  },
+  "NCT04076748": {
+    "nctid": "NCT04076748",
+    "label": 0,
+    "prob_calibrated": 0.525484,
+    "prob_raw": 0.525484,
+    "has_protein_target": false
+  },
+  "NCT05669417": {
+    "nctid": "NCT05669417",
+    "label": 0,
+    "prob_calibrated": 0.477281,
+    "prob_raw": 0.477281,
+    "has_protein_target": false
+  },
+  "NCT04591353": {
+    "nctid": "NCT04591353",
+    "label": 1,
+    "prob_calibrated": 0.475612,
+    "prob_raw": 0.475612,
+    "has_protein_target": true
+  },
+  "NCT05919823": {
+    "nctid": "NCT05919823",
+    "label": 1,
+    "prob_calibrated": 0.727333,
+    "prob_raw": 0.727333,
+    "has_protein_target": true
+  },
+  "NCT04674761": {
+    "nctid": "NCT04674761",
+    "label": 1,
+    "prob_calibrated": 0.686085,
+    "prob_raw": 0.686085,
+    "has_protein_target": true
+  },
+  "NCT05296629": {
+    "nctid": "NCT05296629",
+    "label": 1,
+    "prob_calibrated": 0.595968,
+    "prob_raw": 0.595968,
+    "has_protein_target": true
+  },
+  "NCT05732454": {
+    "nctid": "NCT05732454",
+    "label": 0,
+    "prob_calibrated": 0.761659,
+    "prob_raw": 0.761659,
+    "has_protein_target": true
+  },
+  "NCT04857983": {
+    "nctid": "NCT04857983",
+    "label": 1,
+    "prob_calibrated": 0.697399,
+    "prob_raw": 0.697399,
+    "has_protein_target": false
+  },
+  "NCT06107153": {
+    "nctid": "NCT06107153",
+    "label": 1,
+    "prob_calibrated": 0.832509,
+    "prob_raw": 0.832509,
+    "has_protein_target": false
+  },
+  "NCT06245551": {
+    "nctid": "NCT06245551",
+    "label": 1,
+    "prob_calibrated": 0.826798,
+    "prob_raw": 0.826798,
+    "has_protein_target": true
+  },
+  "NCT05292586": {
+    "nctid": "NCT05292586",
+    "label": 1,
+    "prob_calibrated": 0.810672,
+    "prob_raw": 0.810672,
+    "has_protein_target": true
+  },
+  "NCT05748483": {
+    "nctid": "NCT05748483",
+    "label": 1,
+    "prob_calibrated": 0.778526,
+    "prob_raw": 0.778526,
+    "has_protein_target": true
+  },
+  "NCT06590870": {
+    "nctid": "NCT06590870",
+    "label": 0,
+    "prob_calibrated": 0.678756,
+    "prob_raw": 0.678756,
+    "has_protein_target": true
+  },
+  "NCT06681194": {
+    "nctid": "NCT06681194",
+    "label": 0,
+    "prob_calibrated": 0.659394,
+    "prob_raw": 0.659394,
+    "has_protein_target": false
+  },
+  "NCT05528172": {
+    "nctid": "NCT05528172",
+    "label": 0,
+    "prob_calibrated": 0.72852,
+    "prob_raw": 0.72852,
+    "has_protein_target": true
+  },
+  "NCT04667078": {
+    "nctid": "NCT04667078",
+    "label": 0,
+    "prob_calibrated": 0.687047,
+    "prob_raw": 0.687047,
+    "has_protein_target": false
+  },
+  "NCT05226598": {
+    "nctid": "NCT05226598",
+    "label": 0,
+    "prob_calibrated": 0.266334,
+    "prob_raw": 0.266334,
+    "has_protein_target": true
+  },
+  "NCT05343455": {
+    "nctid": "NCT05343455",
+    "label": 1,
+    "prob_calibrated": 0.595968,
+    "prob_raw": 0.595968,
+    "has_protein_target": true
+  },
+  "NCT04752332": {
+    "nctid": "NCT04752332",
+    "label": 0,
+    "prob_calibrated": 0.492297,
+    "prob_raw": 0.492297,
+    "has_protein_target": false
+  },
+  "NCT05656027": {
+    "nctid": "NCT05656027",
+    "label": 1,
+    "prob_calibrated": 0.702039,
+    "prob_raw": 0.702039,
+    "has_protein_target": false
+  },
+  "NCT06005597": {
+    "nctid": "NCT06005597",
+    "label": 1,
+    "prob_calibrated": 0.764315,
+    "prob_raw": 0.764315,
+    "has_protein_target": true
+  },
+  "NCT04795596": {
+    "nctid": "NCT04795596",
+    "label": 0,
+    "prob_calibrated": 0.407936,
+    "prob_raw": 0.407936,
+    "has_protein_target": false
+  },
+  "NCT05952856": {
+    "nctid": "NCT05952856",
+    "label": 1,
+    "prob_calibrated": 0.843421,
+    "prob_raw": 0.843421,
+    "has_protein_target": false
+  },
+  "NCT04878055": {
+    "nctid": "NCT04878055",
+    "label": 0,
+    "prob_calibrated": 0.515803,
+    "prob_raw": 0.515803,
+    "has_protein_target": true
+  },
+  "NCT04387617": {
+    "nctid": "NCT04387617",
+    "label": 0,
+    "prob_calibrated": 0.657232,
+    "prob_raw": 0.657232,
+    "has_protein_target": true
+  },
+  "NCT05259722": {
+    "nctid": "NCT05259722",
+    "label": 1,
+    "prob_calibrated": 0.818481,
+    "prob_raw": 0.818481,
+    "has_protein_target": true
+  },
+  "NCT05813912": {
+    "nctid": "NCT05813912",
+    "label": 1,
+    "prob_calibrated": 0.78192,
+    "prob_raw": 0.78192,
+    "has_protein_target": true
+  },
+  "NCT05919082": {
+    "nctid": "NCT05919082",
+    "label": 1,
+    "prob_calibrated": 0.868572,
+    "prob_raw": 0.868572,
+    "has_protein_target": true
+  },
+  "NCT04669288": {
+    "nctid": "NCT04669288",
+    "label": 0,
+    "prob_calibrated": 0.821174,
+    "prob_raw": 0.821174,
+    "has_protein_target": true
+  },
+  "NCT05074420": {
+    "nctid": "NCT05074420",
+    "label": 0,
+    "prob_calibrated": 0.489953,
+    "prob_raw": 0.489953,
+    "has_protein_target": false
+  },
+  "NCT05901831": {
+    "nctid": "NCT05901831",
+    "label": 1,
+    "prob_calibrated": 0.598399,
+    "prob_raw": 0.598399,
+    "has_protein_target": true
+  },
+  "NCT04820530": {
+    "nctid": "NCT04820530",
+    "label": 1,
+    "prob_calibrated": 0.621742,
+    "prob_raw": 0.621742,
+    "has_protein_target": true
+  },
+  "NCT04736199": {
+    "nctid": "NCT04736199",
+    "label": 1,
+    "prob_calibrated": 0.444827,
+    "prob_raw": 0.444827,
+    "has_protein_target": true
+  },
+  "NCT05061719": {
+    "nctid": "NCT05061719",
+    "label": 1,
+    "prob_calibrated": 0.866898,
+    "prob_raw": 0.866898,
+    "has_protein_target": true
+  },
+  "NCT06269107": {
+    "nctid": "NCT06269107",
+    "label": 1,
+    "prob_calibrated": 0.839667,
+    "prob_raw": 0.839667,
+    "has_protein_target": true
+  },
+  "NCT06782646": {
+    "nctid": "NCT06782646",
+    "label": 1,
+    "prob_calibrated": 0.835193,
+    "prob_raw": 0.835193,
+    "has_protein_target": false
+  },
+  "NCT05033886": {
+    "nctid": "NCT05033886",
+    "label": 1,
+    "prob_calibrated": 0.804222,
+    "prob_raw": 0.804222,
+    "has_protein_target": true
+  },
+  "NCT04637555": {
+    "nctid": "NCT04637555",
+    "label": 0,
+    "prob_calibrated": 0.73746,
+    "prob_raw": 0.73746,
+    "has_protein_target": true
+  },
+  "NCT02633514": {
+    "nctid": "NCT02633514",
+    "label": 0,
+    "prob_calibrated": 0.598227,
+    "prob_raw": 0.598227,
+    "has_protein_target": true
+  },
+  "NCT05437263": {
+    "nctid": "NCT05437263",
+    "label": 1,
+    "prob_calibrated": 0.630419,
+    "prob_raw": 0.630419,
+    "has_protein_target": true
+  },
+  "NCT05454358": {
+    "nctid": "NCT05454358",
+    "label": 0,
+    "prob_calibrated": 0.38797,
+    "prob_raw": 0.38797,
+    "has_protein_target": true
+  },
+  "NCT04938427": {
+    "nctid": "NCT04938427",
+    "label": 0,
+    "prob_calibrated": 0.761425,
+    "prob_raw": 0.761425,
+    "has_protein_target": true
+  },
+  "NCT04978597": {
+    "nctid": "NCT04978597",
+    "label": 1,
+    "prob_calibrated": 0.630146,
+    "prob_raw": 0.630146,
+    "has_protein_target": true
+  },
+  "NCT06601101": {
+    "nctid": "NCT06601101",
+    "label": 0,
+    "prob_calibrated": 0.50928,
+    "prob_raw": 0.50928,
+    "has_protein_target": false
+  },
+  "NCT04630145": {
+    "nctid": "NCT04630145",
+    "label": 1,
+    "prob_calibrated": 0.605392,
+    "prob_raw": 0.605392,
+    "has_protein_target": true
+  },
+  "NCT05142722": {
+    "nctid": "NCT05142722",
+    "label": 1,
+    "prob_calibrated": 0.443899,
+    "prob_raw": 0.443899,
+    "has_protein_target": true
+  },
+  "NCT04779242": {
+    "nctid": "NCT04779242",
+    "label": 1,
+    "prob_calibrated": 0.768348,
+    "prob_raw": 0.768348,
+    "has_protein_target": true
+  },
+  "NCT06060665": {
+    "nctid": "NCT06060665",
+    "label": 1,
+    "prob_calibrated": 0.702498,
+    "prob_raw": 0.702498,
+    "has_protein_target": true
+  },
+  "NCT06010693": {
+    "nctid": "NCT06010693",
+    "label": 1,
+    "prob_calibrated": 0.862084,
+    "prob_raw": 0.862084,
+    "has_protein_target": true
+  },
+  "NCT05027048": {
+    "nctid": "NCT05027048",
+    "label": 1,
+    "prob_calibrated": 0.477879,
+    "prob_raw": 0.477879,
+    "has_protein_target": false
+  },
+  "NCT05988671": {
+    "nctid": "NCT05988671",
+    "label": 1,
+    "prob_calibrated": 0.516225,
+    "prob_raw": 0.516225,
+    "has_protein_target": true
+  },
+  "NCT06450366": {
+    "nctid": "NCT06450366",
+    "label": 1,
+    "prob_calibrated": 0.83997,
+    "prob_raw": 0.83997,
+    "has_protein_target": true
+  },
+  "NCT05270863": {
+    "nctid": "NCT05270863",
+    "label": 1,
+    "prob_calibrated": 0.655393,
+    "prob_raw": 0.655393,
+    "has_protein_target": true
+  },
+  "NCT05163496": {
+    "nctid": "NCT05163496",
+    "label": 1,
+    "prob_calibrated": 0.555787,
+    "prob_raw": 0.555787,
+    "has_protein_target": true
+  },
+  "NCT04693351": {
+    "nctid": "NCT04693351",
+    "label": 1,
+    "prob_calibrated": 0.492986,
+    "prob_raw": 0.492986,
+    "has_protein_target": false
+  },
+  "NCT04795531": {
+    "nctid": "NCT04795531",
+    "label": 1,
+    "prob_calibrated": 0.834236,
+    "prob_raw": 0.834236,
+    "has_protein_target": true
+  },
+  "NCT05627791": {
+    "nctid": "NCT05627791",
+    "label": 0,
+    "prob_calibrated": 0.755018,
+    "prob_raw": 0.755018,
+    "has_protein_target": true
+  },
+  "NCT05754957": {
+    "nctid": "NCT05754957",
+    "label": 0,
+    "prob_calibrated": 0.556653,
+    "prob_raw": 0.556653,
+    "has_protein_target": true
+  },
+  "NCT05195775": {
+    "nctid": "NCT05195775",
+    "label": 1,
+    "prob_calibrated": 0.756633,
+    "prob_raw": 0.756633,
+    "has_protein_target": true
+  },
+  "NCT05040971": {
+    "nctid": "NCT05040971",
+    "label": 1,
+    "prob_calibrated": 0.812845,
+    "prob_raw": 0.812845,
+    "has_protein_target": true
+  },
+  "NCT03692312": {
+    "nctid": "NCT03692312",
+    "label": 0,
+    "prob_calibrated": 0.587563,
+    "prob_raw": 0.587563,
+    "has_protein_target": false
+  },
+  "NCT04876677": {
+    "nctid": "NCT04876677",
+    "label": 0,
+    "prob_calibrated": 0.785449,
+    "prob_raw": 0.785449,
+    "has_protein_target": true
+  },
+  "NCT06331520": {
+    "nctid": "NCT06331520",
+    "label": 1,
+    "prob_calibrated": 0.673956,
+    "prob_raw": 0.673956,
+    "has_protein_target": true
+  },
+  "NCT04425473": {
+    "nctid": "NCT04425473",
+    "label": 1,
+    "prob_calibrated": 0.587106,
+    "prob_raw": 0.587106,
+    "has_protein_target": false
+  },
+  "NCT04958746": {
+    "nctid": "NCT04958746",
+    "label": 1,
+    "prob_calibrated": 0.584246,
+    "prob_raw": 0.584246,
+    "has_protein_target": false
+  },
+  "NCT04759833": {
+    "nctid": "NCT04759833",
+    "label": 0,
+    "prob_calibrated": 0.897492,
+    "prob_raw": 0.897492,
+    "has_protein_target": true
+  },
+  "NCT05611372": {
+    "nctid": "NCT05611372",
+    "label": 0,
+    "prob_calibrated": 0.758309,
+    "prob_raw": 0.758309,
+    "has_protein_target": false
+  },
+  "NCT05281562": {
+    "nctid": "NCT05281562",
+    "label": 0,
+    "prob_calibrated": 0.635714,
+    "prob_raw": 0.635714,
+    "has_protein_target": false
+  },
+  "NCT05186818": {
+    "nctid": "NCT05186818",
+    "label": 1,
+    "prob_calibrated": 0.506999,
+    "prob_raw": 0.506999,
+    "has_protein_target": false
+  },
+  "NCT04839224": {
+    "nctid": "NCT04839224",
+    "label": 0,
+    "prob_calibrated": 0.571691,
+    "prob_raw": 0.571691,
+    "has_protein_target": false
+  },
+  "NCT06091436": {
+    "nctid": "NCT06091436",
+    "label": 1,
+    "prob_calibrated": 0.803649,
+    "prob_raw": 0.803649,
+    "has_protein_target": true
+  },
+  "NCT05206370": {
+    "nctid": "NCT05206370",
+    "label": 1,
+    "prob_calibrated": 0.730895,
+    "prob_raw": 0.730895,
+    "has_protein_target": true
+  },
+  "NCT04093505": {
+    "nctid": "NCT04093505",
+    "label": 0,
+    "prob_calibrated": 0.490689,
+    "prob_raw": 0.490689,
+    "has_protein_target": true
+  },
+  "NCT05476354": {
+    "nctid": "NCT05476354",
+    "label": 1,
+    "prob_calibrated": 0.848161,
+    "prob_raw": 0.848161,
+    "has_protein_target": false
+  },
+  "NCT05931380": {
+    "nctid": "NCT05931380",
+    "label": 1,
+    "prob_calibrated": 0.798476,
+    "prob_raw": 0.798476,
+    "has_protein_target": false
+  },
+  "NCT05794555": {
+    "nctid": "NCT05794555",
+    "label": 1,
+    "prob_calibrated": 0.759876,
+    "prob_raw": 0.759876,
+    "has_protein_target": false
+  },
+  "NCT05570409": {
+    "nctid": "NCT05570409",
+    "label": 0,
+    "prob_calibrated": 0.440778,
+    "prob_raw": 0.440778,
+    "has_protein_target": true
+  },
+  "NCT05304598": {
+    "nctid": "NCT05304598",
+    "label": 0,
+    "prob_calibrated": 0.68301,
+    "prob_raw": 0.68301,
+    "has_protein_target": false
+  },
+  "NCT06586112": {
+    "nctid": "NCT06586112",
+    "label": 1,
+    "prob_calibrated": 0.877684,
+    "prob_raw": 0.877684,
+    "has_protein_target": true
+  },
+  "NCT05007392": {
+    "nctid": "NCT05007392",
+    "label": 1,
+    "prob_calibrated": 0.861778,
+    "prob_raw": 0.861778,
+    "has_protein_target": true
+  },
+  "NCT05145413": {
+    "nctid": "NCT05145413",
+    "label": 0,
+    "prob_calibrated": 0.72696,
+    "prob_raw": 0.72696,
+    "has_protein_target": true
+  },
+  "NCT05478174": {
+    "nctid": "NCT05478174",
+    "label": 1,
+    "prob_calibrated": 0.60743,
+    "prob_raw": 0.60743,
+    "has_protein_target": false
+  },
+  "NCT04940624": {
+    "nctid": "NCT04940624",
+    "label": 0,
+    "prob_calibrated": 0.689405,
+    "prob_raw": 0.689405,
+    "has_protein_target": true
+  },
+  "NCT05658874": {
+    "nctid": "NCT05658874",
+    "label": 0,
+    "prob_calibrated": 0.681117,
+    "prob_raw": 0.681117,
+    "has_protein_target": true
+  },
+  "NCT05323734": {
+    "nctid": "NCT05323734",
+    "label": 0,
+    "prob_calibrated": 0.621525,
+    "prob_raw": 0.621525,
+    "has_protein_target": false
+  },
+  "NCT05139030": {
+    "nctid": "NCT05139030",
+    "label": 1,
+    "prob_calibrated": 0.530945,
+    "prob_raw": 0.530945,
+    "has_protein_target": true
+  },
+  "NCT05033314": {
+    "nctid": "NCT05033314",
+    "label": 0,
+    "prob_calibrated": 0.708018,
+    "prob_raw": 0.708018,
+    "has_protein_target": false
+  },
+  "NCT05439616": {
+    "nctid": "NCT05439616",
+    "label": 1,
+    "prob_calibrated": 0.769798,
+    "prob_raw": 0.769798,
+    "has_protein_target": false
+  },
+  "NCT04939428": {
+    "nctid": "NCT04939428",
+    "label": 0,
+    "prob_calibrated": 0.72866,
+    "prob_raw": 0.72866,
+    "has_protein_target": false
+  },
+  "NCT04641975": {
+    "nctid": "NCT04641975",
+    "label": 0,
+    "prob_calibrated": 0.701444,
+    "prob_raw": 0.701444,
+    "has_protein_target": false
+  },
+  "NCT06041217": {
+    "nctid": "NCT06041217",
+    "label": 1,
+    "prob_calibrated": 0.792965,
+    "prob_raw": 0.792965,
+    "has_protein_target": true
+  },
+  "NCT05600309": {
+    "nctid": "NCT05600309",
+    "label": 0,
+    "prob_calibrated": 0.558014,
+    "prob_raw": 0.558014,
+    "has_protein_target": true
+  },
+  "NCT04985942": {
+    "nctid": "NCT04985942",
+    "label": 1,
+    "prob_calibrated": 0.832105,
+    "prob_raw": 0.832105,
+    "has_protein_target": true
+  },
+  "NCT04740918": {
+    "nctid": "NCT04740918",
+    "label": 0,
+    "prob_calibrated": 0.427836,
+    "prob_raw": 0.427836,
+    "has_protein_target": true
+  },
+  "NCT05603104": {
+    "nctid": "NCT05603104",
+    "label": 0,
+    "prob_calibrated": 0.733187,
+    "prob_raw": 0.733187,
+    "has_protein_target": true
+  },
+  "NCT05989048": {
+    "nctid": "NCT05989048",
+    "label": 1,
+    "prob_calibrated": 0.78684,
+    "prob_raw": 0.78684,
+    "has_protein_target": true
+  },
+  "NCT05651633": {
+    "nctid": "NCT05651633",
+    "label": 0,
+    "prob_calibrated": 0.397828,
+    "prob_raw": 0.397828,
+    "has_protein_target": true
+  },
+  "NCT04730206": {
+    "nctid": "NCT04730206",
+    "label": 0,
+    "prob_calibrated": 0.604448,
+    "prob_raw": 0.604448,
+    "has_protein_target": false
+  },
+  "NCT04865770": {
+    "nctid": "NCT04865770",
+    "label": 1,
+    "prob_calibrated": 0.644222,
+    "prob_raw": 0.644222,
+    "has_protein_target": true
+  },
+  "NCT04903626": {
+    "nctid": "NCT04903626",
+    "label": 1,
+    "prob_calibrated": 0.867925,
+    "prob_raw": 0.867925,
+    "has_protein_target": true
+  },
+  "NCT05694611": {
+    "nctid": "NCT05694611",
+    "label": 0,
+    "prob_calibrated": 0.55263,
+    "prob_raw": 0.55263,
+    "has_protein_target": false
+  },
+  "NCT05093933": {
+    "nctid": "NCT05093933",
+    "label": 0,
+    "prob_calibrated": 0.615291,
+    "prob_raw": 0.615291,
+    "has_protein_target": true
+  },
+  "NCT05170009": {
+    "nctid": "NCT05170009",
+    "label": 0,
+    "prob_calibrated": 0.793474,
+    "prob_raw": 0.793474,
+    "has_protein_target": true
+  },
+  "NCT05438875": {
+    "nctid": "NCT05438875",
+    "label": 1,
+    "prob_calibrated": 0.693968,
+    "prob_raw": 0.693968,
+    "has_protein_target": true
+  },
+  "NCT06470451": {
+    "nctid": "NCT06470451",
+    "label": 0,
+    "prob_calibrated": 0.443084,
+    "prob_raw": 0.443084,
+    "has_protein_target": false
+  },
+  "NCT05822830": {
+    "nctid": "NCT05822830",
+    "label": 1,
+    "prob_calibrated": 0.772355,
+    "prob_raw": 0.772355,
+    "has_protein_target": true
+  },
+  "NCT05878561": {
+    "nctid": "NCT05878561",
+    "label": 1,
+    "prob_calibrated": 0.912703,
+    "prob_raw": 0.912703,
+    "has_protein_target": true
+  },
+  "NCT04527991": {
+    "nctid": "NCT04527991",
+    "label": 0,
+    "prob_calibrated": 0.337492,
+    "prob_raw": 0.337492,
+    "has_protein_target": true
+  },
+  "NCT06729606": {
+    "nctid": "NCT06729606",
+    "label": 0,
+    "prob_calibrated": 0.653907,
+    "prob_raw": 0.653907,
+    "has_protein_target": true
+  },
+  "NCT05563389": {
+    "nctid": "NCT05563389",
+    "label": 1,
+    "prob_calibrated": 0.501937,
+    "prob_raw": 0.501937,
+    "has_protein_target": false
+  },
+  "NCT05999747": {
+    "nctid": "NCT05999747",
+    "label": 1,
+    "prob_calibrated": 0.663575,
+    "prob_raw": 0.663575,
+    "has_protein_target": false
+  },
+  "NCT04819776": {
+    "nctid": "NCT04819776",
+    "label": 1,
+    "prob_calibrated": 0.879796,
+    "prob_raw": 0.879796,
+    "has_protein_target": true
+  },
+  "NCT05327803": {
+    "nctid": "NCT05327803",
+    "label": 0,
+    "prob_calibrated": 0.61678,
+    "prob_raw": 0.61678,
+    "has_protein_target": true
+  },
+  "NCT04776148": {
+    "nctid": "NCT04776148",
+    "label": 1,
+    "prob_calibrated": 0.613832,
+    "prob_raw": 0.613832,
+    "has_protein_target": true
+  },
+  "NCT04741074": {
+    "nctid": "NCT04741074",
+    "label": 0,
+    "prob_calibrated": 0.764195,
+    "prob_raw": 0.764195,
+    "has_protein_target": true
+  }
+}

@@ -1,0 +1,1026 @@
+[
+  {
+    "nctid": "NCT04501614",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.932,
+    "decision": "PASS",
+    "decision_confidence": 0.1239,
+    "decision_probabilities": {
+      "PASS": 0.416,
+      "FAIL": 0.2226,
+      "BORDERLINE_REVIEW": 0.3614
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.2523,
+      "scale1_molecular_pk_toxicity": 0.2342,
+      "scale2_target_engagement": 0.1667,
+      "scale3_pathway_redundancy": 0.088,
+      "scale4_organ_safety_essentiality": 0.1139,
+      "scale5_clinical_genetics_recruitment": 0.145
+    },
+    "feasibility_score": 2.5473,
+    "hint_probability": 0.441089,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 1.7452,
+      "scale2_target_protein": 2.6753,
+      "scale3_pathway_network": 1.05,
+      "scale4_organ_safety": 1.4676,
+      "scale5_clinical_genetics": 2.0042
+    },
+    "state_hash": "ab39a8f6dd21ee63"
+  },
+  {
+    "nctid": "NCT05101616",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.9165,
+    "decision": "PASS",
+    "decision_confidence": 0.4297,
+    "decision_probabilities": {
+      "PASS": 0.6198,
+      "FAIL": 0.1122,
+      "BORDERLINE_REVIEW": 0.268
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.5533,
+      "scale1_molecular_pk_toxicity": 0.1212,
+      "scale2_target_engagement": 0.081,
+      "scale3_pathway_redundancy": 0.0569,
+      "scale4_organ_safety_essentiality": 0.0847,
+      "scale5_clinical_genetics_recruitment": 0.1029
+    },
+    "feasibility_score": 2.7877,
+    "hint_probability": 0.579613,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 1.9937,
+      "scale2_target_protein": 3.1178,
+      "scale3_pathway_network": 1.7238,
+      "scale4_organ_safety": 1.3913,
+      "scale5_clinical_genetics": 1.7575
+    },
+    "state_hash": "59d06cc04ee2d259"
+  },
+  {
+    "nctid": "NCT06150040",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.9077,
+    "decision": "PASS",
+    "decision_confidence": 0.1803,
+    "decision_probabilities": {
+      "PASS": 0.4535,
+      "FAIL": 0.1877,
+      "BORDERLINE_REVIEW": 0.3588
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.3617,
+      "scale1_molecular_pk_toxicity": 0.1949,
+      "scale2_target_engagement": 0.1091,
+      "scale3_pathway_redundancy": 0.0827,
+      "scale4_organ_safety_essentiality": 0.1122,
+      "scale5_clinical_genetics_recruitment": 0.1393
+    },
+    "feasibility_score": 2.1676,
+    "hint_probability": 0.362546,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 1.9142,
+      "scale2_target_protein": 3.0708,
+      "scale3_pathway_network": 1.6863,
+      "scale4_organ_safety": 1.6294,
+      "scale5_clinical_genetics": 1.7016
+    },
+    "state_hash": "79354dbfa906d1bb"
+  },
+  {
+    "nctid": "NCT05627518",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.9364,
+    "decision": "PASS",
+    "decision_confidence": 0.3843,
+    "decision_probabilities": {
+      "PASS": 0.5895,
+      "FAIL": 0.1379,
+      "BORDERLINE_REVIEW": 0.2726
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.4984,
+      "scale1_molecular_pk_toxicity": 0.205,
+      "scale2_target_engagement": 0.1413,
+      "scale3_pathway_redundancy": 0.0145,
+      "scale4_organ_safety_essentiality": 0.0604,
+      "scale5_clinical_genetics_recruitment": 0.0804
+    },
+    "feasibility_score": 3.2215,
+    "hint_probability": 0.572175,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 2.1479,
+      "scale2_target_protein": 1.1922,
+      "scale3_pathway_network": 0.8577,
+      "scale4_organ_safety": 1.1273,
+      "scale5_clinical_genetics": 1.343
+    },
+    "state_hash": "88f4d74dbbfdbea5"
+  },
+  {
+    "nctid": "NCT05071183",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.9284,
+    "decision": "PASS",
+    "decision_confidence": 0.1982,
+    "decision_probabilities": {
+      "PASS": 0.4655,
+      "FAIL": 0.1795,
+      "BORDERLINE_REVIEW": 0.355
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.406,
+      "scale1_molecular_pk_toxicity": 0.1539,
+      "scale2_target_engagement": 0.0823,
+      "scale3_pathway_redundancy": 0.1325,
+      "scale4_organ_safety_essentiality": 0.0971,
+      "scale5_clinical_genetics_recruitment": 0.1283
+    },
+    "feasibility_score": 2.3395,
+    "hint_probability": 0.529883,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 2.0942,
+      "scale2_target_protein": 2.6522,
+      "scale3_pathway_network": 1.7626,
+      "scale4_organ_safety": 1.3504,
+      "scale5_clinical_genetics": 2.0213
+    },
+    "state_hash": "dc80ebbe1853e443"
+  },
+  {
+    "nctid": "NCT05276492",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.8585,
+    "decision": "BORDERLINE_REVIEW",
+    "decision_confidence": 0.196,
+    "decision_probabilities": {
+      "PASS": 0.294,
+      "FAIL": 0.242,
+      "BORDERLINE_REVIEW": 0.464
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.306,
+      "scale1_molecular_pk_toxicity": 0.29,
+      "scale2_target_engagement": 0.1371,
+      "scale3_pathway_redundancy": 0.0392,
+      "scale4_organ_safety_essentiality": 0.1056,
+      "scale5_clinical_genetics_recruitment": 0.122
+    },
+    "feasibility_score": 2.6691,
+    "hint_probability": 0.492871,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 1.6182,
+      "scale2_target_protein": 1.5377,
+      "scale3_pathway_network": 0.9847,
+      "scale4_organ_safety": 1.2617,
+      "scale5_clinical_genetics": 1.3286
+    },
+    "state_hash": "90a2d38e164ed7aa"
+  },
+  {
+    "nctid": "NCT05534529",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.9083,
+    "decision": "PASS",
+    "decision_confidence": 0.2364,
+    "decision_probabilities": {
+      "PASS": 0.4909,
+      "FAIL": 0.155,
+      "BORDERLINE_REVIEW": 0.3541
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.3858,
+      "scale1_molecular_pk_toxicity": 0.1747,
+      "scale2_target_engagement": 0.2195,
+      "scale3_pathway_redundancy": 0.0292,
+      "scale4_organ_safety_essentiality": 0.0835,
+      "scale5_clinical_genetics_recruitment": 0.1074
+    },
+    "feasibility_score": 2.7821,
+    "hint_probability": 0.76681,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 1.831,
+      "scale2_target_protein": 1.1623,
+      "scale3_pathway_network": 0.8966,
+      "scale4_organ_safety": 1.232,
+      "scale5_clinical_genetics": 1.4848
+    },
+    "state_hash": "28dd76ec55913564"
+  },
+  {
+    "nctid": "NCT05126329",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.8975,
+    "decision": "PASS",
+    "decision_confidence": 0.2761,
+    "decision_probabilities": {
+      "PASS": 0.5174,
+      "FAIL": 0.1463,
+      "BORDERLINE_REVIEW": 0.3363
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.4233,
+      "scale1_molecular_pk_toxicity": 0.2157,
+      "scale2_target_engagement": 0.0618,
+      "scale3_pathway_redundancy": 0.0564,
+      "scale4_organ_safety_essentiality": 0.1265,
+      "scale5_clinical_genetics_recruitment": 0.1164
+    },
+    "feasibility_score": 2.6228,
+    "hint_probability": 0.713295,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 2.0898,
+      "scale2_target_protein": 3.2693,
+      "scale3_pathway_network": 1.5732,
+      "scale4_organ_safety": 1.5017,
+      "scale5_clinical_genetics": 1.8891
+    },
+    "state_hash": "223eb06d1aa7181e"
+  },
+  {
+    "nctid": "NCT04168710",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.7497,
+    "decision": "BORDERLINE_REVIEW",
+    "decision_confidence": 0.2462,
+    "decision_probabilities": {
+      "PASS": 0.2755,
+      "FAIL": 0.227,
+      "BORDERLINE_REVIEW": 0.4975
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.2379,
+      "scale1_molecular_pk_toxicity": 0.2008,
+      "scale2_target_engagement": 0.1985,
+      "scale3_pathway_redundancy": 0.0753,
+      "scale4_organ_safety_essentiality": 0.1419,
+      "scale5_clinical_genetics_recruitment": 0.1456
+    },
+    "feasibility_score": 2.6571,
+    "hint_probability": 0.269013,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 1.3461,
+      "scale2_target_protein": 1.6396,
+      "scale3_pathway_network": 1.1762,
+      "scale4_organ_safety": 1.3282,
+      "scale5_clinical_genetics": 1.3107
+    },
+    "state_hash": "9541b44373b54817"
+  },
+  {
+    "nctid": "NCT05394740",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.82,
+    "decision": "BORDERLINE_REVIEW",
+    "decision_confidence": 0.2301,
+    "decision_probabilities": {
+      "PASS": 0.2553,
+      "FAIL": 0.258,
+      "BORDERLINE_REVIEW": 0.4867
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.2361,
+      "scale1_molecular_pk_toxicity": 0.2263,
+      "scale2_target_engagement": 0.1961,
+      "scale3_pathway_redundancy": 0.0974,
+      "scale4_organ_safety_essentiality": 0.1286,
+      "scale5_clinical_genetics_recruitment": 0.1155
+    },
+    "feasibility_score": 2.1908,
+    "hint_probability": 0.388665,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 1.5026,
+      "scale2_target_protein": 1.2012,
+      "scale3_pathway_network": 1.3614,
+      "scale4_organ_safety": 1.6362,
+      "scale5_clinical_genetics": 1.3964
+    },
+    "state_hash": "e19a08ed1b829cf5"
+  },
+  {
+    "nctid": "NCT05828277",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.9433,
+    "decision": "PASS",
+    "decision_confidence": 0.5158,
+    "decision_probabilities": {
+      "PASS": 0.6772,
+      "FAIL": 0.1095,
+      "BORDERLINE_REVIEW": 0.2133
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.5336,
+      "scale1_molecular_pk_toxicity": 0.1473,
+      "scale2_target_engagement": 0.0554,
+      "scale3_pathway_redundancy": 0.0543,
+      "scale4_organ_safety_essentiality": 0.0877,
+      "scale5_clinical_genetics_recruitment": 0.1217
+    },
+    "feasibility_score": 2.8614,
+    "hint_probability": 0.661705,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 2.271,
+      "scale2_target_protein": 3.3036,
+      "scale3_pathway_network": 1.6003,
+      "scale4_organ_safety": 1.4705,
+      "scale5_clinical_genetics": 2.6632
+    },
+    "state_hash": "b7815c90b0a2acf1"
+  },
+  {
+    "nctid": "NCT05229653",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.8701,
+    "decision": "BORDERLINE_REVIEW",
+    "decision_confidence": 0.3862,
+    "decision_probabilities": {
+      "PASS": 0.1942,
+      "FAIL": 0.215,
+      "BORDERLINE_REVIEW": 0.5908
+    },
+    "primary_risk": "scale2_target_engagement",
+    "primary_risk_probabilities": {
+      "low_risk": 0.1978,
+      "scale1_molecular_pk_toxicity": 0.1921,
+      "scale2_target_engagement": 0.3792,
+      "scale3_pathway_redundancy": 0.0213,
+      "scale4_organ_safety_essentiality": 0.1085,
+      "scale5_clinical_genetics_recruitment": 0.1011
+    },
+    "feasibility_score": 2.2613,
+    "hint_probability": 0.367311,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 1.3398,
+      "scale2_target_protein": 1.1073,
+      "scale3_pathway_network": 0.9058,
+      "scale4_organ_safety": 1.4208,
+      "scale5_clinical_genetics": 1.1967
+    },
+    "state_hash": "de501048a2ebe3b5"
+  },
+  {
+    "nctid": "NCT05405257",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.7842,
+    "decision": "BORDERLINE_REVIEW",
+    "decision_confidence": 0.3818,
+    "decision_probabilities": {
+      "PASS": 0.1783,
+      "FAIL": 0.2338,
+      "BORDERLINE_REVIEW": 0.5879
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.2543,
+      "scale1_molecular_pk_toxicity": 0.1681,
+      "scale2_target_engagement": 0.1407,
+      "scale3_pathway_redundancy": 0.0687,
+      "scale4_organ_safety_essentiality": 0.1235,
+      "scale5_clinical_genetics_recruitment": 0.2447
+    },
+    "feasibility_score": 2.1948,
+    "hint_probability": 0.481077,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 1.4335,
+      "scale2_target_protein": 1.8833,
+      "scale3_pathway_network": 1.3545,
+      "scale4_organ_safety": 1.2796,
+      "scale5_clinical_genetics": 1.4538
+    },
+    "state_hash": "491889ab68c6ce13"
+  },
+  {
+    "nctid": "NCT04903197",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.9434,
+    "decision": "PASS",
+    "decision_confidence": 0.4999,
+    "decision_probabilities": {
+      "PASS": 0.6666,
+      "FAIL": 0.1019,
+      "BORDERLINE_REVIEW": 0.2315
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.5005,
+      "scale1_molecular_pk_toxicity": 0.1896,
+      "scale2_target_engagement": 0.0629,
+      "scale3_pathway_redundancy": 0.0641,
+      "scale4_organ_safety_essentiality": 0.0989,
+      "scale5_clinical_genetics_recruitment": 0.084
+    },
+    "feasibility_score": 2.9939,
+    "hint_probability": 0.6169,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 2.4931,
+      "scale2_target_protein": 3.3668,
+      "scale3_pathway_network": 1.8513,
+      "scale4_organ_safety": 1.6463,
+      "scale5_clinical_genetics": 2.3461
+    },
+    "state_hash": "cfd2662f35e8dea9"
+  },
+  {
+    "nctid": "NCT05265676",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.9007,
+    "decision": "PASS",
+    "decision_confidence": 0.3865,
+    "decision_probabilities": {
+      "PASS": 0.591,
+      "FAIL": 0.1743,
+      "BORDERLINE_REVIEW": 0.2347
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.467,
+      "scale1_molecular_pk_toxicity": 0.2076,
+      "scale2_target_engagement": 0.1318,
+      "scale3_pathway_redundancy": 0.016,
+      "scale4_organ_safety_essentiality": 0.0923,
+      "scale5_clinical_genetics_recruitment": 0.0852
+    },
+    "feasibility_score": 3.0568,
+    "hint_probability": 0.669339,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 2.2901,
+      "scale2_target_protein": 1.2246,
+      "scale3_pathway_network": 0.8595,
+      "scale4_organ_safety": 1.1608,
+      "scale5_clinical_genetics": 1.5412
+    },
+    "state_hash": "f5f0ec1b022e438e"
+  },
+  {
+    "nctid": "NCT06192589",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.8836,
+    "decision": "PASS",
+    "decision_confidence": 0.1191,
+    "decision_probabilities": {
+      "PASS": 0.4128,
+      "FAIL": 0.1873,
+      "BORDERLINE_REVIEW": 0.3999
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.3295,
+      "scale1_molecular_pk_toxicity": 0.2668,
+      "scale2_target_engagement": 0.1396,
+      "scale3_pathway_redundancy": 0.0444,
+      "scale4_organ_safety_essentiality": 0.1133,
+      "scale5_clinical_genetics_recruitment": 0.1063
+    },
+    "feasibility_score": 2.5951,
+    "hint_probability": 0.299809,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 1.6226,
+      "scale2_target_protein": 1.576,
+      "scale3_pathway_network": 1.2708,
+      "scale4_organ_safety": 1.4756,
+      "scale5_clinical_genetics": 1.3776
+    },
+    "state_hash": "03e15dcba8cbf5fd"
+  },
+  {
+    "nctid": "NCT04905121",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.6961,
+    "decision": "BORDERLINE_REVIEW",
+    "decision_confidence": 0.3512,
+    "decision_probabilities": {
+      "PASS": 0.2277,
+      "FAIL": 0.2049,
+      "BORDERLINE_REVIEW": 0.5675
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.2812,
+      "scale1_molecular_pk_toxicity": 0.1648,
+      "scale2_target_engagement": 0.1586,
+      "scale3_pathway_redundancy": 0.0557,
+      "scale4_organ_safety_essentiality": 0.1534,
+      "scale5_clinical_genetics_recruitment": 0.1862
+    },
+    "feasibility_score": 2.0622,
+    "hint_probability": 0.625757,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 1.6078,
+      "scale2_target_protein": 2.336,
+      "scale3_pathway_network": 1.5404,
+      "scale4_organ_safety": 1.7933,
+      "scale5_clinical_genetics": 1.6528
+    },
+    "state_hash": "748714f02ba7d875"
+  },
+  {
+    "nctid": "NCT05378464",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.9101,
+    "decision": "BORDERLINE_REVIEW",
+    "decision_confidence": 0.2713,
+    "decision_probabilities": {
+      "PASS": 0.2949,
+      "FAIL": 0.1909,
+      "BORDERLINE_REVIEW": 0.5142
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.4156,
+      "scale1_molecular_pk_toxicity": 0.1125,
+      "scale2_target_engagement": 0.1453,
+      "scale3_pathway_redundancy": 0.1128,
+      "scale4_organ_safety_essentiality": 0.0889,
+      "scale5_clinical_genetics_recruitment": 0.1248
+    },
+    "feasibility_score": 2.2862,
+    "hint_probability": 0.658236,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 1.7168,
+      "scale2_target_protein": 1.7348,
+      "scale3_pathway_network": 1.7549,
+      "scale4_organ_safety": 1.5736,
+      "scale5_clinical_genetics": 1.9088
+    },
+    "state_hash": "bbc71b73915d7348"
+  },
+  {
+    "nctid": "NCT04690192",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.8134,
+    "decision": "BORDERLINE_REVIEW",
+    "decision_confidence": 0.2733,
+    "decision_probabilities": {
+      "PASS": 0.2297,
+      "FAIL": 0.2547,
+      "BORDERLINE_REVIEW": 0.5156
+    },
+    "primary_risk": "scale2_target_engagement",
+    "primary_risk_probabilities": {
+      "low_risk": 0.1762,
+      "scale1_molecular_pk_toxicity": 0.2165,
+      "scale2_target_engagement": 0.3327,
+      "scale3_pathway_redundancy": 0.0439,
+      "scale4_organ_safety_essentiality": 0.1164,
+      "scale5_clinical_genetics_recruitment": 0.1143
+    },
+    "feasibility_score": 2.3012,
+    "hint_probability": 0.496172,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 1.4288,
+      "scale2_target_protein": 1.3353,
+      "scale3_pathway_network": 0.9944,
+      "scale4_organ_safety": 1.4951,
+      "scale5_clinical_genetics": 1.3482
+    },
+    "state_hash": "6c88c803bef85f14"
+  },
+  {
+    "nctid": "NCT06003179",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.7294,
+    "decision": "BORDERLINE_REVIEW",
+    "decision_confidence": 0.2446,
+    "decision_probabilities": {
+      "PASS": 0.2266,
+      "FAIL": 0.277,
+      "BORDERLINE_REVIEW": 0.4964
+    },
+    "primary_risk": "scale2_target_engagement",
+    "primary_risk_probabilities": {
+      "low_risk": 0.1734,
+      "scale1_molecular_pk_toxicity": 0.1795,
+      "scale2_target_engagement": 0.3337,
+      "scale3_pathway_redundancy": 0.0468,
+      "scale4_organ_safety_essentiality": 0.1143,
+      "scale5_clinical_genetics_recruitment": 0.1523
+    },
+    "feasibility_score": 2.2202,
+    "hint_probability": 0.559654,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 1.386,
+      "scale2_target_protein": 1.2145,
+      "scale3_pathway_network": 0.9936,
+      "scale4_organ_safety": 1.367,
+      "scale5_clinical_genetics": 1.3567
+    },
+    "state_hash": "ee6800cc6675cd10"
+  },
+  {
+    "nctid": "NCT06761677",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.8849,
+    "decision": "BORDERLINE_REVIEW",
+    "decision_confidence": 0.2678,
+    "decision_probabilities": {
+      "PASS": 0.2493,
+      "FAIL": 0.2388,
+      "BORDERLINE_REVIEW": 0.5119
+    },
+    "primary_risk": "scale1_molecular_pk_toxicity",
+    "primary_risk_probabilities": {
+      "low_risk": 0.1623,
+      "scale1_molecular_pk_toxicity": 0.3432,
+      "scale2_target_engagement": 0.1675,
+      "scale3_pathway_redundancy": 0.0616,
+      "scale4_organ_safety_essentiality": 0.1501,
+      "scale5_clinical_genetics_recruitment": 0.1153
+    },
+    "feasibility_score": 1.8075,
+    "hint_probability": 0.639529,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 1.5877,
+      "scale2_target_protein": 1.9912,
+      "scale3_pathway_network": 1.061,
+      "scale4_organ_safety": 1.4776,
+      "scale5_clinical_genetics": 1.527
+    },
+    "state_hash": "b22c225b1248af19"
+  },
+  {
+    "nctid": "NCT06449482",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.9082,
+    "decision": "PASS",
+    "decision_confidence": 0.1515,
+    "decision_probabilities": {
+      "PASS": 0.4344,
+      "FAIL": 0.1705,
+      "BORDERLINE_REVIEW": 0.3952
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.3241,
+      "scale1_molecular_pk_toxicity": 0.2218,
+      "scale2_target_engagement": 0.0804,
+      "scale3_pathway_redundancy": 0.0889,
+      "scale4_organ_safety_essentiality": 0.1493,
+      "scale5_clinical_genetics_recruitment": 0.1356
+    },
+    "feasibility_score": 2.4284,
+    "hint_probability": 0.466464,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 1.9949,
+      "scale2_target_protein": 3.0504,
+      "scale3_pathway_network": 1.6869,
+      "scale4_organ_safety": 1.7932,
+      "scale5_clinical_genetics": 1.9586
+    },
+    "state_hash": "44144b9a4f0bd997"
+  },
+  {
+    "nctid": "NCT05590234",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.9034,
+    "decision": "BORDERLINE_REVIEW",
+    "decision_confidence": 0.1953,
+    "decision_probabilities": {
+      "PASS": 0.3576,
+      "FAIL": 0.1789,
+      "BORDERLINE_REVIEW": 0.4635
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.3845,
+      "scale1_molecular_pk_toxicity": 0.1914,
+      "scale2_target_engagement": 0.1648,
+      "scale3_pathway_redundancy": 0.0254,
+      "scale4_organ_safety_essentiality": 0.1052,
+      "scale5_clinical_genetics_recruitment": 0.1287
+    },
+    "feasibility_score": 2.8248,
+    "hint_probability": 0.532165,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 1.5359,
+      "scale2_target_protein": 1.1983,
+      "scale3_pathway_network": 0.9243,
+      "scale4_organ_safety": 1.244,
+      "scale5_clinical_genetics": 1.2061
+    },
+    "state_hash": "4c57ff1d3dfaf984"
+  },
+  {
+    "nctid": "NCT07217379",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.8944,
+    "decision": "BORDERLINE_REVIEW",
+    "decision_confidence": 0.1238,
+    "decision_probabilities": {
+      "PASS": 0.3856,
+      "FAIL": 0.1985,
+      "BORDERLINE_REVIEW": 0.4159
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.3691,
+      "scale1_molecular_pk_toxicity": 0.1699,
+      "scale2_target_engagement": 0.0977,
+      "scale3_pathway_redundancy": 0.1117,
+      "scale4_organ_safety_essentiality": 0.1083,
+      "scale5_clinical_genetics_recruitment": 0.1433
+    },
+    "feasibility_score": 2.5102,
+    "hint_probability": 0.681981,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 1.9449,
+      "scale2_target_protein": 3.1196,
+      "scale3_pathway_network": 1.7509,
+      "scale4_organ_safety": 1.2978,
+      "scale5_clinical_genetics": 2.023
+    },
+    "state_hash": "af753179e550ae19"
+  },
+  {
+    "nctid": "NCT03153280",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.85,
+    "decision": "BORDERLINE_REVIEW",
+    "decision_confidence": 0.2126,
+    "decision_probabilities": {
+      "PASS": 0.3051,
+      "FAIL": 0.2199,
+      "BORDERLINE_REVIEW": 0.4751
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.2834,
+      "scale1_molecular_pk_toxicity": 0.2331,
+      "scale2_target_engagement": 0.1441,
+      "scale3_pathway_redundancy": 0.1115,
+      "scale4_organ_safety_essentiality": 0.1328,
+      "scale5_clinical_genetics_recruitment": 0.0951
+    },
+    "feasibility_score": 2.361,
+    "hint_probability": 0.530382,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 1.8028,
+      "scale2_target_protein": 2.7266,
+      "scale3_pathway_network": 1.8652,
+      "scale4_organ_safety": 1.9153,
+      "scale5_clinical_genetics": 2.0153
+    },
+    "state_hash": "d66d084a3271cefa"
+  },
+  {
+    "nctid": "NCT05741710",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.4708,
+    "decision": "BORDERLINE_REVIEW",
+    "decision_confidence": 0.346,
+    "decision_probabilities": {
+      "PASS": 0.0545,
+      "FAIL": 0.3815,
+      "BORDERLINE_REVIEW": 0.564
+    },
+    "primary_risk": "scale2_target_engagement",
+    "primary_risk_probabilities": {
+      "low_risk": 0.0774,
+      "scale1_molecular_pk_toxicity": 0.2289,
+      "scale2_target_engagement": 0.4432,
+      "scale3_pathway_redundancy": 0.0249,
+      "scale4_organ_safety_essentiality": 0.1137,
+      "scale5_clinical_genetics_recruitment": 0.1119
+    },
+    "feasibility_score": 1.5428,
+    "hint_probability": 0.544515,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 1.1563,
+      "scale2_target_protein": 0.9891,
+      "scale3_pathway_network": 0.9355,
+      "scale4_organ_safety": 1.5052,
+      "scale5_clinical_genetics": 1.0472
+    },
+    "state_hash": "237016dae46d58dc"
+  },
+  {
+    "nctid": "NCT04834973",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.8257,
+    "decision": "BORDERLINE_REVIEW",
+    "decision_confidence": 0.2676,
+    "decision_probabilities": {
+      "PASS": 0.2481,
+      "FAIL": 0.2402,
+      "BORDERLINE_REVIEW": 0.5117
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.2522,
+      "scale1_molecular_pk_toxicity": 0.1908,
+      "scale2_target_engagement": 0.2049,
+      "scale3_pathway_redundancy": 0.0837,
+      "scale4_organ_safety_essentiality": 0.0942,
+      "scale5_clinical_genetics_recruitment": 0.1742
+    },
+    "feasibility_score": 1.9204,
+    "hint_probability": 0.45978,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 1.5123,
+      "scale2_target_protein": 1.3031,
+      "scale3_pathway_network": 1.5211,
+      "scale4_organ_safety": 1.4268,
+      "scale5_clinical_genetics": 1.5682
+    },
+    "state_hash": "1d6dd1ad71cc36b4"
+  },
+  {
+    "nctid": "NCT06056570",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.9328,
+    "decision": "PASS",
+    "decision_confidence": 0.2259,
+    "decision_probabilities": {
+      "PASS": 0.4839,
+      "FAIL": 0.1769,
+      "BORDERLINE_REVIEW": 0.3391
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.4482,
+      "scale1_molecular_pk_toxicity": 0.1899,
+      "scale2_target_engagement": 0.0972,
+      "scale3_pathway_redundancy": 0.0567,
+      "scale4_organ_safety_essentiality": 0.1066,
+      "scale5_clinical_genetics_recruitment": 0.1016
+    },
+    "feasibility_score": 2.8891,
+    "hint_probability": 0.408142,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 2.1783,
+      "scale2_target_protein": 3.0407,
+      "scale3_pathway_network": 1.7454,
+      "scale4_organ_safety": 1.5051,
+      "scale5_clinical_genetics": 1.951
+    },
+    "state_hash": "0b419180a02a83f8"
+  },
+  {
+    "nctid": "NCT04994977",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.8406,
+    "decision": "BORDERLINE_REVIEW",
+    "decision_confidence": 0.3032,
+    "decision_probabilities": {
+      "PASS": 0.1731,
+      "FAIL": 0.2915,
+      "BORDERLINE_REVIEW": 0.5355
+    },
+    "primary_risk": "scale2_target_engagement",
+    "primary_risk_probabilities": {
+      "low_risk": 0.155,
+      "scale1_molecular_pk_toxicity": 0.1863,
+      "scale2_target_engagement": 0.3745,
+      "scale3_pathway_redundancy": 0.0405,
+      "scale4_organ_safety_essentiality": 0.1158,
+      "scale5_clinical_genetics_recruitment": 0.1279
+    },
+    "feasibility_score": 2.1589,
+    "hint_probability": 0.308891,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 1.2706,
+      "scale2_target_protein": 1.1436,
+      "scale3_pathway_network": 0.9143,
+      "scale4_organ_safety": 1.4715,
+      "scale5_clinical_genetics": 1.1753
+    },
+    "state_hash": "9d7933b8b01bf63b"
+  },
+  {
+    "nctid": "NCT04937166",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.9419,
+    "decision": "PASS",
+    "decision_confidence": 0.4665,
+    "decision_probabilities": {
+      "PASS": 0.6444,
+      "FAIL": 0.1051,
+      "BORDERLINE_REVIEW": 0.2505
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.5265,
+      "scale1_molecular_pk_toxicity": 0.1479,
+      "scale2_target_engagement": 0.0643,
+      "scale3_pathway_redundancy": 0.0718,
+      "scale4_organ_safety_essentiality": 0.1013,
+      "scale5_clinical_genetics_recruitment": 0.0883
+    },
+    "feasibility_score": 2.7952,
+    "hint_probability": 0.631663,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 2.5192,
+      "scale2_target_protein": 3.1374,
+      "scale3_pathway_network": 1.7587,
+      "scale4_organ_safety": 1.7299,
+      "scale5_clinical_genetics": 2.2269
+    },
+    "state_hash": "4df5055353d54a9b"
+  },
+  {
+    "nctid": "NCT04803227",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.865,
+    "decision": "BORDERLINE_REVIEW",
+    "decision_confidence": 0.2416,
+    "decision_probabilities": {
+      "PASS": 0.2851,
+      "FAIL": 0.2205,
+      "BORDERLINE_REVIEW": 0.4944
+    },
+    "primary_risk": "low_risk",
+    "primary_risk_probabilities": {
+      "low_risk": 0.2949,
+      "scale1_molecular_pk_toxicity": 0.1947,
+      "scale2_target_engagement": 0.1408,
+      "scale3_pathway_redundancy": 0.0876,
+      "scale4_organ_safety_essentiality": 0.1342,
+      "scale5_clinical_genetics_recruitment": 0.1478
+    },
+    "feasibility_score": 2.201,
+    "hint_probability": 0.497571,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 1.7425,
+      "scale2_target_protein": 2.6325,
+      "scale3_pathway_network": 1.5615,
+      "scale4_organ_safety": 1.4177,
+      "scale5_clinical_genetics": 1.5494
+    },
+    "state_hash": "60ec1d6f23c59de6"
+  },
+  {
+    "nctid": "NCT05788328",
+    "mode": "hybrid",
+    "model": "clinical-kev-4b",
+    "pass_probability": 0.8615,
+    "decision": "BORDERLINE_REVIEW",
+    "decision_confidence": 0.1603,
+    "decision_probabilities": {
+      "PASS": 0.3535,
+      "FAIL": 0.2063,
+      "BORDERLINE_REVIEW": 0.4402
+    },
+    "primary_risk": "scale1_molecular_pk_toxicity",
+    "primary_risk_probabilities": {
+      "low_risk": 0.284,
+      "scale1_molecular_pk_toxicity": 0.2983,
+      "scale2_target_engagement": 0.1892,
+      "scale3_pathway_redundancy": 0.0189,
+      "scale4_organ_safety_essentiality": 0.1015,
+      "scale5_clinical_genetics_recruitment": 0.1081
+    },
+    "feasibility_score": 2.6623,
+    "hint_probability": 0.540178,
+    "multiscale_scores": {
+      "scale1_molecular_pk": 1.7102,
+      "scale2_target_protein": 1.2447,
+      "scale3_pathway_network": 0.9571,
+      "scale4_organ_safety": 1.401,
+      "scale5_clinical_genetics": 1.2545
+    },
+    "state_hash": "25ecfb11dcb59bb9"
+  }
+]

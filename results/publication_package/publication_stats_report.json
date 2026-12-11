@@ -1,0 +1,1850 @@
+{
+  "top_phases": {
+    "phase_I": {
+      "best_model": "Murshid804 + LoRA Clinical-Kev-4B Stack",
+      "prevalence": 0.5534,
+      "best_metrics": {
+        "pr_auc": 0.7169555170224731,
+        "roc_auc": 0.6939069575957184,
+        "f1_at_0_5": 0.7128205128205128,
+        "precision_at_0_5": 0.6420323325635104,
+        "recall_at_0_5": 0.8011527377521613,
+        "accuracy_at_0_5": 0.6427432216905901,
+        "brier_score": 0.22037158166167942,
+        "ece": 0.045394550239234444
+      },
+      "best_npr_auc": 0.3662,
+      "statistical_tests": {
+        "All_5_Scales_vs_Mol_Clinical": {
+          "delong": {
+            "auc_a": 0.597,
+            "auc_b": 0.5948,
+            "delta_auc": -0.0021,
+            "se_diff": 0.0143,
+            "z_score": -0.1501,
+            "p_value": 0.8807,
+            "significance": "ns",
+            "ci_95": [
+              -0.0302,
+              0.0259
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.6491,
+              "obs_b": 0.6517,
+              "delta": 0.0027,
+              "ci_95": [
+                -0.0201,
+                0.0276
+              ],
+              "p_boot": 0.796
+            },
+            "roc_auc": {
+              "obs_a": 0.597,
+              "obs_b": 0.5948,
+              "delta": -0.0021,
+              "ci_95": [
+                -0.0281,
+                0.026
+              ],
+              "p_boot": 0.9
+            },
+            "brier_score": {
+              "obs_a": 0.2426,
+              "obs_b": 0.242,
+              "delta": -0.0006,
+              "ci_95": [
+                -0.0064,
+                0.0047
+              ],
+              "p_boot": 0.79
+            }
+          }
+        },
+        "Protocol_Scale5p_vs_All_5_Scales": {
+          "delong": {
+            "auc_a": 0.5948,
+            "auc_b": 0.6833,
+            "delta_auc": 0.0885,
+            "se_diff": 0.02281,
+            "z_score": 3.8797,
+            "p_value": 0.0001046,
+            "significance": "***",
+            "ci_95": [
+              0.0438,
+              0.1332
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.6517,
+              "obs_b": 0.7182,
+              "delta": 0.0665,
+              "ci_95": [
+                0.0267,
+                0.1082
+              ],
+              "p_boot": 0.0
+            },
+            "roc_auc": {
+              "obs_a": 0.5948,
+              "obs_b": 0.6833,
+              "delta": 0.0885,
+              "ci_95": [
+                0.0474,
+                0.1298
+              ],
+              "p_boot": 0.0
+            },
+            "brier_score": {
+              "obs_a": 0.242,
+              "obs_b": 0.2234,
+              "delta": -0.0185,
+              "ci_95": [
+                -0.0301,
+                -0.0071
+              ],
+              "p_boot": 0.0
+            }
+          }
+        },
+        "LoRA_Clinical_Kev_Stack_vs_Hybrid": {
+          "delong": {
+            "auc_a": 0.6808,
+            "auc_b": 0.6939,
+            "delta_auc": 0.0131,
+            "se_diff": 0.01133,
+            "z_score": 1.1605,
+            "p_value": 0.2458,
+            "significance": "ns",
+            "ci_95": [
+              -0.0091,
+              0.0354
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.715,
+              "obs_b": 0.717,
+              "delta": 0.002,
+              "ci_95": [
+                -0.0265,
+                0.0299
+              ],
+              "p_boot": 0.864
+            },
+            "roc_auc": {
+              "obs_a": 0.6808,
+              "obs_b": 0.6939,
+              "delta": 0.0131,
+              "ci_95": [
+                -0.0076,
+                0.0355
+              ],
+              "p_boot": 0.232
+            },
+            "brier_score": {
+              "obs_a": 0.2242,
+              "obs_b": 0.2204,
+              "delta": -0.0038,
+              "ci_95": [
+                -0.0096,
+                0.002
+              ],
+              "p_boot": 0.196
+            }
+          }
+        },
+        "LoRA_Clinical_Kev_vs_Base_ZeroShot_Kev": {
+          "delong": {
+            "auc_a": 0.5657,
+            "auc_b": 0.656,
+            "delta_auc": 0.0904,
+            "se_diff": 0.02347,
+            "z_score": 3.8507,
+            "p_value": 0.0001178,
+            "significance": "***",
+            "ci_95": [
+              0.0444,
+              0.1364
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.6003,
+              "obs_b": 0.665,
+              "delta": 0.0647,
+              "ci_95": [
+                0.0153,
+                0.1124
+              ],
+              "p_boot": 0.008
+            },
+            "roc_auc": {
+              "obs_a": 0.5657,
+              "obs_b": 0.656,
+              "delta": 0.0904,
+              "ci_95": [
+                0.0464,
+                0.1381
+              ],
+              "p_boot": 0.0
+            },
+            "brier_score": {
+              "obs_a": 0.2718,
+              "obs_b": 0.318,
+              "delta": 0.0462,
+              "ci_95": [
+                0.0306,
+                0.0606
+              ],
+              "p_boot": 0.0
+            }
+          }
+        },
+        "Best_Murshid804_vs_ZeroShot_Kev": {
+          "delong": {
+            "auc_a": 0.5657,
+            "auc_b": 0.6939,
+            "delta_auc": 0.1282,
+            "se_diff": 0.02743,
+            "z_score": 4.6752,
+            "p_value": 2.937e-06,
+            "significance": "***",
+            "ci_95": [
+              0.0745,
+              0.182
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.6003,
+              "obs_b": 0.717,
+              "delta": 0.1166,
+              "ci_95": [
+                0.0619,
+                0.1687
+              ],
+              "p_boot": 0.0
+            },
+            "roc_auc": {
+              "obs_a": 0.5657,
+              "obs_b": 0.6939,
+              "delta": 0.1282,
+              "ci_95": [
+                0.0751,
+                0.182
+              ],
+              "p_boot": 0.0
+            },
+            "brier_score": {
+              "obs_a": 0.2718,
+              "obs_b": 0.2204,
+              "delta": -0.0514,
+              "ci_95": [
+                -0.0679,
+                -0.0357
+              ],
+              "p_boot": 0.0
+            }
+          }
+        }
+      }
+    },
+    "phase_II": {
+      "best_model": "Murshid804 + LoRA Clinical-Kev-4B Stack",
+      "prevalence": 0.555,
+      "best_metrics": {
+        "pr_auc": 0.7933088824169953,
+        "roc_auc": 0.7514201181680401,
+        "f1_at_0_5": 0.7195253505933118,
+        "precision_at_0_5": 0.7126068376068376,
+        "recall_at_0_5": 0.7265795206971678,
+        "accuracy_at_0_5": 0.6856106408706167,
+        "brier_score": 0.20068293876877327,
+        "ece": 0.015800250906892396
+      },
+      "best_npr_auc": 0.5355,
+      "statistical_tests": {
+        "All_5_Scales_vs_Mol_Clinical": {
+          "delong": {
+            "auc_a": 0.6399,
+            "auc_b": 0.6505,
+            "delta_auc": 0.0106,
+            "se_diff": 0.00496,
+            "z_score": 2.1378,
+            "p_value": 0.03253,
+            "significance": "*",
+            "ci_95": [
+              0.0009,
+              0.0203
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.6985,
+              "obs_b": 0.7139,
+              "delta": 0.0154,
+              "ci_95": [
+                0.0037,
+                0.0265
+              ],
+              "p_boot": 0.004
+            },
+            "roc_auc": {
+              "obs_a": 0.6399,
+              "obs_b": 0.6505,
+              "delta": 0.0106,
+              "ci_95": [
+                0.0001,
+                0.0207
+              ],
+              "p_boot": 0.044
+            },
+            "brier_score": {
+              "obs_a": 0.233,
+              "obs_b": 0.2311,
+              "delta": -0.0019,
+              "ci_95": [
+                -0.0038,
+                0.0001
+              ],
+              "p_boot": 0.058
+            }
+          }
+        },
+        "Protocol_Scale5p_vs_All_5_Scales": {
+          "delong": {
+            "auc_a": 0.6505,
+            "auc_b": 0.7082,
+            "delta_auc": 0.0577,
+            "se_diff": 0.01027,
+            "z_score": 5.6192,
+            "p_value": 1.919e-08,
+            "significance": "***",
+            "ci_95": [
+              0.0376,
+              0.0778
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.7139,
+              "obs_b": 0.7609,
+              "delta": 0.047,
+              "ci_95": [
+                0.0293,
+                0.0657
+              ],
+              "p_boot": 0.0
+            },
+            "roc_auc": {
+              "obs_a": 0.6505,
+              "obs_b": 0.7082,
+              "delta": 0.0577,
+              "ci_95": [
+                0.0376,
+                0.0772
+              ],
+              "p_boot": 0.0
+            },
+            "brier_score": {
+              "obs_a": 0.2311,
+              "obs_b": 0.2161,
+              "delta": -0.015,
+              "ci_95": [
+                -0.0198,
+                -0.0103
+              ],
+              "p_boot": 0.0
+            }
+          }
+        },
+        "LoRA_Clinical_Kev_Stack_vs_Hybrid": {
+          "delong": {
+            "auc_a": 0.7082,
+            "auc_b": 0.7514,
+            "delta_auc": 0.0432,
+            "se_diff": 0.006,
+            "z_score": 7.2035,
+            "p_value": 5.87e-13,
+            "significance": "***",
+            "ci_95": [
+              0.0315,
+              0.055
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.7609,
+              "obs_b": 0.7933,
+              "delta": 0.0324,
+              "ci_95": [
+                0.0204,
+                0.0446
+              ],
+              "p_boot": 0.0
+            },
+            "roc_auc": {
+              "obs_a": 0.7082,
+              "obs_b": 0.7514,
+              "delta": 0.0432,
+              "ci_95": [
+                0.031,
+                0.0549
+              ],
+              "p_boot": 0.0
+            },
+            "brier_score": {
+              "obs_a": 0.2161,
+              "obs_b": 0.2007,
+              "delta": -0.0154,
+              "ci_95": [
+                -0.0193,
+                -0.0112
+              ],
+              "p_boot": 0.0
+            }
+          }
+        },
+        "LoRA_Clinical_Kev_vs_Base_ZeroShot_Kev": {
+          "delong": {
+            "auc_a": 0.5861,
+            "auc_b": 0.7002,
+            "delta_auc": 0.1141,
+            "se_diff": 0.01384,
+            "z_score": 8.2452,
+            "p_value": 1.648e-16,
+            "significance": "***",
+            "ci_95": [
+              0.087,
+              0.1412
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.6203,
+              "obs_b": 0.7429,
+              "delta": 0.1225,
+              "ci_95": [
+                0.0915,
+                0.1507
+              ],
+              "p_boot": 0.0
+            },
+            "roc_auc": {
+              "obs_a": 0.5861,
+              "obs_b": 0.7002,
+              "delta": 0.1141,
+              "ci_95": [
+                0.0858,
+                0.1429
+              ],
+              "p_boot": 0.0
+            },
+            "brier_score": {
+              "obs_a": 0.2705,
+              "obs_b": 0.3114,
+              "delta": 0.0409,
+              "ci_95": [
+                0.0333,
+                0.0486
+              ],
+              "p_boot": 0.0
+            }
+          }
+        },
+        "Best_Murshid804_vs_ZeroShot_Kev": {
+          "delong": {
+            "auc_a": 0.5861,
+            "auc_b": 0.7514,
+            "delta_auc": 0.1653,
+            "se_diff": 0.01583,
+            "z_score": 10.4391,
+            "p_value": 1.644e-25,
+            "significance": "***",
+            "ci_95": [
+              0.1343,
+              0.1963
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.6203,
+              "obs_b": 0.7933,
+              "delta": 0.173,
+              "ci_95": [
+                0.1412,
+                0.2083
+              ],
+              "p_boot": 0.0
+            },
+            "roc_auc": {
+              "obs_a": 0.5861,
+              "obs_b": 0.7514,
+              "delta": 0.1653,
+              "ci_95": [
+                0.1358,
+                0.1974
+              ],
+              "p_boot": 0.0
+            },
+            "brier_score": {
+              "obs_a": 0.2705,
+              "obs_b": 0.2007,
+              "delta": -0.0698,
+              "ci_95": [
+                -0.0825,
+                -0.0575
+              ],
+              "p_boot": 0.0
+            }
+          }
+        }
+      }
+    },
+    "phase_III": {
+      "best_model": "Murshid804 + LoRA Clinical-Kev-4B Stack",
+      "prevalence": 0.7496,
+      "best_metrics": {
+        "pr_auc": 0.9231835667282445,
+        "roc_auc": 0.8239262086617207,
+        "f1_at_0_5": 0.8783185840707964,
+        "precision_at_0_5": 0.8366701791359326,
+        "recall_at_0_5": 0.9243306169965075,
+        "accuracy_at_0_5": 0.8080279232111692,
+        "brier_score": 0.13725499642830977,
+        "ece": 0.03560576178010472
+      },
+      "best_npr_auc": 0.6933,
+      "statistical_tests": {
+        "All_5_Scales_vs_Mol_Clinical": {
+          "delong": {
+            "auc_a": 0.7113,
+            "auc_b": 0.7185,
+            "delta_auc": 0.0072,
+            "se_diff": 0.00463,
+            "z_score": 1.5434,
+            "p_value": 0.1227,
+            "significance": "ns",
+            "ci_95": [
+              -0.0019,
+              0.0162
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.8706,
+              "obs_b": 0.8784,
+              "delta": 0.0078,
+              "ci_95": [
+                -0.0005,
+                0.0157
+              ],
+              "p_boot": 0.062
+            },
+            "roc_auc": {
+              "obs_a": 0.7113,
+              "obs_b": 0.7185,
+              "delta": 0.0072,
+              "ci_95": [
+                -0.0017,
+                0.0156
+              ],
+              "p_boot": 0.138
+            },
+            "brier_score": {
+              "obs_a": 0.1759,
+              "obs_b": 0.1751,
+              "delta": -0.0008,
+              "ci_95": [
+                -0.0026,
+                0.0011
+              ],
+              "p_boot": 0.406
+            }
+          }
+        },
+        "Protocol_Scale5p_vs_All_5_Scales": {
+          "delong": {
+            "auc_a": 0.7185,
+            "auc_b": 0.7466,
+            "delta_auc": 0.0281,
+            "se_diff": 0.0112,
+            "z_score": 2.5087,
+            "p_value": 0.01212,
+            "significance": "*",
+            "ci_95": [
+              0.0061,
+              0.05
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.8784,
+              "obs_b": 0.8898,
+              "delta": 0.0114,
+              "ci_95": [
+                -0.0004,
+                0.0238
+              ],
+              "p_boot": 0.062
+            },
+            "roc_auc": {
+              "obs_a": 0.7185,
+              "obs_b": 0.7466,
+              "delta": 0.0281,
+              "ci_95": [
+                0.0054,
+                0.0508
+              ],
+              "p_boot": 0.014
+            },
+            "brier_score": {
+              "obs_a": 0.1751,
+              "obs_b": 0.1645,
+              "delta": -0.0106,
+              "ci_95": [
+                -0.0157,
+                -0.0051
+              ],
+              "p_boot": 0.0
+            }
+          }
+        },
+        "LoRA_Clinical_Kev_Stack_vs_Hybrid": {
+          "delong": {
+            "auc_a": 0.7547,
+            "auc_b": 0.8239,
+            "delta_auc": 0.0692,
+            "se_diff": 0.01051,
+            "z_score": 6.5845,
+            "p_value": 4.565e-11,
+            "significance": "***",
+            "ci_95": [
+              0.0486,
+              0.0898
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.893,
+              "obs_b": 0.9232,
+              "delta": 0.0302,
+              "ci_95": [
+                0.0176,
+                0.043
+              ],
+              "p_boot": 0.0
+            },
+            "roc_auc": {
+              "obs_a": 0.7547,
+              "obs_b": 0.8239,
+              "delta": 0.0692,
+              "ci_95": [
+                0.0498,
+                0.0903
+              ],
+              "p_boot": 0.0
+            },
+            "brier_score": {
+              "obs_a": 0.1643,
+              "obs_b": 0.1373,
+              "delta": -0.027,
+              "ci_95": [
+                -0.0328,
+                -0.0208
+              ],
+              "p_boot": 0.0
+            }
+          }
+        },
+        "LoRA_Clinical_Kev_vs_Base_ZeroShot_Kev": {
+          "delong": {
+            "auc_a": 0.613,
+            "auc_b": 0.7885,
+            "delta_auc": 0.1755,
+            "se_diff": 0.0183,
+            "z_score": 9.5931,
+            "p_value": 8.549e-22,
+            "significance": "***",
+            "ci_95": [
+              0.1397,
+              0.2114
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.8269,
+              "obs_b": 0.9085,
+              "delta": 0.0816,
+              "ci_95": [
+                0.0566,
+                0.1057
+              ],
+              "p_boot": 0.0
+            },
+            "roc_auc": {
+              "obs_a": 0.613,
+              "obs_b": 0.7885,
+              "delta": 0.1755,
+              "ci_95": [
+                0.1349,
+                0.2121
+              ],
+              "p_boot": 0.0
+            },
+            "brier_score": {
+              "obs_a": 0.1838,
+              "obs_b": 0.1817,
+              "delta": -0.0021,
+              "ci_95": [
+                -0.011,
+                0.0062
+              ],
+              "p_boot": 0.588
+            }
+          }
+        },
+        "Best_Murshid804_vs_ZeroShot_Kev": {
+          "delong": {
+            "auc_a": 0.613,
+            "auc_b": 0.8239,
+            "delta_auc": 0.2109,
+            "se_diff": 0.01914,
+            "z_score": 11.0207,
+            "p_value": 3.036e-28,
+            "significance": "***",
+            "ci_95": [
+              0.1734,
+              0.2484
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.8269,
+              "obs_b": 0.9232,
+              "delta": 0.0963,
+              "ci_95": [
+                0.0712,
+                0.1228
+              ],
+              "p_boot": 0.0
+            },
+            "roc_auc": {
+              "obs_a": 0.613,
+              "obs_b": 0.8239,
+              "delta": 0.2109,
+              "ci_95": [
+                0.1727,
+                0.2481
+              ],
+              "p_boot": 0.0
+            },
+            "brier_score": {
+              "obs_a": 0.1838,
+              "obs_b": 0.1373,
+              "delta": -0.0465,
+              "ci_95": [
+                -0.057,
+                -0.0362
+              ],
+              "p_boot": 0.0
+            }
+          }
+        }
+      }
+    }
+  },
+  "prospective_2021_2025": {
+    "phase_I": {
+      "n": 32,
+      "zeroshot_kev_roc": 0.48437499999999994,
+      "mol_clin_roc": 0.4791666666666667,
+      "all_5scale_roc": 0.40625,
+      "all_5scale_pr": 0.23488067338873792,
+      "stack_brier": 0.2927347581418335,
+      "clinical_kev_zeroshot_roc": 0.44791666666666663,
+      "clinical_kev_roc": 0.421875,
+      "delong_5scale_vs_zeroshot_llm": {
+        "auc_a": 0.4844,
+        "auc_b": 0.4062,
+        "delta_auc": -0.0781,
+        "se_diff": 0.14839,
+        "z_score": -0.5265,
+        "p_value": 0.5986,
+        "significance": "ns",
+        "ci_95": [
+          -0.369,
+          0.2127
+        ]
+      },
+      "delong_clinical_kev_vs_zeroshot_llm": {
+        "auc_a": 0.4844,
+        "auc_b": 0.4219,
+        "delta_auc": -0.0625,
+        "se_diff": 0.08536,
+        "z_score": -0.7322,
+        "p_value": 0.4641,
+        "significance": "ns",
+        "ci_95": [
+          -0.2298,
+          0.1048
+        ]
+      }
+    },
+    "phase_II": {
+      "n": 119,
+      "zeroshot_kev_roc": 0.44288793103448276,
+      "mol_clin_roc": 0.6278735632183908,
+      "all_5scale_roc": 0.6458333333333334,
+      "all_5scale_pr": 0.453830687245498,
+      "stack_brier": 0.2372603945938294,
+      "clinical_kev_zeroshot_roc": 0.5242456896551724,
+      "clinical_kev_roc": 0.6487068965517241,
+      "delong_5scale_vs_zeroshot_llm": {
+        "auc_a": 0.4429,
+        "auc_b": 0.6458,
+        "delta_auc": 0.2029,
+        "se_diff": 0.09097,
+        "z_score": 2.2309,
+        "p_value": 0.02569,
+        "significance": "*",
+        "ci_95": [
+          0.0246,
+          0.3812
+        ]
+      },
+      "delong_clinical_kev_vs_zeroshot_llm": {
+        "auc_a": 0.4429,
+        "auc_b": 0.6487,
+        "delta_auc": 0.2058,
+        "se_diff": 0.07502,
+        "z_score": 2.7437,
+        "p_value": 0.006076,
+        "significance": "**",
+        "ci_95": [
+          0.0588,
+          0.3529
+        ]
+      }
+    },
+    "phase_III": {
+      "n": 171,
+      "zeroshot_kev_roc": 0.6159279778393352,
+      "mol_clin_roc": 0.7001385041551247,
+      "all_5scale_roc": 0.7023545706371191,
+      "all_5scale_pr": 0.7544892832527273,
+      "stack_brier": 0.22280034759703482,
+      "clinical_kev_zeroshot_roc": 0.7209141274238227,
+      "clinical_kev_roc": 0.7721606648199446,
+      "delong_5scale_vs_zeroshot_llm": {
+        "auc_a": 0.6159,
+        "auc_b": 0.7024,
+        "delta_auc": 0.0864,
+        "se_diff": 0.0552,
+        "z_score": 1.5657,
+        "p_value": 0.1174,
+        "significance": "ns",
+        "ci_95": [
+          -0.0218,
+          0.1946
+        ]
+      },
+      "delong_clinical_kev_vs_zeroshot_llm": {
+        "auc_a": 0.6159,
+        "auc_b": 0.7722,
+        "delta_auc": 0.1562,
+        "se_diff": 0.04328,
+        "z_score": 3.6094,
+        "p_value": 0.0003069,
+        "significance": "***",
+        "ci_95": [
+          0.0714,
+          0.2411
+        ]
+      }
+    }
+  },
+  "labeler_audit": {
+    "total_trials": 627,
+    "tier_counts": {
+      "tier2_kev_adjudicated": 49,
+      "tier1_verified": 133,
+      "tier3_censored": 445
+    },
+    "censor_status_counts": {
+      "observed_weak": 49,
+      "observed": 133,
+      "unreported_completed": 340,
+      "admin_censored": 18,
+      "ambiguous_termination": 58,
+      "right_censored_ongoing": 9,
+      "unknown": 20
+    },
+    "reason_counts": {
+      "kev_adjudicated_pass": 8,
+      "why_stopped_efficacy_or_safety_failure": 20,
+      "why_stopped_recruitment_failure": 87,
+      "completed_no_posted_results_or_progression": 340,
+      "why_stopped_administrative_censored": 16,
+      "why_stopped_ambiguous": 47,
+      "kev_adjudicated_fail": 41,
+      "ctgov_primary_pvalue_nonsignificant": 3,
+      "phase_progression_to": 4,
+      "empty_why_stopped": 11,
+      "ongoing_status": 9,
+      "ctgov_primary_pvalue_significant": 19,
+      "unknown_status": 20,
+      "kev_admin_censored": 2
+    },
+    "tier1_verified_count": 133,
+    "tier1_positive_count": 23,
+    "tier1_positive_rate": 0.1729,
+    "combined_labeled_count": 182,
+    "validation_against_gold": {
+      "gold_total": 627,
+      "by_tier": {
+        "tier1_verified": {
+          "labeled_count": 133,
+          "total_count": 627,
+          "coverage": 0.2121,
+          "tp": 21,
+          "fp": 2,
+          "tn": 106,
+          "fn": 4,
+          "accuracy": 0.9549,
+          "precision": 0.913,
+          "recall": 0.84,
+          "f1": 0.875,
+          "cohen_kappa": 0.8475
+        },
+        "tier2_kev_adjudicated": {
+          "labeled_count": 49,
+          "total_count": 627,
+          "coverage": 0.0781,
+          "tp": 7,
+          "fp": 1,
+          "tn": 40,
+          "fn": 1,
+          "accuracy": 0.9592,
+          "precision": 0.875,
+          "recall": 0.875,
+          "f1": 0.875,
+          "cohen_kappa": 0.8506
+        },
+        "combined_labeled": {
+          "labeled_count": 182,
+          "total_count": 627,
+          "coverage": 0.2903,
+          "tp": 28,
+          "fp": 3,
+          "tn": 146,
+          "fn": 5,
+          "accuracy": 0.956,
+          "precision": 0.9032,
+          "recall": 0.8485,
+          "f1": 0.875,
+          "cohen_kappa": 0.8484
+        }
+      },
+      "by_reason": {
+        "why_stopped_recruitment_failure": {
+          "labeled_count": 87,
+          "total_count": 627,
+          "coverage": 0.1388,
+          "tp": 0,
+          "fp": 0,
+          "tn": 86,
+          "fn": 1,
+          "accuracy": 0.9885,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "cohen_kappa": 0.0
+        },
+        "kev_adjudicated_fail": {
+          "labeled_count": 41,
+          "total_count": 627,
+          "coverage": 0.0654,
+          "tp": 0,
+          "fp": 0,
+          "tn": 40,
+          "fn": 1,
+          "accuracy": 0.9756,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "cohen_kappa": 0.0
+        },
+        "why_stopped_efficacy_or_safety_failure": {
+          "labeled_count": 20,
+          "total_count": 627,
+          "coverage": 0.0319,
+          "tp": 0,
+          "fp": 0,
+          "tn": 19,
+          "fn": 1,
+          "accuracy": 0.95,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "cohen_kappa": 0.0
+        },
+        "ctgov_primary_pvalue_significant": {
+          "labeled_count": 19,
+          "total_count": 627,
+          "coverage": 0.0303,
+          "tp": 19,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "cohen_kappa": 0.0
+        },
+        "kev_adjudicated_pass": {
+          "labeled_count": 8,
+          "total_count": 627,
+          "coverage": 0.0128,
+          "tp": 7,
+          "fp": 1,
+          "tn": 0,
+          "fn": 0,
+          "accuracy": 0.875,
+          "precision": 0.875,
+          "recall": 1.0,
+          "f1": 0.9333,
+          "cohen_kappa": 0.0
+        },
+        "phase_progression_to": {
+          "labeled_count": 4,
+          "total_count": 627,
+          "coverage": 0.0064,
+          "tp": 2,
+          "fp": 2,
+          "tn": 0,
+          "fn": 0,
+          "accuracy": 0.5,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6667,
+          "cohen_kappa": 0.0
+        },
+        "ctgov_primary_pvalue_nonsignificant": {
+          "labeled_count": 3,
+          "total_count": 627,
+          "coverage": 0.0048,
+          "tp": 0,
+          "fp": 0,
+          "tn": 1,
+          "fn": 2,
+          "accuracy": 0.3333,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "cohen_kappa": -0.0
+        }
+      }
+    }
+  },
+  "therapeutic_area_subgroups": {
+    "phase_I": {
+      "Oncology": {
+        "n": 303,
+        "prevalence": 0.4422,
+        "pr_auc": 0.5964,
+        "npr_auc": 0.2765,
+        "roc_auc": 0.6535,
+        "brier_score": 0.2397,
+        "ece": 0.1058
+      },
+      "Infectious / Immune": {
+        "n": 125,
+        "prevalence": 0.6,
+        "pr_auc": 0.6818,
+        "npr_auc": 0.2044,
+        "roc_auc": 0.6157,
+        "brier_score": 0.2291,
+        "ece": 0.0888
+      },
+      "Other / Rare": {
+        "n": 62,
+        "prevalence": 0.7097,
+        "pr_auc": 0.7218,
+        "npr_auc": 0.0416,
+        "roc_auc": 0.5922,
+        "brier_score": 0.2025,
+        "ece": 0.1038
+      },
+      "Neurology / CNS": {
+        "n": 61,
+        "prevalence": 0.6393,
+        "pr_auc": 0.7796,
+        "npr_auc": 0.3888,
+        "roc_auc": 0.7226,
+        "brier_score": 0.1973,
+        "ece": 0.1045
+      },
+      "Metabolic / Endocrine": {
+        "n": 51,
+        "prevalence": 0.7843,
+        "pr_auc": 0.9125,
+        "npr_auc": 0.5943,
+        "roc_auc": 0.7455,
+        "brier_score": 0.1418,
+        "ece": 0.0908
+      },
+      "Cardiovascular": {
+        "n": 25,
+        "prevalence": 0.6,
+        "pr_auc": 0.8513,
+        "npr_auc": 0.6283,
+        "roc_auc": 0.7533,
+        "brier_score": 0.2031,
+        "ece": 0.1241
+      }
+    },
+    "phase_II": {
+      "Oncology": {
+        "n": 649,
+        "prevalence": 0.4561,
+        "pr_auc": 0.6679,
+        "npr_auc": 0.3894,
+        "roc_auc": 0.7062,
+        "brier_score": 0.2167,
+        "ece": 0.0254
+      },
+      "Infectious / Immune": {
+        "n": 421,
+        "prevalence": 0.6366,
+        "pr_auc": 0.869,
+        "npr_auc": 0.6395,
+        "roc_auc": 0.7967,
+        "brier_score": 0.1761,
+        "ece": 0.0423
+      },
+      "Neurology / CNS": {
+        "n": 214,
+        "prevalence": 0.5327,
+        "pr_auc": 0.7875,
+        "npr_auc": 0.5452,
+        "roc_auc": 0.7487,
+        "brier_score": 0.2043,
+        "ece": 0.0567
+      },
+      "Metabolic / Endocrine": {
+        "n": 153,
+        "prevalence": 0.7124,
+        "pr_auc": 0.8382,
+        "npr_auc": 0.4373,
+        "roc_auc": 0.7237,
+        "brier_score": 0.18,
+        "ece": 0.0794
+      },
+      "Other / Rare": {
+        "n": 133,
+        "prevalence": 0.6015,
+        "pr_auc": 0.7699,
+        "npr_auc": 0.4226,
+        "roc_auc": 0.7057,
+        "brier_score": 0.2117,
+        "ece": 0.1076
+      },
+      "Cardiovascular": {
+        "n": 84,
+        "prevalence": 0.6071,
+        "pr_auc": 0.8283,
+        "npr_auc": 0.563,
+        "roc_auc": 0.7112,
+        "brier_score": 0.2113,
+        "ece": 0.0986
+      }
+    },
+    "phase_III": {
+      "Infectious / Immune": {
+        "n": 403,
+        "prevalence": 0.8263,
+        "pr_auc": 0.9461,
+        "npr_auc": 0.6896,
+        "roc_auc": 0.8209,
+        "brier_score": 0.1113,
+        "ece": 0.0573
+      },
+      "Neurology / CNS": {
+        "n": 212,
+        "prevalence": 0.6651,
+        "pr_auc": 0.8276,
+        "npr_auc": 0.4853,
+        "roc_auc": 0.7542,
+        "brier_score": 0.1787,
+        "ece": 0.0528
+      },
+      "Oncology": {
+        "n": 201,
+        "prevalence": 0.592,
+        "pr_auc": 0.8503,
+        "npr_auc": 0.633,
+        "roc_auc": 0.7969,
+        "brier_score": 0.1848,
+        "ece": 0.0628
+      },
+      "Metabolic / Endocrine": {
+        "n": 189,
+        "prevalence": 0.8783,
+        "pr_auc": 0.9655,
+        "npr_auc": 0.7168,
+        "roc_auc": 0.8054,
+        "brier_score": 0.0886,
+        "ece": 0.0734
+      },
+      "Cardiovascular": {
+        "n": 71,
+        "prevalence": 0.7042,
+        "pr_auc": 0.8844,
+        "npr_auc": 0.6092,
+        "roc_auc": 0.8143,
+        "brier_score": 0.1555,
+        "ece": 0.1598
+      },
+      "Other / Rare": {
+        "n": 70,
+        "prevalence": 0.7143,
+        "pr_auc": 0.9286,
+        "npr_auc": 0.7501,
+        "roc_auc": 0.884,
+        "brier_score": 0.1376,
+        "ece": 0.1353
+      }
+    }
+  },
+  "clinical_case_studies": {
+    "phase_I": {
+      "high_confidence_true_failures": [
+        {
+          "nctid": "NCT02070406",
+          "phase": "phase 1",
+          "label": 0,
+          "predicted_prob": 0.1706,
+          "therapeutic_area": "Oncology",
+          "drugs": "['cyclophosphamide', 'fludarabine phosphate']",
+          "diseases": "['unspecified adult solid tumor, protocol specific']",
+          "target_genes": [
+            "POLA1",
+            "POLD1",
+            "POLD2",
+            "POLD3"
+          ],
+          "safety_liabilities": 3,
+          "safety_organs": [],
+          "disease_genetic_match": 0.0,
+          "pathway_count": 11.1,
+          "kev_primary_risk": "scale1_molecular_pk_toxicity",
+          "kev_decision": "BORDERLINE_REVIEW",
+          "why_stop": "\n    low accrual\n  "
+        },
+        {
+          "nctid": "NCT02728700",
+          "phase": "phase 1",
+          "label": 0,
+          "predicted_prob": 0.2039,
+          "therapeutic_area": "Oncology",
+          "drugs": "['mycophenolate mofetil', 'sirolimus']",
+          "diseases": "['adult hodgkin lymphoma', 'adult myelodysplastic syndrome', 'blast phase chronic myelogenous leukemia, bcr-abl1 positiv",
+          "target_genes": [
+            "FKBP1A",
+            "IMPDH1",
+            "IMPDH2"
+          ],
+          "safety_liabilities": 3,
+          "safety_organs": [],
+          "disease_genetic_match": 0.265,
+          "pathway_count": 5.0,
+          "kev_primary_risk": "scale1_molecular_pk_toxicity",
+          "kev_decision": "BORDERLINE_REVIEW",
+          "why_stop": "\n    accrual factor\n  "
+        },
+        {
+          "nctid": "NCT03113071",
+          "phase": "phase 1/phase 2",
+          "label": 0,
+          "predicted_prob": 0.2135,
+          "therapeutic_area": "Oncology",
+          "drugs": "['decitabine', 'digoxin']",
+          "diseases": "['acute myeloid leukemia', 'myelodysplastic syndromes']",
+          "target_genes": [
+            "PDE2A",
+            "PDE3A",
+            "PDE4A",
+            "PDE5A"
+          ],
+          "safety_liabilities": 18,
+          "safety_organs": [],
+          "disease_genetic_match": 0.0,
+          "pathway_count": 1.9,
+          "kev_primary_risk": "scale1_molecular_pk_toxicity",
+          "kev_decision": "FAIL",
+          "why_stop": "\n    slow accrual\n  "
+        },
+        {
+          "nctid": "NCT02043860",
+          "phase": "phase 1",
+          "label": 0,
+          "predicted_prob": 0.2333,
+          "therapeutic_area": "Oncology",
+          "drugs": "['melphalan', 'filgrastim (g-csf)']",
+          "diseases": "['multiple myeloma']",
+          "target_genes": [
+            "CSF3R"
+          ],
+          "safety_liabilities": 0,
+          "safety_organs": [],
+          "disease_genetic_match": 0.456,
+          "pathway_count": 4.0,
+          "kev_primary_risk": "scale1_molecular_pk_toxicity",
+          "kev_decision": "BORDERLINE_REVIEW",
+          "why_stop": "\n    low accrual\n  "
+        },
+        {
+          "nctid": "NCT02059967",
+          "phase": "phase 1",
+          "label": 0,
+          "predicted_prob": 0.2437,
+          "therapeutic_area": "Oncology",
+          "drugs": "['paclitaxel', 'carboplatin']",
+          "diseases": "['adenocarcinoma of the lung', 'large cell lung cancer', 'squamous cell lung cancer', 'stage iia non-small cell lung can",
+          "target_genes": [
+            "FKBP1A",
+            "TUBA1A",
+            "TUBA3C",
+            "TUBA4A"
+          ],
+          "safety_liabilities": 0,
+          "safety_organs": [],
+          "disease_genetic_match": 0.289,
+          "pathway_count": 32.1,
+          "kev_primary_risk": "scale2_target_engagement",
+          "kev_decision": "BORDERLINE_REVIEW",
+          "why_stop": "\n    due to no accrual.\n  "
+        }
+      ],
+      "high_confidence_true_successes": [
+        {
+          "nctid": "NCT02009488",
+          "phase": "phase 1",
+          "label": 1,
+          "predicted_prob": 0.9267,
+          "therapeutic_area": "Metabolic / Endocrine",
+          "drugs": "['canagliflozin, 100 mg', 'canagliflozin, 300 mg', 'placebo']",
+          "diseases": "['diabetes mellitus, type 2']",
+          "target_genes": [
+            "SLC5A2"
+          ],
+          "safety_liabilities": 0,
+          "safety_organs": [],
+          "disease_genetic_match": 0.321,
+          "pathway_count": 2.0,
+          "kev_primary_risk": "low_risk",
+          "kev_decision": "PASS",
+          "why_stop": ""
+        },
+        {
+          "nctid": "NCT02773381",
+          "phase": "phase 1",
+          "label": 1,
+          "predicted_prob": 0.9086,
+          "therapeutic_area": "Metabolic / Endocrine",
+          "drugs": "['semaglutide', 'placebo']",
+          "diseases": "['diabetes', 'diabetes mellitus, type 2']",
+          "target_genes": [
+            "GLP1R"
+          ],
+          "safety_liabilities": 2,
+          "safety_organs": [],
+          "disease_genetic_match": 0.775,
+          "pathway_count": 3.0,
+          "kev_primary_risk": "low_risk",
+          "kev_decision": "PASS",
+          "why_stop": ""
+        },
+        {
+          "nctid": "NCT02212067",
+          "phase": "phase 1",
+          "label": 1,
+          "predicted_prob": 0.8978,
+          "therapeutic_area": "Metabolic / Endocrine",
+          "drugs": "['semaglutide', 'placebo']",
+          "diseases": "['diabetes', 'diabetes mellitus, type 2']",
+          "target_genes": [
+            "GLP1R"
+          ],
+          "safety_liabilities": 2,
+          "safety_organs": [],
+          "disease_genetic_match": 0.775,
+          "pathway_count": 3.0,
+          "kev_primary_risk": "low_risk",
+          "kev_decision": "PASS",
+          "why_stop": ""
+        },
+        {
+          "nctid": "NCT02713477",
+          "phase": "phase 1",
+          "label": 1,
+          "predicted_prob": 0.8845,
+          "therapeutic_area": "Metabolic / Endocrine",
+          "drugs": "['insulin glargine/ lixisenatide fixed-ratio combination hoe901/ave0010', 'insulin glargine hoe901', 'placebo']",
+          "diseases": "['type 2 diabetes mellitus']",
+          "target_genes": [
+            "INSR"
+          ],
+          "safety_liabilities": 8,
+          "safety_organs": [],
+          "disease_genetic_match": 0.598,
+          "pathway_count": 6.0,
+          "kev_primary_risk": "low_risk",
+          "kev_decision": "PASS",
+          "why_stop": ""
+        },
+        {
+          "nctid": "NCT02411825",
+          "phase": "phase 1",
+          "label": 1,
+          "predicted_prob": 0.8774,
+          "therapeutic_area": "Metabolic / Endocrine",
+          "drugs": "['sar425899', 'placebo', 'metformin']",
+          "diseases": "['type 2 diabetes mellitus']",
+          "target_genes": [
+            "GCGR"
+          ],
+          "safety_liabilities": 0,
+          "safety_organs": [],
+          "disease_genetic_match": 0.294,
+          "pathway_count": 4.0,
+          "kev_primary_risk": "low_risk",
+          "kev_decision": "PASS",
+          "why_stop": ""
+        }
+      ]
+    },
+    "phase_II": {
+      "high_confidence_true_failures": [
+        {
+          "nctid": "NCT02581930",
+          "phase": "phase 2",
+          "label": 0,
+          "predicted_prob": 0.1159,
+          "therapeutic_area": "Oncology",
+          "drugs": "['ibrutinib']",
+          "diseases": "['metastatic melanoma', 'recurrent cutaneous melanoma', 'stage iv cutaneous melanoma ajcc v6 and v7']",
+          "target_genes": [
+            "BTK"
+          ],
+          "safety_liabilities": 1,
+          "safety_organs": [],
+          "disease_genetic_match": 0.0,
+          "pathway_count": 14.0,
+          "kev_primary_risk": "scale2_target_engagement",
+          "kev_decision": "BORDERLINE_REVIEW",
+          "why_stop": ""
+        },
+        {
+          "nctid": "NCT04439305",
+          "phase": "phase 2",
+          "label": 0,
+          "predicted_prob": 0.1174,
+          "therapeutic_area": "Oncology",
+          "drugs": "['dasatinib']",
+          "diseases": "['advanced lymphoma', 'advanced malignant solid neoplasm', 'hematopoietic and lymphoid cell neoplasm', 'refractory lymph",
+          "target_genes": [
+            "ABL1",
+            "BCR",
+            "EPHA2",
+            "FYN"
+          ],
+          "safety_liabilities": 12,
+          "safety_organs": [],
+          "disease_genetic_match": 0.304,
+          "pathway_count": 25.0,
+          "kev_primary_risk": "scale5_clinical_genetics_recruitment",
+          "kev_decision": "BORDERLINE_REVIEW",
+          "why_stop": "\n    zero accrual\n  "
+        },
+        {
+          "nctid": "NCT03879811",
+          "phase": "phase 2",
+          "label": 0,
+          "predicted_prob": 0.134,
+          "therapeutic_area": "Oncology",
+          "drugs": "['tmz', 'nivolumab']",
+          "diseases": "['colorectal cancer']",
+          "target_genes": [
+            "PDCD1"
+          ],
+          "safety_liabilities": 0,
+          "safety_organs": [],
+          "disease_genetic_match": 0.276,
+          "pathway_count": 3.0,
+          "kev_primary_risk": "scale5_clinical_genetics_recruitment",
+          "kev_decision": "BORDERLINE_REVIEW",
+          "why_stop": "\n    no accrual\n  "
+        },
+        {
+          "nctid": "NCT01900730",
+          "phase": "phase 2",
+          "label": 0,
+          "predicted_prob": 0.1383,
+          "therapeutic_area": "Oncology",
+          "drugs": "['placebo', 'valproic acid (vpa)']",
+          "diseases": "['breast cancer']",
+          "target_genes": [
+            "ALDH5A1"
+          ],
+          "safety_liabilities": 0,
+          "safety_organs": [],
+          "disease_genetic_match": 0.0,
+          "pathway_count": 1.0,
+          "kev_primary_risk": "scale2_target_engagement",
+          "kev_decision": "BORDERLINE_REVIEW",
+          "why_stop": "\n    due to low accrual\n  "
+        },
+        {
+          "nctid": "NCT02899728",
+          "phase": "phase 2",
+          "label": 0,
+          "predicted_prob": 0.1414,
+          "therapeutic_area": "Oncology",
+          "drugs": "['carboplatin', 'cediranib', 'cediranib maleate', 'cisplatin', 'etoposide', 'olaparib']",
+          "diseases": "['extensive stage lung small cell carcinoma']",
+          "target_genes": [
+            "FLT1",
+            "FLT4",
+            "KDR",
+            "KIT"
+          ],
+          "safety_liabilities": 15,
+          "safety_organs": [],
+          "disease_genetic_match": 0.608,
+          "pathway_count": 7.6,
+          "kev_primary_risk": "scale5_clinical_genetics_recruitment",
+          "kev_decision": "BORDERLINE_REVIEW",
+          "why_stop": "\n    inadequate accrual rate\n  "
+        }
+      ],
+      "high_confidence_true_successes": [
+        {
+          "nctid": "NCT02292719",
+          "phase": "phase 2",
+          "label": 1,
+          "predicted_prob": 0.9583,
+          "therapeutic_area": "Infectious / Immune",
+          "drugs": "['obv/ptv/r', 'sofosbuvir', 'ribavirin (rbv)']",
+          "diseases": "['chronic hepatitis c virus infection']",
+          "target_genes": [
+            "CYP3A4",
+            "CYP3A43",
+            "CYP3A5",
+            "CYP3A7"
+          ],
+          "safety_liabilities": 19,
+          "safety_organs": [],
+          "disease_genetic_match": 0.302,
+          "pathway_count": 3.2,
+          "kev_primary_risk": "low_risk",
+          "kev_decision": "PASS",
+          "why_stop": ""
+        },
+        {
+          "nctid": "NCT02461589",
+          "phase": "phase 2",
+          "label": 1,
+          "predicted_prob": 0.9498,
+          "therapeutic_area": "Metabolic / Endocrine",
+          "drugs": "['semaglutide', 'liraglutide', 'placebo']",
+          "diseases": "['diabetes', 'diabetes mellitus, type 2']",
+          "target_genes": [
+            "GLP1R"
+          ],
+          "safety_liabilities": 2,
+          "safety_organs": [],
+          "disease_genetic_match": 0.775,
+          "pathway_count": 3.0,
+          "kev_primary_risk": "low_risk",
+          "kev_decision": "PASS",
+          "why_stop": ""
+        },
+        {
+          "nctid": "NCT02378935",
+          "phase": "phase 2",
+          "label": 1,
+          "predicted_prob": 0.9435,
+          "therapeutic_area": "Infectious / Immune",
+          "drugs": "['vox', 'sof/vel', 'rbv']",
+          "diseases": "['hepatitis c virus infection']",
+          "target_genes": [
+            "IMPDH1",
+            "NS5b"
+          ],
+          "safety_liabilities": 3,
+          "safety_organs": [],
+          "disease_genetic_match": 0.302,
+          "pathway_count": 4.0,
+          "kev_primary_risk": "low_risk",
+          "kev_decision": "PASS",
+          "why_stop": ""
+        },
+        {
+          "nctid": "NCT02371408",
+          "phase": "phase 2/phase 3",
+          "label": 1,
+          "predicted_prob": 0.9416,
+          "therapeutic_area": "Infectious / Immune",
+          "drugs": "['ravidasvir hydrochloride', 'sofosbuvir', 'ribavirin']",
+          "diseases": "['chronic hepatitis c']",
+          "target_genes": [
+            "IMPDH1",
+            "NS5b"
+          ],
+          "safety_liabilities": 3,
+          "safety_organs": [],
+          "disease_genetic_match": 0.302,
+          "pathway_count": 4.0,
+          "kev_primary_risk": "low_risk",
+          "kev_decision": "PASS",
+          "why_stop": ""
+        },
+        {
+          "nctid": "NCT02407756",
+          "phase": "phase 2",
+          "label": 1,
+          "predicted_prob": 0.9415,
+          "therapeutic_area": "Other / Rare",
+          "drugs": "['dupilumab']",
+          "diseases": "['atopic dermatitis']",
+          "target_genes": [
+            "IL4R"
+          ],
+          "safety_liabilities": 0,
+          "safety_organs": [],
+          "disease_genetic_match": 0.598,
+          "pathway_count": 2.0,
+          "kev_primary_risk": "low_risk",
+          "kev_decision": "PASS",
+          "why_stop": ""
+        }
+      ]
+    },
+    "phase_III": {
+      "high_confidence_true_failures": [
+        {
+          "nctid": "NCT04341727",
+          "phase": "phase 3",
+          "label": 0,
+          "predicted_prob": 0.1899,
+          "therapeutic_area": "Infectious / Immune",
+          "drugs": "['hydroxychloroquine sulfate', 'azithromycin', 'chloroquine sulfate']",
+          "diseases": "['coronavirus infection']",
+          "target_genes": [
+            "dacA",
+            "dacB",
+            "dacC",
+            "ftsI"
+          ],
+          "safety_liabilities": 0,
+          "safety_organs": [],
+          "disease_genetic_match": 0.264,
+          "pathway_count": 11.0,
+          "kev_primary_risk": "scale2_target_engagement",
+          "kev_decision": "BORDERLINE_REVIEW",
+          "why_stop": "\n    dsmb recommended study suspension slow accrual\n  "
+        },
+        {
+          "nctid": "NCT02117479",
+          "phase": "phase 3",
+          "label": 0,
+          "predicted_prob": 0.2112,
+          "therapeutic_area": "Oncology",
+          "drugs": "['ruxolitinib', 'placebo', 'capecitabine']",
+          "diseases": "['pancreatic cancer']",
+          "target_genes": [
+            "TYMS"
+          ],
+          "safety_liabilities": 6,
+          "safety_organs": [],
+          "disease_genetic_match": 0.309,
+          "pathway_count": 2.0,
+          "kev_primary_risk": "scale2_target_engagement",
+          "kev_decision": "FAIL",
+          "why_stop": "\n    the study was terminated early based on the results of the planned interim analysis.\n  "
+        },
+        {
+          "nctid": "NCT02106546",
+          "phase": "phase 3",
+          "label": 0,
+          "predicted_prob": 0.2121,
+          "therapeutic_area": "Oncology",
+          "drugs": "['carboplatin', 'veliparib', 'paclitaxel', 'placebo to veliparib']",
+          "diseases": "['squamous non-small cell lung cancer']",
+          "target_genes": [
+            "FKBP1A",
+            "PARP1",
+            "PARP2",
+            "PARP3"
+          ],
+          "safety_liabilities": 0,
+          "safety_organs": [],
+          "disease_genetic_match": 0.307,
+          "pathway_count": 20.2,
+          "kev_primary_risk": "scale1_molecular_pk_toxicity",
+          "kev_decision": "BORDERLINE_REVIEW",
+          "why_stop": ""
+        },
+        {
+          "nctid": "NCT02168842",
+          "phase": "phase 3",
+          "label": 0,
+          "predicted_prob": 0.2504,
+          "therapeutic_area": "Neurology / CNS",
+          "drugs": "['isradipine', 'placebo (for isradipine)']",
+          "diseases": "['parkinson disease']",
+          "target_genes": [
+            "CACNA1C",
+            "CACNA1D",
+            "CACNA1F",
+            "CACNA1S"
+          ],
+          "safety_liabilities": 27,
+          "safety_organs": [],
+          "disease_genetic_match": 0.0,
+          "pathway_count": 2.5,
+          "kev_primary_risk": "scale5_clinical_genetics_recruitment",
+          "kev_decision": "BORDERLINE_REVIEW",
+          "why_stop": ""
+        },
+        {
+          "nctid": "NCT02496767",
+          "phase": "phase 3",
+          "label": 0,
+          "predicted_prob": 0.2567,
+          "therapeutic_area": "Neurology / CNS",
+          "drugs": "['tirasemtiv', 'placebo tablets']",
+          "diseases": "['amyotrophic lateral sclerosis']",
+          "target_genes": [
+            "PLG",
+            "TNNC2",
+            "TNNI2",
+            "TNNT3"
+          ],
+          "safety_liabilities": 0,
+          "safety_organs": [],
+          "disease_genetic_match": 0.187,
+          "pathway_count": 2.2,
+          "kev_primary_risk": "scale2_target_engagement",
+          "kev_decision": "BORDERLINE_REVIEW",
+          "why_stop": ""
+        }
+      ],
+      "high_confidence_true_successes": [
+        {
+          "nctid": "NCT02036515",
+          "phase": "phase 3",
+          "label": 1,
+          "predicted_prob": 0.9683,
+          "therapeutic_area": "Metabolic / Endocrine",
+          "drugs": "['ertugliflozin 5 mg', 'ertugliflozin 15 mg', 'placebo for ertugliflozin 5 mg', 'metformin', 'sitagliptin', 'glimepiride",
+          "diseases": "['type 2 diabetes mellitus']",
+          "target_genes": [
+            "SLC5A2"
+          ],
+          "safety_liabilities": 0,
+          "safety_organs": [],
+          "disease_genetic_match": 0.321,
+          "pathway_count": 2.0,
+          "kev_primary_risk": "low_risk",
+          "kev_decision": "PASS",
+          "why_stop": ""
+        },
+        {
+          "nctid": "NCT02738333",
+          "phase": "phase 3",
+          "label": 1,
+          "predicted_prob": 0.9661,
+          "therapeutic_area": "Infectious / Immune",
+          "drugs": "['ldv/sof', 'sof', 'rbv']",
+          "diseases": "['hepatitis c virus infection']",
+          "target_genes": [
+            "IMPDH1",
+            "NS5b"
+          ],
+          "safety_liabilities": 3,
+          "safety_organs": [],
+          "disease_genetic_match": 0.302,
+          "pathway_count": 4.0,
+          "kev_primary_risk": "low_risk",
+          "kev_decision": "PASS",
+          "why_stop": ""
+        },
+        {
+          "nctid": "NCT02226003",
+          "phase": "phase 3",
+          "label": 1,
+          "predicted_prob": 0.9654,
+          "therapeutic_area": "Metabolic / Endocrine",
+          "drugs": "['ertugliflozin', 'sitagliptin', 'placebo to ertugliflozin', 'placebo to sitagliptin', 'glimepiride']",
+          "diseases": "['type 2 diabetes mellitus']",
+          "target_genes": [
+            "SLC5A2"
+          ],
+          "safety_liabilities": 0,
+          "safety_organs": [],
+          "disease_genetic_match": 0.321,
+          "pathway_count": 2.0,
+          "kev_primary_risk": "low_risk",
+          "kev_decision": "PASS",
+          "why_stop": ""
+        },
+        {
+          "nctid": "NCT02107898",
+          "phase": "phase 3",
+          "label": 1,
+          "predicted_prob": 0.9646,
+          "therapeutic_area": "Metabolic / Endocrine",
+          "drugs": "['placebo (for alirocumab)', 'alirocumab', 'lipid-modifying therapy (lmt)']",
+          "diseases": "['hypercholesterolemia']",
+          "target_genes": [
+            "PCSK9"
+          ],
+          "safety_liabilities": 0,
+          "safety_organs": [],
+          "disease_genetic_match": 0.866,
+          "pathway_count": 4.0,
+          "kev_primary_risk": "low_risk",
+          "kev_decision": "PASS",
+          "why_stop": ""
+        },
+        {
+          "nctid": "NCT02220998",
+          "phase": "phase 3",
+          "label": 1,
+          "predicted_prob": 0.9634,
+          "therapeutic_area": "Infectious / Immune",
+          "drugs": "['sof/vel', 'sof', 'rbv']",
+          "diseases": "['hepatitis c virus infection']",
+          "target_genes": [
+            "IMPDH1",
+            "NS5b"
+          ],
+          "safety_liabilities": 3,
+          "safety_organs": [],
+          "disease_genetic_match": 0.302,
+          "pathway_count": 4.0,
+          "kev_primary_risk": "low_risk",
+          "kev_decision": "PASS",
+          "why_stop": ""
+        }
+      ]
+    }
+  }
+}
