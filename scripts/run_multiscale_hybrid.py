@@ -186,6 +186,12 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Optional nctid2protocol_pubmedbert.pkl from build_protocol_enrichment.py (auto-detected if present).",
     )
+    parser.add_argument(
+        "--protocol-mode",
+        choices=["full", "immutable", "none"],
+        default="full",
+        help="Protocol feature mode: full (default), immutable (exclude mutable sites/countries/DMC/arms/summary), or none.",
+    )
     parser.add_argument("--svd-dim", type=int, default=16)
     parser.add_argument("--bootstrap", type=int, default=1000)
     parser.add_argument("--output-dir", type=Path, default=None)
@@ -228,7 +234,7 @@ def main() -> None:
         PROJECT_DIR / "results" / "protocol_cache" / "nctid2protocol_pubmedbert.pkl"
     )
 
-    print(f"Phase {args.phase} splits: train={len(train_rows)}, valid={len(valid_rows)}, test={len(test_rows)}")
+    print(f"Phase {args.phase} splits: train={len(train_rows)}, valid={len(valid_rows)}, test={len(test_rows)} | protocol_mode={args.protocol_mode}")
 
     # Load cached embeddings & metadata
     sentence2vec = {}
@@ -238,18 +244,22 @@ def main() -> None:
     prot_embs, prot_dim = load_trial_protein_embeddings(prot_pkl) if prot_pkl.exists() else ({}, 0)
     protein_meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
     ms_data = json.loads(ms_path.read_text(encoding="utf-8")) if ms_path.exists() else {}
-    protocol_cache = json.loads(proto_cache_path.read_text(encoding="utf-8")) if proto_cache_path.exists() else {}
+    protocol_cache = (
+        json.loads(proto_cache_path.read_text(encoding="utf-8"))
+        if (args.protocol_mode != "none" and proto_cache_path.exists())
+        else {}
+    )
     protocol_embs: Dict[str, Any] = {}
-    if proto_emb_path.exists():
+    if args.protocol_mode == "full" and proto_emb_path.exists():
         with proto_emb_path.open("rb") as stream:
             protocol_embs = pickle.load(stream)
 
-    has_protocol_scale = bool(protocol_cache) and (
+    has_protocol_scale = (args.protocol_mode != "none") and bool(protocol_cache) and (
         sum(1 for r in train_rows if r["nctid"] in protocol_cache) >= 0.5 * max(len(train_rows), 1)
     )
     if has_protocol_scale:
         print(
-            f"Loaded Scale 5+ pre-start protocol metadata: {len(protocol_cache):,} trials | "
+            f"Loaded Scale 5+ pre-start protocol metadata ({args.protocol_mode}): {len(protocol_cache):,} trials | "
             f"protocol PubMedBERT embeddings: {len(protocol_embs):,}"
         )
 
@@ -322,6 +332,7 @@ def main() -> None:
                     protocol_cache,
                     sponsor_priors,
                     exclude_label=(int(r["label"]) if is_train else None),
+                    strict_immutable_only=(args.protocol_mode == "immutable"),
                 )
                 for r in rows
             ],
