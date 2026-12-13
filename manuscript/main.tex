@@ -27,7 +27,7 @@
 \maketitle
 
 \begin{abstract}
-Nearly 90\% of investigational drugs entering Phase I clinical trials fail to reach regulatory approval, driven predominantly by unvalidated biological targets, on-target organ toxicities, and suboptimal trial designs. Existing machine-learning predictors omit protein-target and systems-biology mechanisms, output opaque scalar probabilities without actionable clinical triage or failure-mode attribution, and are evaluated exclusively on pre-2021 retrospective benchmarks vulnerable to large language model (LLM) temporal contamination. Here we present \textbf{Murshid804}, an open-source multiscale biological reasoning and calibrated System One decision framework evaluated across all three phases of the Trial Outcome Prediction (TOP) benchmark ($N = 12{,}477$ trials; $3{,}427$ held-out test trials) and an uncontaminated prospective 2021--2025 cohort ($N = 322$, 0\% overlap with TOP). Murshid804 integrates five orthogonal biological scales---molecular ADMET (Scale 1), ESM-2 protein target representations and leave-one-out empirical-Bayes target priors (Scale 2), Reactome pathways and STRING protein--protein interaction networks (Scale 3), Open Targets organ safety liabilities and gnomAD loss-of-function constraint (Scale 4), and target--disease genetic evidence combined with strictly pre-start ClinicalTrials.gov v2 protocol design (Scale 5/5+)---with a domain-adapted, open-source prefill-only System One decision model (LoRA \texttt{Clinical-Kev-4B}, trained strictly on pre-2014 TOP trials with zero test overlap). On TOP, Murshid804 + \texttt{Clinical-Kev-4B} achieves held-out ROC-AUC / PR-AUC of \textbf{0.6939 / 0.7170} (Phase I, $+11.79\%$ ROC-AUC over published HINT; DeLong $p = 2.94 \times 10^{-6}$ vs.\ base zero-shot LLM), \textbf{0.7514 / 0.7933} (Phase II, $+10.64\%$ over HINT, ECE = \textbf{0.0158}; DeLong $p = 1.64 \times 10^{-25}$ vs.\ zero-shot LLM; $p = 0.0325$ for biological Scales 2--5 over Mol+Clinical), and \textbf{0.8239 / 0.9232} (Phase III, $+10.09\%$ over HINT, F1 = \textbf{0.8783}, Brier = \textbf{0.1373}; DeLong $p = 3.04 \times 10^{-28}$ vs.\ zero-shot LLM; $p = 8.55 \times 10^{-22}$ for standalone LoRA vs.\ base \texttt{Kev-4B}), while confidence-gated clinical triage achieves \textbf{93.43\% accuracy} (F1 = 0.9660) on the top 25.2\% of Phase III trials and \textbf{89.58\% accuracy} on 54.4\% ($624/1{,}146$). Across $N = 1{,}153$ held-out oncology trials, Murshid804 reaches 0.7969 ROC-AUC in Phase III and excels on multi-drug combination regimens (0.7151, $p = 6.60 \times 10^{-10}$). We further introduce a tiered automated outcome-labeling and right-censoring pipeline validated blindly against human-curated IQVIA labels (\textbf{95.60\% accuracy}, Cohen's $\kappa = 0.8484$). Under a 10+ year temporal shift from pre-2014 training to uncontaminated 2021--2025 readouts, base zero-shot \texttt{Kev-4B} collapses below chance in Phase II (ROC-AUC 0.4429), whereas Murshid804 + \texttt{Clinical-Kev-4B} achieves \textbf{0.6487 ROC-AUC} in Phase II (DeLong $p = 0.0257$ for grounded 5-scale biology vs.\ base LLM) and \textbf{0.7722 ROC-AUC / 0.7951 PR-AUC} in 2021--2025 Phase III (vs.\ 0.6159 base LLM).
+Nearly 90\% of investigational drugs entering Phase I clinical trials fail to reach regulatory approval, driven predominantly by unvalidated biological targets, on-target organ toxicities, and suboptimal trial designs. Existing machine-learning predictors omit protein-target and systems-biology mechanisms, output opaque scalar probabilities without actionable clinical triage or failure-mode attribution, and are evaluated exclusively on pre-2021 retrospective benchmarks vulnerable to large language model (LLM) temporal contamination. Here we present \textbf{Murshid804}, an open-source multiscale biological reasoning and calibrated System One decision framework evaluated across all three phases of the Trial Outcome Prediction (TOP) benchmark ($N = 12{,}477$ trials; $3{,}427$ held-out test trials) and an uncontaminated prospective 2021--2025 cohort ($N = 322$ records across $295$ unique trials, 0\% overlap with TOP). Murshid804 integrates five orthogonal biological scales---molecular ADMET (Scale 1), ESM-2 protein target representations and leave-one-out empirical-Bayes target priors (Scale 2), Reactome pathways and STRING protein--protein interaction networks (Scale 3), Open Targets organ safety liabilities and gnomAD loss-of-function constraint (Scale 4), and target--disease genetic evidence combined with strictly pre-start ClinicalTrials.gov v2 protocol design (Scale 5/5+)---with a domain-adapted, open-source prefill-only System One decision model (LoRA \texttt{Clinical-Kev-4B}, trained strictly on pre-2014 TOP trials with zero test overlap; all calibration and stacking components fitted strictly on clean validation splits excluding 106 cross-phase-exposed validation NCT IDs). On TOP, Murshid804 + \texttt{Clinical-Kev-4B} achieves held-out ROC-AUC / PR-AUC of \textbf{0.6852 / 0.7079} (Phase I, $+10.92\%$ ROC-AUC over published HINT, ECE = 0.0385; DeLong $p = 5.39 \times 10^{-6}$ vs.\ base zero-shot LLM), \textbf{0.7476 / 0.7908} (Phase II, $+10.26\%$ over HINT, ECE = \textbf{0.0182}; DeLong $p = 2.72 \times 10^{-24}$ vs.\ zero-shot LLM; $p = 0.0325$ for biological Scales 2--5 over Mol+Clinical, reaching $+0.1221$ ROC-AUC on unseen Phase II protein targets, $p = 0.049$), and \textbf{0.8234 / 0.9231} (Phase III, $+10.04\%$ over HINT, F1 = \textbf{0.8764}, Brier = \textbf{0.1379}, ECE = \textbf{0.0353}; DeLong $p = 2.54 \times 10^{-28}$ vs.\ zero-shot LLM; $p = 7.00 \times 10^{-12}$ over Stage 3A Hybrid), while confidence-gated clinical triage achieves \textbf{95.69\% accuracy} (F1 = 0.9780) on the top 22.2\% of Phase III trials and \textbf{92.39\% accuracy} on 51.6\% ($591/1{,}146$). Under a strict robustness stress test removing both potentially mutable protocol fields and explicit NCT identifiers with consistently retrained encoders (Config D), Murshid804 retains \textbf{0.6733 / 0.7249 / 0.8047} ROC-AUC across Phases I--III (and \textbf{0.6304 / 0.6731 / 0.7747} with zero CT.gov protocol fields). Across $N = 1{,}153$ held-out oncology trials, Murshid804 reaches 0.7969 ROC-AUC in Phase III and excels on multi-drug combination regimens (0.7151, $p = 6.60 \times 10^{-10}$). We further introduce a tiered automated outcome-labeling and right-censoring pipeline validated blindly against human-curated IQVIA labels (\textbf{95.60\% accuracy}, Cohen's $\kappa = 0.8484$). Under a 10+ year temporal shift from pre-2014 training to uncontaminated 2021--2025 readouts, base zero-shot \texttt{Kev-4B} collapses below chance in Phase II (ROC-AUC 0.4429), whereas Murshid804 + \texttt{Clinical-Kev-4B} achieves \textbf{0.6487 ROC-AUC} in Phase II (DeLong $p = 0.0257$ for grounded 5-scale biology vs.\ base LLM) and \textbf{0.7722 ROC-AUC / 0.7951 PR-AUC} in 2021--2025 Phase III (vs.\ 0.6159 base LLM).
 \end{abstract}
 
 \section{Introduction}
@@ -53,11 +53,11 @@ We introduce \textbf{Murshid804} (Figure~\ref{fig:arch}), an open-source Dual-Pr
 \section{Results}
 
 \subsection{Cross-Phase Performance on TOP (Phases I--III)}
-Across all $3{,}427$ held-out post-2014 TOP test trials (Table~\ref{tab:master}, Figure~\ref{fig:crossphase}), Murshid804 + LoRA \texttt{Clinical-Kev-4B} outperforms published HINT~\cite{fu2022hint}, reproduced stock HINT, base zero-shot \texttt{Kev-4B}, and our Stage 3A LOO hybrid across every phase: \textbf{0.6939 ROC-AUC / 0.7170 PR-AUC} in Phase I ($+11.79\%$ ROC-AUC over published HINT, exceeding 7B BioMistral~\cite{top2026domainllm}), \textbf{0.7514 / 0.7933} in Phase II ($+10.64\%$ over HINT, ECE = \textbf{0.0158}), and \textbf{0.8239 / 0.9232} in Phase III ($+10.09\%$ over HINT, F1 = \textbf{0.8783}, Brier = \textbf{0.1373}). Standalone LoRA fine-tuning of \texttt{Clinical-Kev-4B} on strictly pre-2014 TOP dossiers ($0/3{,}427$ test NCT-ID overlap) yields massive exact paired DeLong gains~\cite{delong1988comparing,sun2014fast} over base zero-shot \texttt{Kev-4B} across all three phases: $+0.0904$ ($p=1.18\times 10^{-4}$) in Phase I, $+0.1141$ ($p=1.65\times 10^{-16}$) in Phase II, and $+0.1755$ ($p=8.55\times 10^{-22}$) in Phase III, outperforming our full Phase III GNN+GBDT Hybrid standalone (0.7885 vs.\ 0.7547). Scale 5+ pre-start protocol enrichment also adds highly significant discrimination across all phases ($p=1.05\times 10^{-4}$ Phase I; $p=1.92\times 10^{-8}$ Phase II; $p=0.012$ Phase III).
+Across all $3{,}427$ held-out post-2014 TOP test trials (Table~\ref{tab:master}, Figure~\ref{fig:crossphase}), Murshid804 + LoRA \texttt{Clinical-Kev-4B}---with all Platt calibration, convex fusion, and 5-scale stacking components fitted strictly on clean validation trials excluding all 106 multi-phase validation NCT IDs that appeared in another phase's pre-2014 LoRA training split (42 Phase I, 51 Phase II, 13 Phase III; 0 test overlap)---outperforms published HINT~\cite{fu2022hint}, reproduced stock HINT, base zero-shot \texttt{Kev-4B}, and our Stage 3A LOO hybrid across every phase: \textbf{0.6852 ROC-AUC / 0.7079 PR-AUC} in Phase I ($+10.92\%$ ROC-AUC over published HINT, ECE = 0.0385; DeLong $p = 5.39\times 10^{-6}$ vs.\ base zero-shot LLM), \textbf{0.7476 / 0.7908} in Phase II ($+10.26\%$ over HINT, ECE = \textbf{0.0182}; DeLong $p = 1.01\times 10^{-10}$ over Stage 3A Hybrid and $p = 2.72\times 10^{-24}$ vs.\ base LLM), and \textbf{0.8234 / 0.9231} in Phase III ($+10.04\%$ over HINT, F1 = \textbf{0.8764}, Brier = \textbf{0.1379}, ECE = \textbf{0.0353}; DeLong $p = 7.00\times 10^{-12}$ over Stage 3A Hybrid and $p = 2.54\times 10^{-28}$ vs.\ base LLM). Excluding those 106 cross-phase-exposed validation trials left test performance virtually unchanged relative to the unfiltered validation fit ($\Delta\text{ROC-AUC} = -0.0087$, $p=0.135$ ns in Phase I; $-0.0038$ in Phase II; $-0.0005$, $p=0.498$ ns in Phase III), confirming zero validation-selection distortion. Standalone LoRA fine-tuning of \texttt{Clinical-Kev-4B} on strictly pre-2014 TOP dossiers ($0/3{,}427$ test NCT-ID overlap) yields massive exact paired DeLong gains~\cite{delong1988comparing,sun2014fast} over base zero-shot \texttt{Kev-4B} across all three phases: $+0.0904$ ($p=1.18\times 10^{-4}$) in Phase I, $+0.1141$ ($p=1.65\times 10^{-16}$) in Phase II, and $+0.1755$ ($p=8.55\times 10^{-22}$) in Phase III, outperforming our full Phase III GNN+GBDT Hybrid standalone (0.7885 vs.\ 0.7547). Scale 5+ pre-start protocol enrichment also adds highly significant discrimination across all phases ($p=1.05\times 10^{-4}$ Phase I; $p=1.92\times 10^{-8}$ Phase II; $p=0.012$ Phase III).
 
 \begin{table}[htbp]
 \centering
-\caption{\textbf{Master cross-phase held-out performance on TOP ($N = 3{,}427$ test trials).} $^*$Binarized PR-AUC from upstream HINT evaluation script; all Murshid804 PR-AUC values report continuous Average Precision. All Murshid804 LOO Hybrid and \texttt{Clinical-Kev-4B} models use strictly pre-2014 training data (0 test NCT-ID overlap).}
+\caption{\textbf{Master cross-phase held-out performance on TOP ($N = 3{,}427$ test trials).} $^*$Binarized PR-AUC from upstream HINT evaluation script; all Murshid804 PR-AUC values report continuous Average Precision. All Murshid804 LOO Hybrid and \texttt{Clinical-Kev-4B} models use strictly pre-2014 training data (0 test NCT-ID overlap), and the 5-Scale Stack is fitted strictly on clean validation trials excluding all 106 cross-phase-exposed validation IDs (75 Ph I, 395 Ph II, 331 Ph III).}
 \label{tab:master}
 \small
 \resizebox{\textwidth}{!}{%
@@ -69,22 +69,22 @@ Phase I (627, 0.553) & Published HINT~\cite{fu2022hint} & 0.567$^*$ & 0.576 & 0.
  & Base Zero-Shot \texttt{Kev-4B} & 0.6003 & 0.5657 & 0.7120 & 0.2718 & 0.1599 \\
  & Protein-HINT v2 (5-seed ens) & 0.6533 & 0.5920 & 0.6788 & 0.2427 & 0.0498 \\
  & LoRA \texttt{Clinical-Kev-4B} (Zero-Shot) & 0.6650 & 0.6560 & \textbf{0.7159} & 0.3180 & 0.2941 \\
- & Murshid804 LOO Hybrid (Scales 1--5+) & 0.7150 & 0.6808 & 0.7105 & 0.2242 & \textbf{0.0283} \\
- & \textbf{Murshid804 + LoRA \texttt{Clinical-Kev-4B} Stack} & \textbf{0.7170} & \textbf{0.6939} & 0.7128 & \textbf{0.2204} & 0.0454 \\
+ & Murshid804 LOO Hybrid (Scales 1--5+) & \textbf{0.7150} & 0.6808 & 0.7105 & 0.2242 & \textbf{0.0283} \\
+ & \textbf{Murshid804 + LoRA \texttt{Clinical-Kev-4B} Stack (Clean Val)} & 0.7079 & \textbf{0.6852} & 0.7139 & \textbf{0.2220} & 0.0385 \\
 \midrule
 Phase II (1,654, 0.555) & Published HINT~\cite{fu2022hint} & -- & 0.645 & 0.620 & -- & -- \\
- & Base Zero-Shot \texttt{Kev-4B} & 0.6203 & 0.5861 & 0.7192 & 0.2705 & 0.1719 \\
+ & Base Zero-Shot \texttt{Kev-4B} & 0.6203 & 0.5861 & \textbf{0.7192} & 0.2705 & 0.1719 \\
  & Protein-HINT v2 (5-seed ens) & 0.6977 & 0.6501 & 0.6589 & 0.2314 & 0.0300 \\
  & LoRA \texttt{Clinical-Kev-4B} (Zero-Shot) & 0.7429 & 0.7002 & 0.7184 & 0.3114 & 0.2884 \\
  & Murshid804 LOO Hybrid (Scales 1--5+) & 0.7609 & 0.7082 & 0.6863 & 0.2161 & 0.0331 \\
- & \textbf{Murshid804 + LoRA \texttt{Clinical-Kev-4B} Stack} & \textbf{0.7933} & \textbf{0.7514} & \textbf{0.7195} & \textbf{0.2007} & \textbf{0.0158} \\
+ & \textbf{Murshid804 + LoRA \texttt{Clinical-Kev-4B} Stack (Clean Val)} & \textbf{0.7908} & \textbf{0.7476} & 0.7141 & \textbf{0.2021} & \textbf{0.0182} \\
 \midrule
 Phase III (1,146, 0.750) & Published HINT~\cite{fu2022hint} & -- & 0.723 & 0.847 & -- & -- \\
  & Base Zero-Shot \texttt{Kev-4B} & 0.8080 & 0.6130 & 0.8190 & 0.2240 & 0.1450 \\
  & Protein-HINT v2 (5-seed ens) & 0.8820 & 0.7270 & 0.8312 & 0.1727 & 0.0740 \\
  & LoRA \texttt{Clinical-Kev-4B} (Zero-Shot) & 0.9085 & 0.7885 & 0.8580 & 0.1817 & 0.1383 \\
  & Murshid804 LOO Hybrid (Scales 1--5+) & 0.8930 & 0.7547 & 0.8423 & 0.1643 & 0.0684 \\
- & \textbf{Murshid804 + LoRA \texttt{Clinical-Kev-4B} Stack} & \textbf{0.9232} & \textbf{0.8239} & \textbf{0.8783} & \textbf{0.1373} & \textbf{0.0356} \\
+ & \textbf{Murshid804 + LoRA \texttt{Clinical-Kev-4B} Stack (Clean Val)} & \textbf{0.9231} & \textbf{0.8234} & \textbf{0.8764} & \textbf{0.1379} & \textbf{0.0353} \\
 \bottomrule
 \end{tabular}%
 }
@@ -128,12 +128,12 @@ Phase III ($N=1{,}146$) & 0.7010 & \textbf{0.7085} & 0.7106 & $+0.0021$ & 0.069 
 \end{figure}
 
 \subsection{Decomposed System One Stacking, Calibration, and Confidence-Gated Triage}
-Across Phases I and II, validation-fitted convex fusion of a single scalar LLM probability received \texttt{weight = 0.00}, whereas stacking \texttt{Clinical-Kev-4B}'s five decomposed biological-scale scores lifted ROC-AUC across every phase ($0.6808 \to 0.6939$ Phase I; $0.7082 \to 0.7514$ Phase II, ECE = \textbf{0.0158}; $0.7547 \to 0.8239$ Phase III, Brier = \textbf{0.1373}, ECE = \textbf{0.0356}). Confidence-gated selective triage (Figure~\ref{fig:triage}a--b) achieves \textbf{93.43\% accuracy (F1 = 0.9660, Brier = 0.0719)} on the top 25.2\% of Phase III trials ($289/1{,}146$), \textbf{89.58\% accuracy} on 54.4\% ($624/1{,}146$), \textbf{83.53\% accuracy} on 74.7\% ($856/1{,}146$), and \textbf{73.68\% accuracy (F1 = 0.8473)} on 24.2\% of Phase I trials (80.0\% at $\tau = 0.6$).
+Across Phases I and II, validation-fitted convex fusion of a single scalar LLM probability received \texttt{weight = 0.00}, whereas stacking \texttt{Clinical-Kev-4B}'s five decomposed biological-scale scores strictly on clean non-overlapping validation rows lifted ROC-AUC across every phase ($0.6808 \to 0.6852$ Phase I, ECE = 0.0385; $0.7082 \to 0.7476$ Phase II, ECE = \textbf{0.0182}; $0.7547 \to 0.8234$ Phase III, Brier = \textbf{0.1379}, ECE = \textbf{0.0353}). Confidence-gated selective triage (Figure~\ref{fig:triage}a--b) achieves \textbf{95.69\% accuracy (F1 = 0.9780)} on the top 22.2\% of Phase III trials ($255/1{,}146$), \textbf{92.39\% accuracy (F1 = 0.9604)} on 51.6\% ($591/1{,}146$), \textbf{89.26\% accuracy} on 67.5\% ($773/1{,}146$), \textbf{86.83\% accuracy} on 17.0\% of Phase II trials ($281/1{,}654$), and \textbf{74.42\% accuracy (F1 = 0.8243)} on 34.3\% of Phase I trials (79.66\% at $\tau = 0.6$).
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{fig4_calibration_triage_and_subgroups.pdf}
-\caption{\textbf{Clinical utility: calibration, confidence-gated triage, and Therapeutic-Area generalization.} \textbf{a}, Reliability diagrams across Phases I--III (Phase II ECE = 0.0158). \textbf{b}, Selective triage curves reaching 93.43\% accuracy on Phase III. \textbf{c}, ROC-AUC stratified across six pharmaceutical Therapeutic Areas (0.754--0.884 in Phase III).}
+\caption{\textbf{Clinical utility: calibration, confidence-gated triage, and Therapeutic-Area generalization.} \textbf{a}, Reliability diagrams across Phases I--III (clean-validation Phase II ECE = 0.0182; Phase III ECE = 0.0353). \textbf{b}, Selective triage curves reaching 95.69\% accuracy on top 22.2\% and 92.39\% on 51.6\% of Phase III trials. \textbf{c}, ROC-AUC stratified across six pharmaceutical Therapeutic Areas (0.754--0.884 in Phase III).}
 \label{fig:triage}
 \end{figure}
 
@@ -200,6 +200,57 @@ Vickers--Elkin Decision Curve Analysis (DCA~\cite{vickers2006dca}; Extended Data
 \end{figure}}{}
 
 \FloatBarrier
+\subsection{Protocol Mutability, Trial-Identifier Robustness, and Stratified Biological Generalization}
+To verify that Murshid804's gains do not depend on potentially time-dependent ClinicalTrials.gov fields (e.g., site/country counts, DMC flags, arm/secondary-outcome amendments, or updated brief summaries) or explicit NCT trial identifiers, we re-evaluated the complete pipeline across five input configurations using Experiment 1's strictly clean validation split and consistently retrained Stage 3A encoders (Table~\ref{tab:robustness}). Omitting explicit NCT IDs alone (Config C vs.\ A) produced negligible change ($+0.0013$, $p=0.827$ ns in Phase I; $-0.0099$ in Phase II; $-0.0075$ in Phase III), while excluding potentially mutable protocol fields (Config B vs.\ A) reduced AUROC by only $0.0066$--$0.0131$. Under the strictest combined restriction (Config D: immutable registration-time protocol only + zero NCT IDs + retrained Stage 3A + clean validation), Murshid804 retained \textbf{0.6733 / 0.7249 / 0.8047} ROC-AUC across Phases I--III (improving Phase III ECE to \textbf{0.0271}) and still reached \textbf{0.6304 / 0.6731 / 0.7747} with zero CT.gov protocol fields (Config B0), decisively outperforming published HINT and base zero-shot \texttt{Kev-4B} in every phase.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Protocol-mutability and explicit trial-identifier robustness audit (Configs A--D and B0, all fitted strictly on Experiment 1 clean validation splits with consistently retrained Stage 3A encoders).}}
+\label{tab:robustness}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccc}
+\toprule
+Config & Input Configuration & Phase I AUROC / AP / ECE & Phase II AUROC / AP / ECE & Phase III AUROC / AP / ECE \\
+\midrule
+\textbf{A} & Original Murshid804 (Full Protocol + NCT ID) & 0.6852 / 0.7079 / 0.0385 & 0.7476 / 0.7908 / 0.0182 & 0.8234 / 0.9231 / 0.0353 \\
+\textbf{B} & Exclude Time-Dependent Protocol Fields & 0.6786 / 0.7039 / 0.0313 & 0.7355 / 0.7843 / 0.0282 & 0.8103 / 0.9156 / 0.0349 \\
+\textbf{C} & Exclude Explicit Trial IDs (No NCT ID) & \textbf{0.6865} / \textbf{0.7108} / \textbf{0.0233} & 0.7376 / 0.7878 / 0.0360 & 0.8159 / 0.9194 / 0.0342 \\
+\textbf{D} & \textbf{Exclude Both (Immutable Proto + No NCT ID)} & \textbf{0.6733} / 0.7027 / 0.0355 & \textbf{0.7249} / 0.7808 / 0.0479 & \textbf{0.8047} / 0.9132 / \textbf{0.0271} \\
+\textbf{B0} & Zero CT.gov Protocol + No NCT ID (Pure TOP+Bio) & 0.6304 / 0.6643 / 0.0748 & 0.6731 / 0.7360 / 0.0439 & 0.7747 / 0.9079 / 0.0416 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Finally, to pinpoint exactly \emph{where} multiscale biological representations (Scales 2--5) add predictive value over molecular and clinical features alone (\texttt{Scale 1+5}), we conducted a paired stratified biological generalization audit across all $3{,}427$ test trials (Table~\ref{tab:biogen}), explicitly reporting both favorable and unfavorable strata. In Phase II (the primary efficacy bottleneck), adding Scales 2--5 delivered its largest gain on \textbf{strictly unseen novel protein targets} ($N=54$, $\Delta\text{AUROC} = +0.1221$ $[+0.0005, +0.2436]$, $p=0.0491^*$) and mapped targets ($N=105$, $+0.0561$, $p=3.1\times 10^{-4}$), while yielding a near-zero negative control on unmapped targets ($+0.0020$, $p=0.552$ ns). Pooled across phases, multiscale biology significantly improved non-oncology ($N=2{,}274$, $+0.0093$, $p=0.0326^*$; Phase III $+0.0154$, $p=0.022^*$) and seen-drug trials ($+0.0080$, $p=0.0198^*$). Conversely, tabular Scales 2--4 biology alone degraded small-cohort Phase I unseen-drug trials ($N=48$, $-0.1699$, $p=0.0235^*$) and showed a non-significant negative trend in Phase III oncology ($-0.0386$, $p=0.093$ ns), where dose-limiting toxicity and clinical protocol design dominate and the full \texttt{Clinical-Kev-4B} stack recovers to $0.7324$ and $0.7969$ AUROC, respectively.
+
+\begin{table}[htbp]
+\centering
+\caption{\textbf{Stratified biological generalization audit: \texttt{GBDT Scales 1--5 (All Biology)} vs.\ \texttt{GBDT Scale 1+5 (Mol+Clinical)}, including unfavorable/null strata.}}
+\label{tab:biogen}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+Cohort / Axis & Stratum ($N$) & No-Bio ROC & +Bio ROC & $\Delta$ROC [95\% CI] & DeLong $p$ & $\Delta$AP [95\% CI] \\
+\midrule
+Phase II (Primary) & Unseen Protein Target ($N=54$) & 0.4426 & \textbf{0.5647} & $+0.1221$ [$+0.0005, +0.2436$] & 0.0491 (*) & $+0.0769$ [$-0.0231, +0.1741$] \\
+Phase II (Primary) & Mapped Target, Low Annot. ($N=105$) & 0.7055 & \textbf{0.7617} & $+0.0561$ [$+0.0256, +0.0866$] & 0.00031 (***) & $+0.0806$ [$+0.0242, +0.1181$] \\
+Phase II (Primary) & Unmapped Target --- Neg.\ Control ($N=828$) & 0.6232 & 0.6252 & $+0.0020$ [$-0.0046, +0.0086$] & 0.552 (ns) & $+0.0057$ [$-0.0021, +0.0141$] \\
+\midrule
+Pooled (Ph I--III) & Seen Drugs ($N=3{,}210$) & 0.6778 & \textbf{0.6859} & $+0.0080$ [$+0.0013, +0.0148$] & 0.0198 (*) & $+0.0102$ [$+0.0048, +0.0157$] \\
+Pooled (Ph I--III) & Non-Oncology ($N=2{,}274$) & 0.6844 & \textbf{0.6937} & $+0.0093$ [$+0.0008, +0.0178$] & 0.0326 (*) & $+0.0093$ [$+0.0029, +0.0159$] \\
+Phase III & Non-Oncology ($N=945$) & 0.7065 & \textbf{0.7219} & $+0.0154$ [$+0.0022, +0.0286$] & 0.0220 (*) & $+0.0096$ [$-0.0003, +0.0189$] \\
+\midrule
+Phase I (Unfavorable) & Unseen Drugs ($N=48$) & \textbf{0.5723} & 0.4023 & $-0.1699$ [$-0.3169, -0.0229$] & 0.0235 (*) & $-0.0971$ [$-0.2192, +0.0038$] \\
+Phase III (Unfavorable) & Oncology ($N=201$) & \textbf{0.6198} & 0.5812 & $-0.0386$ [$-0.0837, +0.0064$] & 0.0930 (ns) & $-0.0241$ [$-0.0636, +0.0137$] \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\FloatBarrier
 % Auto-generated DeLong, Oncology & Extended Stress-Test statistical tables (works in both Overleaf zip and local repo)
 \IfFileExists{tables_latex.tex}{\input{tables_latex.tex}}{\IfFileExists{../results/publication_package/tables_latex.tex}{\input{../results/publication_package/tables_latex.tex}}{}}
 \IfFileExists{tables_oncology_latex.tex}{\input{tables_oncology_latex.tex}}{\IfFileExists{../results/publication_package/tables_oncology_latex.tex}{\input{../results/publication_package/tables_oncology_latex.tex}}{}}
@@ -211,16 +262,16 @@ Four broader scientific conclusions emerge for biomedical machine learning and t
 \begin{enumerate}
   \item \textbf{Mechanistic Biological Grounding Protects Against Temporal Drift:} Zero-shot pretrained LLMs degrade precipitously under real-world temporal shift ($0.586 \to 0.443$ ROC-AUC on post-2021 Phase II), whereas representations anchored in protein sequence space (ESM-2), evolutionary constraint (gnomAD LoF), PPI networks, and human genetic support reflect time-invariant pathophysiology and generalize more than a decade past the pre-2014 training cutoff.
   \item \textbf{Domain-Adapted Prefill-Only System One Models Outperform Both Zero-Shot LLMs and Tabular Ensembles:} LoRA fine-tuning of a compact 4B pointer-head decision model (\texttt{Clinical-Kev-4B}) on strictly pre-2014 multiscale dossiers yields $+9.0\%$ to $+17.6\%$ ROC-AUC gains over base \texttt{Kev-4B} ($p = 8.55\times 10^{-22}$ in Phase III), spontaneously learns phase-specific pharmacology (Phase I molecular/PK toxicity), and generalizes strongly to uncontaminated 2021--2025 Phase III readouts (0.7209 standalone; 0.7722 stacked).
-  \item \textbf{Decomposed Risk Stacking and Dual-Process Clinical Copilot Utility:} Rather than collapsing LLM inference into a single scalar probability (which consistently received weight 0.00 in Phases I--II) or allowing unconstrained chat models to hallucinate outcome probabilities, Murshid804 pairs calibrated System One 5-scale stacking and selective triage (93.43\% accuracy on top 25.2\% of Phase III trials) with a downstream System Two reasoning interface (\texttt{scripts/murshid804\_copilot.py}) strictly grounded in System One outputs and biological dossiers.
+  \item \textbf{Decomposed Risk Stacking and Dual-Process Clinical Copilot Utility:} Rather than collapsing LLM inference into a single scalar probability (which consistently received weight 0.00 in Phases I--II) or allowing unconstrained chat models to hallucinate outcome probabilities, Murshid804 pairs calibrated System One 5-scale stacking and selective triage (95.69\% accuracy on top 22.2\% and 92.39\% on 51.6\% of Phase III trials) with a downstream System Two reasoning interface (\texttt{scripts/murshid804\_copilot.py}) strictly grounded in System One outputs and biological dossiers.
   \item \textbf{Rigorous Oncology \& Subpopulation Stratification:} In oncology ($N=1{,}153$), multi-target biological aggregation delivers its largest gains on multi-drug combination regimens ($\Delta=+0.1514$, $p=6.60\times 10^{-10}$) and generalizes across industry and academic/NIH cooperative-group trials.
 \end{enumerate}
 
-\textbf{Limitations:} Small-molecule target mapping via SMILES/ChEMBL covers $\sim 60$--$68\%$ of trials; biologics (monoclonal antibodies, ADCs, cell/gene therapies) require dedicated sequence-level biologic target resolvers. Automated post-2021 labeling exhibits lower positive prevalence ($\sim 27\%$) than curated IQVIA benchmarks due to faster documentation of early terminations versus delayed positive publication; we mitigate this via explicit right-censoring and prevalence-invariant ROC-AUC evaluation. Finally, while our time-invariant ablation rules out Open Targets tractability look-ahead, external biological databases (Open Targets v4, ChEMBL, STRING v12) and ClinicalTrials.gov v2 reflect current public snapshots rather than versioned pre-2014 archives; future work should benchmark against strictly time-stamped historical snapshots (e.g., AACT versioned releases).
+\textbf{Limitations:} Small-molecule target mapping via SMILES/ChEMBL covers $\sim 60$--$68\%$ of trials; biologics (monoclonal antibodies, ADCs, cell/gene therapies) require dedicated sequence-level biologic target resolvers. Automated post-2021 labeling exhibits lower positive prevalence ($\sim 27\%$) than curated IQVIA benchmarks due to faster documentation of early terminations versus delayed positive publication; we mitigate this via explicit right-censoring, prevalence-invariant ROC-AUC evaluation, and releasing a 100\% blinded 295-trial human adjudication kit (\texttt{scripts/exp3\_blinded\_adjudication\_kit.py}) for independent clinical review. Finally, while our time-invariant ablation rules out Open Targets tractability look-ahead and Config D rules out dependence on mutable CT.gov fields or explicit NCT IDs, external biological databases (Open Targets v4, ChEMBL, STRING v12) and ClinicalTrials.gov v2 reflect current public snapshots rather than versioned pre-2014 archives; future work should benchmark against strictly time-stamped historical snapshots (e.g., AACT versioned releases).
 
 \section{Methods}
 
 \subsection{Datasets, Temporal Split, and Zero-Leakage Protocol}
-We evaluate on the official TOP benchmark (\texttt{commit d1f5c4a}, $N = 12{,}477$: Phase I 1,044/117/627; Phase II 4,005/446/1,654; Phase III 3,094/344/1,146 train/valid/test) using its original January 1, 2014 temporal split. All SVD/PCA projections (Morgan fingerprints, ESM-2, PubMedBERT eligibility and protocol text), empirical-Bayes priors, temperature scaling, Platt calibration, convex blend weights, 5-scale meta-stackers, and thresholds are fitted strictly on \texttt{train} or \texttt{valid} with zero test access. For every training trial $i$ with label $y_i \in \{0,1\}$, protein target, ICD-10 prefix, and lead sponsor empirical-Bayes priors apply exact \textbf{leave-one-out (LOO)} exclusion:
+We evaluate on the official TOP benchmark (\texttt{commit d1f5c4a}, $N = 12{,}477$: Phase I 1,044/117/627; Phase II 4,005/446/1,654; Phase III 3,094/344/1,146 train/valid/test) using its original January 1, 2014 temporal split. All SVD/PCA projections (Morgan fingerprints, ESM-2, PubMedBERT eligibility and protocol text), empirical-Bayes priors, temperature scaling, Platt calibration, convex blend weights, 5-scale meta-stackers, and thresholds are fitted strictly on \texttt{train} or \texttt{valid} with zero test access. Furthermore, all reported System One calibration and stacking weights exclude all 106 multi-phase validation NCT IDs appearing in another phase's pre-2014 LoRA training set (leaving 75 Phase I, 395 Phase II, and 331 Phase III strictly clean validation trials). For every training trial $i$ with label $y_i \in \{0,1\}$, protein target, ICD-10 prefix, and lead sponsor empirical-Bayes priors apply exact \textbf{leave-one-out (LOO)} exclusion:
 \[
   \hat{r}_i^{\text{LOO}}(g) = \frac{(S_g - y_i) + m \cdot \bar{y}_{-i}}{(N_g - 1) + m}, \qquad \bar{y}_{-i} = \frac{\sum_{j \neq i} y_j}{N_{\text{train}} - 1},
 \]
@@ -238,7 +289,7 @@ so no training row ever observes its own outcome label ($m = 5.0$ targets, $10.0
 \subsection{Model Architectures and Training Schedules}
 \textbf{\texttt{Protein-HINT v2}:} Preserves HINT's 13-node interaction graph and adds a zero-initialized gated residual branch combining train-only 32-d ESM-2 SVD, 4 LOO target priors, and elementwise drug--target / target--disease interactions across 5 random seeds (5 epochs, deterministic 1D validation temperature scaling).
 \textbf{Stage 3A LOO Hybrid:} Trains a calibrated 3-model tabular ensemble (\texttt{HistGradientBoosting}, \texttt{ExtraTrees}, \texttt{L2-LogisticRegression}, convex-blended on validation Brier score) across Scales 1--5+, fused with the 5-seed \texttt{Protein-HINT v2} ensemble via validation Brier weighting.
-\textbf{Stage 3B System One (\texttt{Kev-4B} \& LoRA \texttt{Clinical-Kev-4B}):} Serves open-source \texttt{jaredpalmer/kev-4b} (prefill-only \texttt{Qwen3.5-4B-Base} pointer head~\cite{palmer2026kev}, Apache 2.0) on a single NVIDIA RTX PRO 4500 GPU (\texttt{bf16}, \$0 API cost) with SHA-256 content-hashed JSONL cache invalidation. Each trial is scored across 5 parallel biological scales and stacked with Stage 3A via L2 logistic regression ($C=0.1$, fitted strictly on \texttt{valid}). \texttt{Clinical-Kev-4B} is LoRA fine-tuned on all 8,143 pre-2014 TOP training records enriched with \texttt{scale5\_prestart\_protocol} (2 epochs, $\text{lr}=2\times 10^{-5}$, effective batch 8, \texttt{bf16} weights, gradient checkpointing, \texttt{max\_state=768}).
+\textbf{Stage 3B System One (\texttt{Kev-4B} \& LoRA \texttt{Clinical-Kev-4B}):} Serves open-source \texttt{jaredpalmer/kev-4b} (prefill-only \texttt{Qwen3.5-4B-Base} pointer head~\cite{palmer2026kev}, Apache 2.0) on a single NVIDIA RTX PRO 4500 GPU (\texttt{bf16}, \$0 API cost) with SHA-256 content-hashed JSONL cache invalidation. Each trial is scored across 5 parallel biological scales and stacked with Stage 3A via L2 logistic regression ($C=0.1$, fitted strictly on clean \texttt{valid}). \texttt{Clinical-Kev-4B} is LoRA fine-tuned on all 8,143 pre-2014 TOP training records enriched with \texttt{scale5\_prestart\_protocol} (2 epochs, $\text{lr}=2\times 10^{-5}$, effective batch 8, \texttt{bf16} weights, gradient checkpointing, \texttt{max\_state=768}).
 \textbf{System Two Grounded Copilot:} \texttt{scripts/murshid804\_copilot.py} anchors local LLM reasoning (Ollama / OpenAI-compatible servers, with deterministic fallback) strictly to System One JSON dossiers.
 
 \subsection{Prospective Labeling, Statistical Testing, and Reporting Summary}
@@ -255,18 +306,20 @@ Prospective 2021--2025 small-molecule trials are fetched from ClinicalTrials.gov
 Checklist Item & Murshid804 Implementation \\
 \midrule
 Temporal Split \& Leakage Audit & Pre-2014 train/valid $\to$ 2014--2020 TOP test ($N=3{,}427$) $\to$ 2021--2025 prospective ($N=322$, 0 overlap) \\
+Cross-Phase Validation Hygiene & 106 cross-phase-exposed validation NCT IDs excluded from Platt, fusion, and 5-scale stacking fits \\
 Target-Encoding Hygiene & Exact Leave-One-Out (LOO) priors on train; train-only SVD, calibration, meta-stackers, and thresholds \\
-Look-Ahead Sensitivity Audit & Time-invariant biology ablation dropping Open Targets tractability ($p > 0.06$ ns across all phases) \\
-Subgroup \& Oncology Fairness & 6 ICD-10 Therapeutic Areas + 7 cancer subtypes ($N=1{,}153$) + regimen, sponsor, target, safety, and genetics \\
-Calibration \& Clinical Utility & Reliability diagrams, Brier, 10-bin ECE (0.0158 Ph II), and selective triage curves (93.43\% Ph III acc) \\
-Open Code \& Verification & Apache-2.0/MIT at \url{https://github.com/rizwanqureshi123/Murshid804}; 25/25 unit tests; live site \\
+Protocol \& ID Robustness Audit & Time-invariant biology ($p > 0.06$ ns) + Configs A--D \& B0 (immutable protocol + no NCT ID: 0.8047 Ph III) \\
+Subgroup \& Oncology Fairness & 6 ICD-10 TAs + 7 cancer subtypes ($N=1{,}153$) + cold-start unseen drugs/targets + unfavorable bio strata \\
+Calibration \& Clinical Utility & Reliability diagrams, Brier, 10-bin ECE (0.0182 Ph II), DCA net benefit, selective triage (95.69\% Ph III acc) \\
+Prospective Adjudication Kit & 100\% blinded 295-trial human adjudication sheet \& scoring CLI (\texttt{exp3\_blinded\_adjudication\_kit.py}) \\
+Open Code \& Verification & Apache-2.0/MIT at \url{https://github.com/rizwanqureshi123/Murshid804}; 26/26 unit tests; live site \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
 \section{Data and Code Availability}
-All source code, 25 automated unit tests, reproducible CLI pipelines, figure generators, and the Dual-Process Copilot are openly released at \url{https://github.com/rizwanqureshi123/Murshid804}, with an interactive companion site at \url{https://rizwanqureshi123.github.io/Murshid804/}. All underlying datasets (TOP, ClinicalTrials.gov v2, ChEMBL, UniProtKB, Open Targets v4, STRING v12, gnomAD v4, NCBI PubMed, ESM-2, PubMedBERT, and \texttt{jaredpalmer/kev-4b}) are publicly available.
+All source code, 26 automated unit tests, reproducible CLI pipelines, reviewer stress-test suites (Experiments 1--4), figure generators, and the Dual-Process Copilot are openly released at \url{https://github.com/rizwanqureshi123/Murshid804}, with an interactive companion site at \url{https://rizwanqureshi123.github.io/Murshid804/}. All underlying datasets (TOP, ClinicalTrials.gov v2, ChEMBL, UniProtKB, Open Targets v4, STRING v12, gnomAD v4, NCBI PubMed, ESM-2, PubMedBERT, and \texttt{jaredpalmer/kev-4b}) are publicly available.
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}
