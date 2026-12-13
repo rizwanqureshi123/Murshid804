@@ -986,7 +986,62 @@ class TestReviewAuditHardening(unittest.TestCase):
         self.assertIn("Open-Label", res["protocol_masking"])
         self.assertGreater(res["drug_novelty"]["Strictly Unseen Drug (0 SMILES overlap)"]["roc_auc"], 0.95)
 
+    def test_protocol_immutable_mode_and_omit_nctid(self):
+        from murshid804.jev_classifier import build_trial_state, compute_state_hash
+        from murshid804.protocol_enrichment import (
+            PROTOCOL_FEATURE_NAMES,
+            TIME_DEPENDENT_PROTOCOL_FEATURES,
+            build_prestart_protocol_text,
+            extract_protocol_feature_vector,
+        )
+
+        rec = {
+            "nctid": "NCT99999999",
+            "title": "Phase II Trial of Drug X",
+            "allocation": "RANDOMIZED",
+            "masking": "DOUBLE",
+            "intervention_model": "PARALLEL",
+            "primary_purpose": "TREATMENT",
+            "has_control_arm": True,
+            "num_arms": 3,
+            "sponsor_class": "INDUSTRY",
+            "lead_sponsor": "Acme Bio",
+            "has_dmc": True,
+            "num_primary_outcomes": 1,
+            "num_secondary_outcomes": 5,
+            "healthy_volunteers": False,
+            "min_age_years": 18.0,
+            "max_age_years": 75.0,
+            "num_locations": 42,
+            "num_countries": 9,
+            "primary_outcomes_text": "Overall Survival",
+            "brief_summary": "Updated summary after protocol amendment.",
+        }
+        full_txt = build_prestart_protocol_text(rec, strict_immutable_only=False)
+        imm_txt = build_prestart_protocol_text(rec, strict_immutable_only=True)
+        self.assertIn("sites=42", full_txt)
+        self.assertIn("Summary:", full_txt)
+        self.assertNotIn("sites=42", imm_txt)
+        self.assertNotIn("arms=3", imm_txt)
+        self.assertNotIn("Summary:", imm_txt)
+        self.assertIn("Title: Phase II Trial of Drug X", imm_txt)
+        self.assertIn("randomized", imm_txt)
+
+        vec_imm = extract_protocol_feature_vector("NCT99999999", {"NCT99999999": rec}, {}, strict_immutable_only=True)
+        for name, val in zip(PROTOCOL_FEATURE_NAMES, vec_imm):
+            if name in TIME_DEPENDENT_PROTOCOL_FEATURES:
+                self.assertEqual(val, 0.0, f"Mutable feature {name} was not zeroed in immutable mode")
+        self.assertEqual(vec_imm[0], 1.0)  # s5p_is_randomized preserved
+
+        row = {"nctid": "NCT99999999", "phase": "II", "diseases": "['cancer']", "icdcodes": "[['C34']]", "drugs": "['drugX']", "criteria": "Adult"}
+        st_with = build_trial_state(row, omit_nctid=False)
+        st_without = build_trial_state(row, omit_nctid=True)
+        self.assertIn("nctid", st_with)
+        self.assertNotIn("nctid", st_without)
+        self.assertNotEqual(compute_state_hash(st_with), compute_state_hash(st_without))
+
 
 if __name__ == "__main__":
     unittest.main()
+
 

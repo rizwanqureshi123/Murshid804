@@ -61,6 +61,7 @@ def build_trial_state(
     multiscale_dossier: Optional[Dict[str, Any]] = None,
     max_criteria_chars: int = 2400,
     protocol_text: Optional[str] = None,
+    omit_nctid: bool = False,
 ) -> Dict[str, Any]:
     """Assemble a concise, structured 5-scale state payload for Jev / Kev evaluation."""
     criteria_text = (trial_row.get("criteria") or "").strip()
@@ -78,15 +79,19 @@ def build_trial_state(
             }
         )
 
-    state: Dict[str, Any] = {
-        "nctid": trial_row.get("nctid", ""),
-        "phase": trial_row.get("phase", ""),
-        "diseases": trial_row.get("diseases", ""),
-        "icdcodes": trial_row.get("icdcodes", ""),
-        "drugs": trial_row.get("drugs", ""),
-        "scale2_target_proteins": targets_summary if targets_summary else "unmapped",
-        "scale5_eligibility_criteria": criteria_text,
-    }
+    state: Dict[str, Any] = {}
+    if not omit_nctid:
+        state["nctid"] = trial_row.get("nctid", "")
+    state.update(
+        {
+            "phase": trial_row.get("phase", ""),
+            "diseases": trial_row.get("diseases", ""),
+            "icdcodes": trial_row.get("icdcodes", ""),
+            "drugs": trial_row.get("drugs", ""),
+            "scale2_target_proteins": targets_summary if targets_summary else "unmapped",
+            "scale5_eligibility_criteria": criteria_text,
+        }
+    )
 
     if multiscale_dossier:
         state["multiscale_biology"] = {
@@ -327,6 +332,7 @@ class JevTrialClassifier:
         multiscale_dossier: Optional[Dict[str, Any]] = None,
         mode: str = "hybrid",
         protocol_text: Optional[str] = None,
+        omit_nctid: bool = False,
     ) -> JevDecisionResult:
         nctid = trial_row["nctid"]
         effective_model = f"{self.model}-dry-run" if self.dry_run else self.model
@@ -337,6 +343,7 @@ class JevTrialClassifier:
             multiscale_dossier=multiscale_dossier,
             max_criteria_chars=650 if protocol_text else 2400,
             protocol_text=protocol_text,
+            omit_nctid=omit_nctid,
         )
         state_hash = compute_state_hash(state)
         key = self._cache_key(nctid, mode, effective_model, state_hash)

@@ -138,8 +138,22 @@ def extract_prestart_protocol_record(study_json: Dict[str, Any]) -> Dict[str, An
     }
 
 
-def build_prestart_protocol_text(rec: Dict[str, Any]) -> str:
-    """Format strictly pre-start protocol text for PubMedBERT / Clinical-Kev."""
+TIME_DEPENDENT_PROTOCOL_FEATURES = {
+    "s5p_log_num_arms",
+    "s5p_has_dmc",
+    "s5p_log_num_secondary_outcomes",
+    "s5p_log_num_locations",
+    "s5p_is_multicenter",
+    "s5p_log_num_countries",
+}
+
+
+def build_prestart_protocol_text(rec: Dict[str, Any], strict_immutable_only: bool = False) -> str:
+    """Format strictly pre-start protocol text for PubMedBERT / Clinical-Kev.
+
+    When `strict_immutable_only=True` (Experiment 2 Configs B/D), omits fields that may be
+    amended or grow after registration (`num_arms`, `num_locations`, `brief_summary`).
+    """
     parts = []
     if rec.get("title"):
         parts.append(f"Title: {rec['title']}")
@@ -152,15 +166,16 @@ def build_prestart_protocol_text(rec: Dict[str, Any]) -> str:
         design_bits.append(rec["intervention_model"].lower())
     if rec.get("sponsor_class"):
         design_bits.append(f"sponsor={rec['sponsor_class'].lower()}")
-    if rec.get("num_arms"):
-        design_bits.append(f"arms={rec['num_arms']}")
-    if rec.get("num_locations"):
-        design_bits.append(f"sites={rec['num_locations']}")
+    if not strict_immutable_only:
+        if rec.get("num_arms"):
+            design_bits.append(f"arms={rec['num_arms']}")
+        if rec.get("num_locations"):
+            design_bits.append(f"sites={rec['num_locations']}")
     if design_bits:
         parts.append("Design: " + ", ".join(design_bits))
     if rec.get("primary_outcomes_text"):
         parts.append(f"Primary Outcome: {rec['primary_outcomes_text']}")
-    if rec.get("brief_summary"):
+    if not strict_immutable_only and rec.get("brief_summary"):
         parts.append(f"Summary: {rec['brief_summary'][:700]}")
     return "\n".join(parts)
 
@@ -206,11 +221,14 @@ def extract_protocol_feature_vector(
     protocol_cache: Dict[str, Dict[str, Any]],
     sponsor_priors: Dict[str, Any],
     exclude_label: Optional[int] = None,
+    strict_immutable_only: bool = False,
 ) -> List[float]:
     """Return 20-dim strictly pre-start protocol design + sponsor prior vector.
 
     When `exclude_label` is provided (0 or 1, used for training rows), applies exact
     leave-one-out (LOO) encoding to sponsor priors so training rows never see their own label.
+    When `strict_immutable_only=True`, zeros out potentially time-dependent / mutable fields
+    (location/country counts, DMC flag, arm count, secondary outcome count).
     """
     rec = protocol_cache.get(nctid) or {}
     if not rec:
@@ -244,28 +262,29 @@ def extract_protocol_feature_vector(
     num_locs = int(rec.get("num_locations") or 0)
     num_countries = int(rec.get("num_countries") or 0)
 
-    return [
+    vec = [
         1.0 if alloc == "RANDOMIZED" else 0.0,
         1.0 if mask in {"DOUBLE", "TRIPLE", "QUADRUPLE"} else 0.0,
         1.0 if model == "PARALLEL" else 0.0,
         1.0 if model == "SINGLE_GROUP" else 0.0,
         1.0 if rec.get("has_control_arm") else 0.0,
-        math.log1p(max(int(rec.get("num_arms") or 0), 0)),
+        0.0 if strict_immutable_only else math.log1p(max(int(rec.get("num_arms") or 0), 0)),
         1.0 if sclass == "INDUSTRY" else 0.0,
         1.0 if sclass in {"NIH", "FED", "OTHER"} else 0.0,
-        1.0 if rec.get("has_dmc") else 0.0,
+        0.0 if strict_immutable_only else (1.0 if rec.get("has_dmc") else 0.0),
         math.log1p(max(int(rec.get("num_primary_outcomes") or 0), 0)),
-        math.log1p(max(int(rec.get("num_secondary_outcomes") or 0), 0)),
+        0.0 if strict_immutable_only else math.log1p(max(int(rec.get("num_secondary_outcomes") or 0), 0)),
         1.0 if rec.get("healthy_volunteers") else 0.0,
         1.0 if rec.get("min_age_years") is not None else 0.0,
         1.0 if rec.get("max_age_years") is not None else 0.0,
-        math.log1p(max(num_locs, 0)),
-        1.0 if num_locs >= 2 else 0.0,
-        math.log1p(max(num_countries, 0)),
+        0.0 if strict_immutable_only else math.log1p(max(num_locs, 0)),
+        0.0 if strict_immutable_only else (1.0 if num_locs >= 2 else 0.0),
+        0.0 if strict_immutable_only else math.log1p(max(num_countries, 0)),
         1.0 if purpose == "TREATMENT" else 0.0,
         sp_rate - global_rate,
         math.log1p(sp_n),
     ]
+    return vec
 
 
 class ProtocolEnrichmentFetcher:

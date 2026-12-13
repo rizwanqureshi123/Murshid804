@@ -104,6 +104,22 @@ def parse_args() -> argparse.Namespace:
         help="Include strictly pre-start CT.gov v2 protocol summary in Kev/Jev state (matches Clinical-Kev-4B LoRA training).",
     )
     parser.add_argument(
+        "--protocol-mode",
+        choices=["full", "immutable", "none"],
+        default="full",
+        help="Protocol text mode when --include-protocol is set: full (default), immutable (exclude mutable sites/arms/summary), or none.",
+    )
+    parser.add_argument(
+        "--omit-nctid",
+        action="store_true",
+        help="Omit explicit NCT identifier from Kev/Jev state JSON (Experiment 2 Configs C/D).",
+    )
+    parser.add_argument(
+        "--exclude-cross-phase-train",
+        action="store_true",
+        help="Exclude any validation NCT ID appearing in another phase's pre-2014 training CSV when fitting calibration/stacking (Experiment 1).",
+    )
+    parser.add_argument(
         "--protocol-cache",
         type=Path,
         default=None,
@@ -121,6 +137,8 @@ def run_split(
     signals: Dict[str, Any],
     mode: str,
     protocol_cache: Optional[Dict[str, Any]] = None,
+    protocol_mode: str = "full",
+    omit_nctid: bool = False,
 ) -> List[JevDecisionResult]:
     from murshid804.protocol_enrichment import build_prestart_protocol_text
 
@@ -136,10 +154,12 @@ def run_split(
         nctid = row["nctid"]
         ms_dossier = (multiscale_data.get(nctid) or {}).get("dossier")
         proto_text = None
-        if protocol_cache:
+        if protocol_cache and protocol_mode != "none":
             prec = protocol_cache.get(nctid)
             if prec:
-                proto_text = build_prestart_protocol_text(prec) or None
+                proto_text = build_prestart_protocol_text(
+                    prec, strict_immutable_only=(protocol_mode == "immutable")
+                ) or None
         res = classifier.classify_trial(
             trial_row=row,
             protein_meta=protein_meta.get(nctid),
@@ -147,6 +167,7 @@ def run_split(
             multiscale_dossier=ms_dossier,
             mode=mode,
             protocol_text=proto_text,
+            omit_nctid=omit_nctid,
         )
         results.append(res)
     return results
@@ -161,6 +182,19 @@ def main() -> None:
         for r in load_csv_rows(args.data_dir / f"phase_{args.phase}_valid.csv", limit=args.limit)
         if str(r.get("label", "")).strip() in {"0", "1"}
     ]
+    if args.exclude_cross_phase_train:
+        all_train_ncts = set()
+        for ph_tr in ("I", "II", "III"):
+            tr_p = args.data_dir / f"phase_{ph_tr}_train.csv"
+            if tr_p.exists():
+                all_train_ncts.update(r["nctid"] for r in load_csv_rows(tr_p))
+        n_before = len(valid_rows)
+        valid_rows = [r for r in valid_rows if r["nctid"] not in all_train_ncts]
+        print(
+            f"Strict cross-phase validation filter: {n_before} -> {len(valid_rows)} clean valid trials "
+            f"({n_before - len(valid_rows)} cross-phase exposed IDs excluded)."
+        )
+
     test_csv_path = args.test_csv or (args.data_dir / f"phase_{args.phase}_test.csv")
     test_rows = [
         r
@@ -180,13 +214,13 @@ def main() -> None:
     test_signals = load_optional_json(args.test_signals)
 
     protocol_cache: Dict[str, Any] = {}
-    if args.include_protocol or args.protocol_cache is not None:
+    if (args.include_protocol or args.protocol_cache is not None) and args.protocol_mode != "none":
         pcache_path = args.protocol_cache or (
             PROJECT_DIR / "results" / "protocol_cache" / "ctgov_v2_protocol_cache.json"
         )
         protocol_cache = load_optional_json(pcache_path)
         if protocol_cache:
-            print(f"Loaded pre-start protocol context for Kev/Jev states: {len(protocol_cache):,} trials")
+            print(f"Loaded pre-start protocol context ({args.protocol_mode}) for Kev/Jev states: {len(protocol_cache):,} trials")
 
     cache_path = args.output_dir / "jev_responses_cache.jsonl"
     if args.seed_cache and args.seed_cache.exists() and not cache_path.exists():
@@ -220,7 +254,15 @@ def main() -> None:
         # 2. Jev/Kev Zero-Shot (Multiscale)
         if "zeroshot" in args.modes:
             zs_test = run_split(
-                classifier, test_rows, protein_meta, multiscale_data, {}, mode="zeroshot", protocol_cache=protocol_cache
+                classifier,
+                test_rows,
+                protein_meta,
+                multiscale_data,
+                {},
+                mode="zeroshot",
+                protocol_cache=protocol_cache,
+                protocol_mode=args.protocol_mode,
+                omit_nctid=args.omit_nctid,
             )
             summary_reports["Jev Zero-Shot"] = evaluate_predictions_report(
                 phase=args.phase,
@@ -245,6 +287,8 @@ def main() -> None:
                 valid_signals,
                 mode="hybrid",
                 protocol_cache=protocol_cache,
+                protocol_mode=args.protocol_mode,
+                omit_nctid=args.omit_nctid,
             )
             hyb_test = run_split(
                 classifier,
@@ -254,6 +298,8 @@ def main() -> None:
                 test_signals,
                 mode="hybrid",
                 protocol_cache=protocol_cache,
+                protocol_mode=args.protocol_mode,
+                omit_nctid=args.omit_nctid,
             )
 
             summary_reports["Jev Hybrid Direct"] = evaluate_predictions_report(
@@ -262,6 +308,9 @@ def main() -> None:
                 probs=[r.pass_probability for r in hyb_test],
                 confidences=[r.decision_confidence for r in hyb_test],
                 bootstrap=args.bootstrap,
+            )
+            (args.output_dir / "val_jev_hybrid.json").write_text(
+                json.dumps([r.to_dict() for r in hyb_val], indent=2), encoding="utf-8"
             )
             (args.output_dir / "test_jev_hybrid.json").write_text(
                 json.dumps([r.to_dict() for r in hyb_test], indent=2), encoding="utf-8"
