@@ -109,21 +109,21 @@
         </div>
         <div class="btn-row">
           <a class="btn primary" href="https://github.com/rizwanqureshi123/Murshid804" target="_blank" rel="noopener">GitHub Repository</a>
-          <a class="btn" href="https://github.com/rizwanqureshi123/Murshid804/blob/feat/protein-hint-jev/manuscript/paper.md" target="_blank" rel="noopener">Manuscript</a>
-          <a class="btn" href="https://github.com/rizwanqureshi123/Murshid804/pull/1" target="_blank" rel="noopener">PR #1 &amp; Review</a>
+          <a class="btn" href="https://github.com/rizwanqureshi123/Murshid804/blob/main/manuscript/main.tex" target="_blank" rel="noopener">LaTeX Manuscript</a>
+          <a class="btn" href="https://github.com/rizwanqureshi123/Murshid804/tree/main/results/reviewer_experiments" target="_blank" rel="noopener">Robustness Audit</a>
           <button class="btn" id="bibBtn" onclick="copyBibtex()">Copy BibTeX</button>
         </div>
       </div>
       <div class="kpi-grid">
         <div class="kpi">
-          <div class="k">Phase III Held-Out TOP</div>
-          <div class="v" style="color:var(--accent);">0.8239</div>
-          <div class="d">ROC-AUC · <span class="mono">0.9232</span> PR-AUC (+10.1% vs HINT, <span class="mono">p = 3.0e-28</span> vs LLM)</div>
+          <div class="k">Phase III Held-Out TOP (Clean Val)</div>
+          <div class="v" style="color:var(--accent);">0.8234</div>
+          <div class="d">ROC-AUC · <span class="mono">0.9231</span> PR-AUC (+10.0% vs HINT, <span class="mono">p = 2.5e-28</span> vs LLM; Config D <span class="mono">0.8047</span>)</div>
         </div>
         <div class="kpi">
           <div class="k">Phase II Calibration &amp; AUC</div>
-          <div class="v" style="color:var(--accent-2);">0.7514</div>
-          <div class="d">ROC-AUC · <span class="mono">0.7933</span> PR-AUC · <span class="mono">0.0158</span> ECE (+10.6% vs HINT)</div>
+          <div class="v" style="color:var(--accent-2);">0.7476</div>
+          <div class="d">ROC-AUC · <span class="mono">0.7908</span> PR-AUC · <span class="mono">0.0182</span> ECE (+12.2% on unseen targets, <span class="mono">p = 0.049*</span>)</div>
         </div>
         <div class="kpi">
           <div class="k">Prospective 2021–2025 Ph III</div>
@@ -132,8 +132,8 @@
         </div>
         <div class="kpi">
           <div class="k">Phase III Selective Triage</div>
-          <div class="v" style="color:var(--warn);">93.43%</div>
-          <div class="d">Accuracy (F1 <span class="mono">0.9660</span>) on top <span class="mono">25.2%</span> · <span class="mono">89.58%</span> on <span class="mono">54.4%</span></div>
+          <div class="v" style="color:var(--warn);">95.69%</div>
+          <div class="d">Accuracy (F1 <span class="mono">0.9780</span>) on top <span class="mono">22.2%</span> · <span class="mono">92.39%</span> on <span class="mono">51.6%</span></div>
         </div>
       </div>
     </header>
@@ -221,7 +221,7 @@
   note={Open-source repository: https://github.com/rizwanqureshi123/Murshid804}
 }</pre>
       <p style="font-size:12.5px;color:var(--muted);margin:12px 0 0;">
-        Run the local Dual-Process Copilot UI: <span class="mono">python scripts/murshid804_copilot.py --serve --port 8080</span> · 23/23 unit tests passing · Apache-2.0 / MIT.
+        Run the local Dual-Process Copilot UI: <span class="mono">python scripts/murshid804_copilot.py --serve --port 8080</span> · 26/26 unit tests passing · Apache-2.0 / MIT.
       </p>
     </section>
   </div>
@@ -233,7 +233,7 @@ const ARCH = [
     sources: 'SMILES · RDKit · HINT ADMET MPNN', leakage: 'SVD fitted strictly on train split.' },
   { id: 's2', tag: 'Scale 2', title: 'Protein ESM-2', color: 'var(--accent-2)',
     summary: 'Batched ChEMBL REST -> UniProtKB target resolution embedded with facebook/esm2_t12_35M_UR50D (480d -> 32d train SVD) + 4 empirical-Bayes target priors.',
-    sources: 'ChEMBL · UniProtKB · ESM-2 (35M)', leakage: 'Exact leave-one-out (LOO) target priors on train; lifts Phase II biology to p = 0.0325*.' },
+    sources: 'ChEMBL · UniProtKB · ESM-2 (35M)', leakage: 'Exact leave-one-out (LOO) target priors on train; lifts Phase II unseen targets +0.1221 (p = 0.049*).' },
   { id: 's3', tag: 'Scale 3', title: 'Pathways & PPI', color: 'var(--accent-3)',
     summary: 'Curated Reactome pathway breadth + STRING DB v12 high-confidence (score >= 0.70) protein-protein interaction hub degree & mean score.',
     sources: 'Open Targets v4 · STRING DB v12', leakage: 'Deterministic target lookup; zero trial-label access.' },
@@ -245,9 +245,9 @@ const ARCH = [
     sources: 'Open Targets Genetics · PubMedBERT', leakage: 'Exact LOO ICD-10 priors on train.' },
   { id: 's5p', tag: 'Scale 5+', title: 'Pre-Start Protocol', color: 'var(--accent)',
     summary: '20 strictly pre-start ClinicalTrials.gov v2 design features (allocation, masking, DMC, control arm, sponsor LOO prior, multicenter sites) + PubMedBERT SVD of title/primary outcomes.',
-    sources: 'ClinicalTrials.gov API v2', leakage: 'Explicitly excludes statusModule outcomes & resultsSection (DeLong p=1.92e-8 Ph II).' },
+    sources: 'ClinicalTrials.gov API v2', leakage: 'Excludes statusModule & resultsSection; Config D (immutable proto + no NCT ID) retains 0.8047 Ph III.' },
   { id: 'sys1', tag: 'System 1', title: 'Clinical-Kev-4B', color: 'var(--accent-3)',
-    summary: 'LoRA fine-tuned Qwen3.5-4B pointer head (trained strictly on pre-2014 TOP, 0 test overlap) scoring 5 decomposed biological scales stacked via validation-only L2 logistic regression.',
+    summary: 'LoRA fine-tuned Qwen3.5-4B pointer head (trained strictly on pre-2014 TOP, 0 test overlap) scoring 5 decomposed biological scales stacked strictly on clean validation splits (106 cross-phase-exposed val IDs excluded).',
     sources: 'Local RTX GPU (bf16, $0 API cost)', leakage: 'Adds +17.6% ROC-AUC over base Kev-4B on Phase III (p=8.55e-22) & hits 0.7722 on 2021-2025 Phase III.' },
   { id: 'sys2', tag: 'System 2', title: 'Grounded Copilot', color: 'var(--accent-2)',
     summary: 'Evidence-locked LLM reasoning & interactive Q&A constrained strictly to System 1 calibrated probabilities & 5-scale dossiers (Ollama / vLLM / deterministic fallback).',
@@ -256,58 +256,77 @@ const ARCH = [
 
 const BENCH = {
   'Phase I': {
-    subtitle: 'TOP Held-Out Phase I (N = 627, prevalence = 0.553)',
+    subtitle: 'TOP Held-Out Phase I (N = 627, prevalence = 0.553; clean val n = 75)',
     rows: [
       { name: 'Base Zero-Shot Kev-4B (LLM)', roc: 0.5657, pr: 0.6003, hl: false },
       { name: 'Published HINT (Fu et al.)', roc: 0.5760, pr: 0.5670, hl: false, note: '*' },
       { name: 'Protein-HINT v2 (5-seed ens)', roc: 0.5920, pr: 0.6533, hl: false },
       { name: 'LoRA Clinical-Kev-4B (Zero-Shot)', roc: 0.6560, pr: 0.6650, hl: false },
       { name: 'Murshid804 LOO Hybrid (Scales 1–5+)', roc: 0.6808, pr: 0.7150, hl: true },
-      { name: 'Murshid804 + LoRA Clinical-Kev-4B Stack', roc: 0.6939, pr: 0.7170, hl: true }
+      { name: 'Murshid804 + LoRA Clinical-Kev-4B Stack (Clean Val)', roc: 0.6852, pr: 0.7079, hl: true }
     ],
     stats: [
-      ['Gain vs Published HINT', '+11.79% ROC-AUC'],
+      ['Gain vs Published HINT', '+10.92% ROC-AUC (0.6852 vs 0.576)'],
       ['LoRA vs Base Kev-4B (ZS)', '+0.0904 ROC · p = 1.18e-4 ***'],
-      ['Best vs Base Zero-Shot LLM', '+0.1282 ROC · p = 2.94e-6 ***'],
-      ['Calibration / F1', 'Brier 0.2204 · ECE 0.0454 · F1 0.7128']
+      ['Clean Stack vs Base LLM', '+0.1195 ROC · p = 5.39e-6 ***'],
+      ['Calibration / Config D', 'ECE 0.0385 · Brier 0.2220 · Config D 0.6733']
     ],
-    footnote: '*Published HINT reports binarized PR-AUC from upstream script; Murshid804 reports continuous Average Precision.'
+    footnote: '*Published HINT reports binarized PR-AUC from upstream script; Murshid804 reports continuous Average Precision fitted strictly on 75 clean validation trials (42 cross-phase-exposed IDs excluded).'
   },
   'Phase II': {
-    subtitle: 'TOP Held-Out Phase II (N = 1,654, prevalence = 0.555)',
+    subtitle: 'TOP Held-Out Phase II (N = 1,654, prevalence = 0.555; clean val n = 395)',
     rows: [
       { name: 'Base Zero-Shot Kev-4B (LLM)', roc: 0.5861, pr: 0.6203, hl: false },
       { name: 'Published HINT (Fu et al.)', roc: 0.6450, pr: null, hl: false },
       { name: 'Protein-HINT v2 (5-seed ens)', roc: 0.6501, pr: 0.6977, hl: false },
       { name: 'LoRA Clinical-Kev-4B (Zero-Shot)', roc: 0.7002, pr: 0.7429, hl: false },
       { name: 'Murshid804 LOO Hybrid (Scales 1–5+)', roc: 0.7082, pr: 0.7609, hl: true },
-      { name: 'Murshid804 + LoRA Clinical-Kev-4B Stack', roc: 0.7514, pr: 0.7933, hl: true }
+      { name: 'Murshid804 + LoRA Clinical-Kev-4B Stack (Clean Val)', roc: 0.7476, pr: 0.7908, hl: true }
     ],
     stats: [
-      ['Biology Scales 2–5 (LOO)', '+0.0106 ROC · p = 0.0325 *'],
-      ['LoRA vs Base Kev-4B (ZS)', '+0.1141 ROC · p = 1.65e-16 ***'],
-      ['Best vs Base Zero-Shot LLM', '+0.1653 ROC · p = 1.64e-25 ***'],
-      ['Near-Perfect Calibration', 'ECE 0.0158 · Brier 0.2007 · PR 0.7933']
+      ['Biology Scales 2–5 (LOO)', '+0.0106 ROC (p=0.0325*) · Unseen Targets +0.1221*'],
+      ['Clean Stack vs Stage 3A', '+0.0394 ROC · p = 1.01e-10 ***'],
+      ['Clean Stack vs Base LLM', '+0.1614 ROC · p = 2.72e-24 ***'],
+      ['Calibration / Config D', 'ECE 0.0182 · Brier 0.2021 · Config D 0.7249']
     ],
-    footnote: 'Exact paired Sun & Xu DeLong ROC-AUC significance tests across all 1,654 held-out Phase II trials.'
+    footnote: 'Exact paired Sun & Xu DeLong ROC-AUC significance tests across all 1,654 held-out Phase II trials (51 cross-phase-exposed validation IDs excluded).'
   },
   'Phase III': {
-    subtitle: 'TOP Held-Out Phase III (N = 1,146, prevalence = 0.750)',
+    subtitle: 'TOP Held-Out Phase III (N = 1,146, prevalence = 0.750; clean val n = 331)',
     rows: [
       { name: 'Base Zero-Shot Kev-4B (LLM)', roc: 0.6130, pr: 0.8080, hl: false },
       { name: 'Published HINT (Fu et al.)', roc: 0.7230, pr: null, hl: false },
       { name: 'Protein-HINT v2 (5-seed ens)', roc: 0.7270, pr: 0.8820, hl: false },
       { name: 'Murshid804 LOO Hybrid (Scales 1–5+)', roc: 0.7547, pr: 0.8930, hl: false },
       { name: 'LoRA Clinical-Kev-4B (Zero-Shot)', roc: 0.7885, pr: 0.9085, hl: true },
-      { name: 'Murshid804 + LoRA Clinical-Kev-4B Stack', roc: 0.8239, pr: 0.9232, hl: true }
+      { name: 'Murshid804 + LoRA Clinical-Kev-4B Stack (Clean Val)', roc: 0.8234, pr: 0.9231, hl: true }
     ],
     stats: [
-      ['Gain vs Published HINT', '+10.09% ROC-AUC (0.8239 vs 0.723)'],
-      ['LoRA vs Base Kev-4B (ZS)', '+0.1755 ROC · p = 8.55e-22 ***'],
-      ['Best vs Base Zero-Shot LLM', '+0.2109 ROC · p = 3.04e-28 ***'],
-      ['Best F1 / Brier / ECE', 'F1 0.8783 · Brier 0.1373 · ECE 0.0356']
+      ['Gain vs Published HINT', '+10.04% ROC-AUC (0.8234 vs 0.723)'],
+      ['Clean Stack vs Stage 3A', '+0.0687 ROC · p = 7.00e-12 ***'],
+      ['Clean Stack vs Base LLM', '+0.2104 ROC · p = 2.54e-28 ***'],
+      ['Calibration / Config D', 'F1 0.8764 · Brier 0.1379 · Config D 0.8047']
     ],
-    footnote: 'Standalone LoRA Clinical-Kev-4B (0.7885) outperforms our full GNN+GBDT Hybrid (0.7547); 5-scale stacking lifts Phase III to 0.8239 ROC-AUC.'
+    footnote: 'Excluding 13 cross-phase-exposed Phase III validation IDs shifted AUROC by only -0.0005 (p = 0.498 ns); Config D (immutable proto + no NCT ID) retains 0.8047 AUROC and 0.0271 ECE.'
+  },
+  'Robustness Audit': {
+    subtitle: 'Experiment 2 (Configs A–D & B0, Phase III, Clean Val + Retrained Stage 3A) & Cold-Start',
+    rows: [
+      { name: 'Base Zero-Shot Kev-4B (Reference)', roc: 0.6130, pr: 0.8080, hl: false },
+      { name: 'Published HINT (Fu et al., Reference)', roc: 0.7230, pr: null, hl: false },
+      { name: 'Config B0 — Zero CT.gov Protocol + No NCT ID', roc: 0.7747, pr: 0.9079, hl: false },
+      { name: 'Config D — Immutable Protocol + No NCT ID', roc: 0.8047, pr: 0.9132, hl: true },
+      { name: 'Config B — Exclude Mutable Protocol Fields', roc: 0.8103, pr: 0.9156, hl: false },
+      { name: 'Config C — Exclude Explicit NCT IDs Only', roc: 0.8159, pr: 0.9194, hl: false },
+      { name: 'Config A — Full Murshid804 (Clean Val)', roc: 0.8234, pr: 0.9231, hl: true }
+    ],
+    stats: [
+      ['Config D (Ph I / II / III)', '0.6733 / 0.7249 / 0.8047 (Ph III ECE 0.0271)'],
+      ['Config B0 (Pure TOP+Bio)', '0.6304 / 0.6731 / 0.7747 (beats HINT all 3)'],
+      ['Cold-Start Unseen Drugs/Targets', 'Drugs 0.7897 (N=217) · Targets 0.7691 (N=112)'],
+      ['Exp 4 Bio Gain (Ph II Unseen)', '+0.1221 ROC (p=0.049*) · Unmapped ctrl +0.0020 ns']
+    ],
+    footnote: 'All Configs A–D & B0 exclude 106 cross-phase-exposed validation IDs and consistently retrain Stage 3A encoders. Exp 4 also transparently reports unfavorable tabular-only strata (Ph I unseen drugs -0.1699, Ph III oncology -0.0386 ns).'
   },
   '2021–2025 Prospective': {
     subtitle: 'Stage 4 Uncontaminated Post-2021 Cohorts (0% TOP overlap, frozen pre-2014 models)',
@@ -324,7 +343,7 @@ const BENCH = {
     stats: [
       ['Ph II (N=119) vs Base LLM', '+20.58% ROC · p = 0.0257 *'],
       ['Ph III (N=171) LoRA Stack', '0.7722 ROC · 0.7951 PR (+15.6% vs LLM)'],
-      ['Zero Overlap Audited', '0/322 prospective trials in pre-2014 train'],
+      ['Zero Overlap Audited', '0/322 prospective records in pre-2014 train'],
       ['Blind Labeler Audit (N=627)', '95.60% Acc · Cohen\'s κ = 0.8484']
     ],
     footnote: 'Under a 10+ year temporal shift, base zero-shot Kev-4B collapses below chance in Phase II (0.4429), while Murshid804 + LoRA Clinical-Kev-4B achieves 0.6487 (Phase II) and 0.7722 (Phase III).'
@@ -333,25 +352,25 @@ const BENCH = {
 
 const TRIAGE = {
   'I': [
-    { tau: 0.0, cov: 100.0, auto: 627, def: 0, acc: 65.55, f1: 0.7105, brier: 0.2242 },
-    { tau: 0.2, cov: 65.4, auto: 410, def: 217, acc: 68.54, f1: 0.7795, brier: 0.2129 },
-    { tau: 0.4, cov: 24.2, auto: 152, def: 475, acc: 73.68, f1: 0.8473, brier: 0.1908 },
-    { tau: 0.6, cov: 1.6, auto: 10, def: 617, acc: 80.00, f1: 0.8889, brier: 0.1514 },
-    { tau: 0.8, cov: 0.0, auto: 0, def: 627, acc: null, f1: null, brier: null }
+    { tau: 0.0, cov: 100.0, auto: 627, def: 0, acc: 64.59, f1: 0.7139, brier: 0.2220 },
+    { tau: 0.2, cov: 68.4, auto: 429, def: 198, acc: 69.23, f1: 0.7740, brier: 0.2108 },
+    { tau: 0.4, cov: 34.3, auto: 215, def: 412, acc: 74.42, f1: 0.8243, brier: 0.1916 },
+    { tau: 0.6, cov: 9.4, auto: 59, def: 568, acc: 79.66, f1: 0.8667, brier: 0.1625 },
+    { tau: 0.8, cov: 0.5, auto: 3, def: 624, acc: 100.00, f1: 1.0000, brier: 0.0079 }
   ],
   'II': [
-    { tau: 0.0, cov: 100.0, auto: 1654, def: 0, acc: 62.58, f1: 0.6590, brier: 0.2224 },
-    { tau: 0.2, cov: 55.3, auto: 915, def: 739, acc: 70.16, f1: 0.7378, brier: 0.2020 },
-    { tau: 0.4, cov: 21.8, auto: 360, def: 1294, acc: 80.28, f1: 0.8368, brier: 0.1576 },
-    { tau: 0.6, cov: 2.8, auto: 47, def: 1607, acc: 87.23, f1: 0.9167, brier: 0.1119 },
-    { tau: 0.8, cov: 0.0, auto: 0, def: 1654, acc: null, f1: null, brier: null }
+    { tau: 0.0, cov: 100.0, auto: 1654, def: 0, acc: 68.38, f1: 0.7141, brier: 0.2021 },
+    { tau: 0.2, cov: 69.6, auto: 1152, def: 502, acc: 74.57, f1: 0.7782, brier: 0.1821 },
+    { tau: 0.4, cov: 40.5, auto: 670, def: 984, acc: 80.90, f1: 0.8505, brier: 0.1509 },
+    { tau: 0.6, cov: 17.0, auto: 281, def: 1373, acc: 86.83, f1: 0.9187, brier: 0.1119 },
+    { tau: 0.8, cov: 3.0, auto: 49, def: 1605, acc: 95.92, f1: 0.9792, brier: 0.0412 }
   ],
   'III': [
-    { tau: 0.0, cov: 100.0, auto: 1146, def: 0, acc: 76.18, f1: 0.8520, brier: 0.1624 },
-    { tau: 0.2, cov: 74.7, auto: 856, def: 290, acc: 83.53, f1: 0.9085, brier: 0.1336 },
-    { tau: 0.4, cov: 54.4, auto: 624, def: 522, acc: 89.58, f1: 0.9450, brier: 0.1020 },
-    { tau: 0.6, cov: 25.2, auto: 289, def: 857, acc: 93.43, f1: 0.9660, brier: 0.0719 },
-    { tau: 0.8, cov: 0.0, auto: 0, def: 1146, acc: null, f1: null, brier: null }
+    { tau: 0.0, cov: 100.0, auto: 1146, def: 0, acc: 80.37, f1: 0.8764, brier: 0.1379 },
+    { tau: 0.2, cov: 84.3, auto: 966, def: 180, acc: 84.58, f1: 0.9095, brier: 0.1187 },
+    { tau: 0.4, cov: 67.5, auto: 773, def: 373, acc: 89.26, f1: 0.9415, brier: 0.0934 },
+    { tau: 0.6, cov: 51.6, auto: 591, def: 555, acc: 92.39, f1: 0.9604, brier: 0.0707 },
+    { tau: 0.8, cov: 22.3, auto: 255, def: 891, acc: 95.69, f1: 0.9780, brier: 0.0421 }
   ]
 };
 
