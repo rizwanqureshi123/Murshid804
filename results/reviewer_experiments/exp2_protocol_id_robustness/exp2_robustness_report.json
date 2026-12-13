@@ -1,0 +1,1627 @@
+{
+  "experiment": "Experiment 2 \u2014 Protocol & Clinical Trial Identifier Robustness (Configs A-D)",
+  "retrained_stage3a": true,
+  "strict_cross_phase_val_filter": true,
+  "phases": {
+    "phase_I": {
+      "A": {
+        "label": "Original Murshid804 (Full Protocol + NCT ID)",
+        "protocol_mode": "full",
+        "omit_nctid": false,
+        "zeroshot_metrics": {
+          "pr_auc": 0.6649949628850769,
+          "roc_auc": 0.6560467270481679,
+          "f1_at_0_5": 0.7159450897571277,
+          "precision_at_0_5": 0.565,
+          "recall_at_0_5": 0.9769452449567724,
+          "accuracy_at_0_5": 0.5709728867623605,
+          "brier_score": 0.31803635897926635,
+          "ece": 0.29408516746411484
+        },
+        "hybrid_stage3a_metrics": {
+          "pr_auc": 0.71495262207636,
+          "roc_auc": 0.6807585426101277,
+          "f1_at_0_5": 0.7104557640750669,
+          "precision_at_0_5": 0.6641604010025063,
+          "recall_at_0_5": 0.7636887608069164,
+          "accuracy_at_0_5": 0.6555023923444976,
+          "brier_score": 0.22420420958075118,
+          "ece": 0.028326690590111617
+        },
+        "stack_metrics": {
+          "pr_auc": 0.7078667860375004,
+          "roc_auc": 0.6851893783449979,
+          "f1_at_0_5": 0.713917525773196,
+          "precision_at_0_5": 0.6456876456876457,
+          "recall_at_0_5": 0.7982708933717579,
+          "accuracy_at_0_5": 0.645933014354067,
+          "brier_score": 0.22201270195063244,
+          "ece": 0.03851680243888949
+        },
+        "stack_ci_95": {
+          "pr_auc": [
+            0.6492,
+            0.7601
+          ],
+          "roc_auc": [
+            0.6457,
+            0.7289
+          ],
+          "f1_at_0_5": [
+            0.6779,
+            0.7471
+          ],
+          "precision_at_0_5": [
+            0.5991,
+            0.6891
+          ],
+          "recall_at_0_5": [
+            0.755,
+            0.8424
+          ],
+          "accuracy_at_0_5": [
+            0.6093,
+            0.6842
+          ],
+          "brier_score": [
+            0.2094,
+            0.2347
+          ],
+          "ece": [
+            0.0272,
+            0.0835
+          ]
+        },
+        "stack_probs_file": "/home/rizwanqureshi12/Documents/Clinical_Trail/results/reviewer_experiments/exp2_protocol_id_robustness/config_A/phase_I/test_stack_probs.json"
+      },
+      "B": {
+        "label": "Exclude Time-Dependent Protocol Fields",
+        "protocol_mode": "immutable",
+        "omit_nctid": false,
+        "zeroshot_metrics": {
+          "pr_auc": 0.6545443730364225,
+          "roc_auc": 0.6454559489501852,
+          "f1_at_0_5": 0.71898197242842,
+          "precision_at_0_5": 0.5687919463087249,
+          "recall_at_0_5": 0.9769452449567724,
+          "accuracy_at_0_5": 0.5773524720893142,
+          "brier_score": 0.32751391550239234,
+          "ece": 0.3069234449760765
+        },
+        "hybrid_stage3a_metrics": {
+          "pr_auc": 0.7009746376405027,
+          "roc_auc": 0.6643165911897901,
+          "f1_at_0_5": 0.6935483870967742,
+          "precision_at_0_5": 0.6498740554156172,
+          "recall_at_0_5": 0.7435158501440923,
+          "accuracy_at_0_5": 0.6363636363636364,
+          "brier_score": 0.22807081303917703,
+          "ece": 0.031068995215310983
+        },
+        "stack_metrics": {
+          "pr_auc": 0.7038847270617342,
+          "roc_auc": 0.6786228900782214,
+          "f1_at_0_5": 0.7060333761232349,
+          "precision_at_0_5": 0.6365740740740741,
+          "recall_at_0_5": 0.792507204610951,
+          "accuracy_at_0_5": 0.6347687400318979,
+          "brier_score": 0.2246923813897795,
+          "ece": 0.03133568172300435
+        },
+        "stack_ci_95": {
+          "pr_auc": [
+            0.6444,
+            0.7576
+          ],
+          "roc_auc": [
+            0.6386,
+            0.7209
+          ],
+          "f1_at_0_5": [
+            0.6667,
+            0.7401
+          ],
+          "precision_at_0_5": [
+            0.5884,
+            0.6807
+          ],
+          "recall_at_0_5": [
+            0.7486,
+            0.8357
+          ],
+          "accuracy_at_0_5": [
+            0.5949,
+            0.673
+          ],
+          "brier_score": [
+            0.2116,
+            0.238
+          ],
+          "ece": [
+            0.0246,
+            0.084
+          ]
+        },
+        "stack_probs_file": "/home/rizwanqureshi12/Documents/Clinical_Trail/results/reviewer_experiments/exp2_protocol_id_robustness/config_B/phase_I/test_stack_probs.json",
+        "vs_config_A": {
+          "delong": {
+            "auc_a": 0.6852,
+            "auc_b": 0.6786,
+            "delta_auc": -0.0066,
+            "se_diff": 0.00578,
+            "z_score": -1.1356,
+            "p_value": 0.2561,
+            "significance": "ns",
+            "ci_95": [
+              -0.0179,
+              0.0048
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.7079,
+              "obs_b": 0.7039,
+              "delta": -0.004,
+              "ci_95": [
+                -0.0179,
+                0.0097
+              ],
+              "p_boot": 0.556
+            },
+            "roc_auc": {
+              "obs_a": 0.6852,
+              "obs_b": 0.6786,
+              "delta": -0.0066,
+              "ci_95": [
+                -0.019,
+                0.0045
+              ],
+              "p_boot": 0.246
+            },
+            "brier_score": {
+              "obs_a": 0.222,
+              "obs_b": 0.2247,
+              "delta": 0.0027,
+              "ci_95": [
+                -0.0004,
+                0.0059
+              ],
+              "p_boot": 0.086
+            }
+          }
+        }
+      },
+      "C": {
+        "label": "Exclude Explicit Trial IDs (No NCT ID)",
+        "protocol_mode": "full",
+        "omit_nctid": true,
+        "zeroshot_metrics": {
+          "pr_auc": 0.6568419298812918,
+          "roc_auc": 0.626199053108275,
+          "f1_at_0_5": 0.7144362486828241,
+          "precision_at_0_5": 0.5631229235880398,
+          "recall_at_0_5": 0.9769452449567724,
+          "accuracy_at_0_5": 0.5677830940988836,
+          "brier_score": 0.3264644060446571,
+          "ece": 0.29632392344497605
+        },
+        "hybrid_stage3a_metrics": {
+          "pr_auc": 0.71495262207636,
+          "roc_auc": 0.6807585426101277,
+          "f1_at_0_5": 0.7104557640750669,
+          "precision_at_0_5": 0.6641604010025063,
+          "recall_at_0_5": 0.7636887608069164,
+          "accuracy_at_0_5": 0.6555023923444976,
+          "brier_score": 0.22420420958075118,
+          "ece": 0.028326690590111617
+        },
+        "stack_metrics": {
+          "pr_auc": 0.7108114841705624,
+          "roc_auc": 0.6864862083161796,
+          "f1_at_0_5": 0.701058201058201,
+          "precision_at_0_5": 0.6479217603911981,
+          "recall_at_0_5": 0.7636887608069164,
+          "accuracy_at_0_5": 0.6395534290271132,
+          "brier_score": 0.22157303648529203,
+          "ece": 0.023342633577027483
+        },
+        "stack_ci_95": {
+          "pr_auc": [
+            0.6517,
+            0.7616
+          ],
+          "roc_auc": [
+            0.6447,
+            0.7285
+          ],
+          "f1_at_0_5": [
+            0.6612,
+            0.7355
+          ],
+          "precision_at_0_5": [
+            0.5976,
+            0.6915
+          ],
+          "recall_at_0_5": [
+            0.7164,
+            0.8099
+          ],
+          "accuracy_at_0_5": [
+            0.6013,
+            0.6762
+          ],
+          "brier_score": [
+            0.2095,
+            0.2337
+          ],
+          "ece": [
+            0.0231,
+            0.0758
+          ]
+        },
+        "stack_probs_file": "/home/rizwanqureshi12/Documents/Clinical_Trail/results/reviewer_experiments/exp2_protocol_id_robustness/config_C/phase_I/test_stack_probs.json",
+        "vs_config_A": {
+          "delong": {
+            "auc_a": 0.6852,
+            "auc_b": 0.6865,
+            "delta_auc": 0.0013,
+            "se_diff": 0.00595,
+            "z_score": 0.218,
+            "p_value": 0.8274,
+            "significance": "ns",
+            "ci_95": [
+              -0.0104,
+              0.013
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.7079,
+              "obs_b": 0.7108,
+              "delta": 0.0029,
+              "ci_95": [
+                -0.0108,
+                0.0169
+              ],
+              "p_boot": 0.698
+            },
+            "roc_auc": {
+              "obs_a": 0.6852,
+              "obs_b": 0.6865,
+              "delta": 0.0013,
+              "ci_95": [
+                -0.0095,
+                0.013
+              ],
+              "p_boot": 0.794
+            },
+            "brier_score": {
+              "obs_a": 0.222,
+              "obs_b": 0.2216,
+              "delta": -0.0004,
+              "ci_95": [
+                -0.0039,
+                0.0029
+              ],
+              "p_boot": 0.808
+            }
+          }
+        }
+      },
+      "D": {
+        "label": "Exclude Both (Immutable Protocol + No NCT ID)",
+        "protocol_mode": "immutable",
+        "omit_nctid": true,
+        "zeroshot_metrics": {
+          "pr_auc": 0.6512132976184777,
+          "roc_auc": 0.618793742280774,
+          "f1_at_0_5": 0.7138331573389652,
+          "precision_at_0_5": 0.5633333333333334,
+          "recall_at_0_5": 0.9740634005763689,
+          "accuracy_at_0_5": 0.5677830940988836,
+          "brier_score": 0.32852279103668264,
+          "ece": 0.29560510366826165
+        },
+        "hybrid_stage3a_metrics": {
+          "pr_auc": 0.7009746376405027,
+          "roc_auc": 0.6643165911897901,
+          "f1_at_0_5": 0.6935483870967742,
+          "precision_at_0_5": 0.6498740554156172,
+          "recall_at_0_5": 0.7435158501440923,
+          "accuracy_at_0_5": 0.6363636363636364,
+          "brier_score": 0.22807081303917703,
+          "ece": 0.031068995215310983
+        },
+        "stack_metrics": {
+          "pr_auc": 0.7026857920332442,
+          "roc_auc": 0.6732811856731166,
+          "f1_at_0_5": 0.6973684210526315,
+          "precision_at_0_5": 0.6416464891041163,
+          "recall_at_0_5": 0.7636887608069164,
+          "accuracy_at_0_5": 0.6331738437001595,
+          "brier_score": 0.22610518198749063,
+          "ece": 0.035455456668784316
+        },
+        "stack_ci_95": {
+          "pr_auc": [
+            0.645,
+            0.7551
+          ],
+          "roc_auc": [
+            0.632,
+            0.7149
+          ],
+          "f1_at_0_5": [
+            0.6584,
+            0.7317
+          ],
+          "precision_at_0_5": [
+            0.5914,
+            0.6841
+          ],
+          "recall_at_0_5": [
+            0.7183,
+            0.8091
+          ],
+          "accuracy_at_0_5": [
+            0.5949,
+            0.6715
+          ],
+          "brier_score": [
+            0.2135,
+            0.2395
+          ],
+          "ece": [
+            0.0304,
+            0.0825
+          ]
+        },
+        "stack_probs_file": "/home/rizwanqureshi12/Documents/Clinical_Trail/results/reviewer_experiments/exp2_protocol_id_robustness/config_D/phase_I/test_stack_probs.json",
+        "vs_config_A": {
+          "delong": {
+            "auc_a": 0.6852,
+            "auc_b": 0.6733,
+            "delta_auc": -0.0119,
+            "se_diff": 0.00928,
+            "z_score": -1.2828,
+            "p_value": 0.1996,
+            "significance": "ns",
+            "ci_95": [
+              -0.0301,
+              0.0063
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.7079,
+              "obs_b": 0.7027,
+              "delta": -0.0052,
+              "ci_95": [
+                -0.0266,
+                0.0162
+              ],
+              "p_boot": 0.632
+            },
+            "roc_auc": {
+              "obs_a": 0.6852,
+              "obs_b": 0.6733,
+              "delta": -0.0119,
+              "ci_95": [
+                -0.0315,
+                0.0051
+              ],
+              "p_boot": 0.21
+            },
+            "brier_score": {
+              "obs_a": 0.222,
+              "obs_b": 0.2261,
+              "delta": 0.0041,
+              "ci_95": [
+                -0.0009,
+                0.0095
+              ],
+              "p_boot": 0.116
+            }
+          }
+        }
+      },
+      "B0": {
+        "label": "Exclude All CT.gov Protocol Fields (No Protocol)",
+        "protocol_mode": "none",
+        "omit_nctid": true,
+        "zeroshot_metrics": {
+          "pr_auc": 0.6413710335089663,
+          "roc_auc": 0.6052130506381227,
+          "f1_at_0_5": 0.7069351230425055,
+          "precision_at_0_5": 0.5776965265082267,
+          "recall_at_0_5": 0.9106628242074928,
+          "accuracy_at_0_5": 0.5821371610845295,
+          "brier_score": 0.28613460641148325,
+          "ece": 0.2145081339712919
+        },
+        "hybrid_stage3a_metrics": {
+          "pr_auc": 0.6606860171401344,
+          "roc_auc": 0.6047241663235899,
+          "f1_at_0_5": 0.6856465005931197,
+          "precision_at_0_5": 0.5826612903225806,
+          "recall_at_0_5": 0.8328530259365994,
+          "accuracy_at_0_5": 0.5773524720893142,
+          "brier_score": 0.23966657726829826,
+          "ece": 0.042869532695374815
+        },
+        "stack_metrics": {
+          "pr_auc": 0.6642678890059286,
+          "roc_auc": 0.6304240428159736,
+          "f1_at_0_5": 0.6872682323856614,
+          "precision_at_0_5": 0.6017316017316018,
+          "recall_at_0_5": 0.8011527377521613,
+          "accuracy_at_0_5": 0.5964912280701754,
+          "brier_score": 0.24126212429093213,
+          "ece": 0.0747774248591849
+        },
+        "stack_ci_95": {
+          "pr_auc": [
+            0.6069,
+            0.7176
+          ],
+          "roc_auc": [
+            0.5827,
+            0.6751
+          ],
+          "f1_at_0_5": [
+            0.645,
+            0.7226
+          ],
+          "precision_at_0_5": [
+            0.5543,
+            0.645
+          ],
+          "recall_at_0_5": [
+            0.7559,
+            0.8416
+          ],
+          "accuracy_at_0_5": [
+            0.555,
+            0.6364
+          ],
+          "brier_score": [
+            0.2264,
+            0.2571
+          ],
+          "ece": [
+            0.053,
+            0.1197
+          ]
+        },
+        "stack_probs_file": "/home/rizwanqureshi12/Documents/Clinical_Trail/results/reviewer_experiments/exp2_protocol_id_robustness/config_B0/phase_I/test_stack_probs.json",
+        "vs_config_A": {
+          "delong": {
+            "auc_a": 0.6852,
+            "auc_b": 0.6304,
+            "delta_auc": -0.0548,
+            "se_diff": 0.01817,
+            "z_score": -3.0144,
+            "p_value": 0.002575,
+            "significance": "**",
+            "ci_95": [
+              -0.0904,
+              -0.0192
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.7079,
+              "obs_b": 0.6643,
+              "delta": -0.0436,
+              "ci_95": [
+                -0.0815,
+                -0.0045
+              ],
+              "p_boot": 0.026
+            },
+            "roc_auc": {
+              "obs_a": 0.6852,
+              "obs_b": 0.6304,
+              "delta": -0.0548,
+              "ci_95": [
+                -0.0901,
+                -0.0195
+              ],
+              "p_boot": 0.0
+            },
+            "brier_score": {
+              "obs_a": 0.222,
+              "obs_b": 0.2413,
+              "delta": 0.0192,
+              "ci_95": [
+                0.0093,
+                0.0297
+              ],
+              "p_boot": 0.0
+            }
+          }
+        }
+      }
+    },
+    "phase_II": {
+      "A": {
+        "label": "Original Murshid804 (Full Protocol + NCT ID)",
+        "protocol_mode": "full",
+        "omit_nctid": false,
+        "zeroshot_metrics": {
+          "pr_auc": 0.7428561955846715,
+          "roc_auc": 0.7002433219664679,
+          "f1_at_0_5": 0.7184,
+          "precision_at_0_5": 0.5676359039190898,
+          "recall_at_0_5": 0.9782135076252724,
+          "accuracy_at_0_5": 0.5743651753325272,
+          "brier_score": 0.3114234837726723,
+          "ece": 0.28843700120918986
+        },
+        "hybrid_stage3a_metrics": {
+          "pr_auc": 0.7608709286612421,
+          "roc_auc": 0.7081934676044331,
+          "f1_at_0_5": 0.6862955032119915,
+          "precision_at_0_5": 0.6747368421052632,
+          "recall_at_0_5": 0.6982570806100218,
+          "accuracy_at_0_5": 0.6457073760580411,
+          "brier_score": 0.21609807145459373,
+          "ece": 0.033143435308343384
+        },
+        "stack_metrics": {
+          "pr_auc": 0.7907633206428383,
+          "roc_auc": 0.7475786208203088,
+          "f1_at_0_5": 0.7140513942044834,
+          "precision_at_0_5": 0.716794731064764,
+          "recall_at_0_5": 0.7113289760348583,
+          "accuracy_at_0_5": 0.6837968561064087,
+          "brier_score": 0.20210379085427913,
+          "ece": 0.018202183910326124
+        },
+        "stack_ci_95": {
+          "pr_auc": [
+            0.7619,
+            0.8174
+          ],
+          "roc_auc": [
+            0.7225,
+            0.7691
+          ],
+          "f1_at_0_5": [
+            0.6908,
+            0.7363
+          ],
+          "precision_at_0_5": [
+            0.6864,
+            0.7465
+          ],
+          "recall_at_0_5": [
+            0.681,
+            0.7399
+          ],
+          "accuracy_at_0_5": [
+            0.6602,
+            0.7044
+          ],
+          "brier_score": [
+            0.1944,
+            0.2108
+          ],
+          "ece": [
+            0.0177,
+            0.0471
+          ]
+        },
+        "stack_probs_file": "/home/rizwanqureshi12/Documents/Clinical_Trail/results/reviewer_experiments/exp2_protocol_id_robustness/config_A/phase_II/test_stack_probs.json"
+      },
+      "B": {
+        "label": "Exclude Time-Dependent Protocol Fields",
+        "protocol_mode": "immutable",
+        "omit_nctid": false,
+        "zeroshot_metrics": {
+          "pr_auc": 0.7262147115570283,
+          "roc_auc": 0.6854819373401534,
+          "f1_at_0_5": 0.7191370355573311,
+          "precision_at_0_5": 0.5678233438485805,
+          "recall_at_0_5": 0.9803921568627451,
+          "accuracy_at_0_5": 0.5749697702539298,
+          "brier_score": 0.3243697673639661,
+          "ece": 0.30641112454655384
+        },
+        "hybrid_stage3a_metrics": {
+          "pr_auc": 0.7359831080675384,
+          "roc_auc": 0.6833706308610401,
+          "f1_at_0_5": 0.6619565217391304,
+          "precision_at_0_5": 0.6605206073752712,
+          "recall_at_0_5": 0.6633986928104575,
+          "accuracy_at_0_5": 0.6239419588875453,
+          "brier_score": 0.2240954207054468,
+          "ece": 0.04279028113663846
+        },
+        "stack_metrics": {
+          "pr_auc": 0.7842519849106009,
+          "roc_auc": 0.7355279672255376,
+          "f1_at_0_5": 0.6976229961304588,
+          "precision_at_0_5": 0.7081930415263749,
+          "recall_at_0_5": 0.6873638344226579,
+          "accuracy_at_0_5": 0.6692865779927448,
+          "brier_score": 0.20678334743672377,
+          "ece": 0.02824468243235089
+        },
+        "stack_ci_95": {
+          "pr_auc": [
+            0.7563,
+            0.8099
+          ],
+          "roc_auc": [
+            0.71,
+            0.7569
+          ],
+          "f1_at_0_5": [
+            0.672,
+            0.7196
+          ],
+          "precision_at_0_5": [
+            0.6777,
+            0.7382
+          ],
+          "recall_at_0_5": [
+            0.6569,
+            0.7167
+          ],
+          "accuracy_at_0_5": [
+            0.6451,
+            0.6911
+          ],
+          "brier_score": [
+            0.1995,
+            0.2152
+          ],
+          "ece": [
+            0.0227,
+            0.0563
+          ]
+        },
+        "stack_probs_file": "/home/rizwanqureshi12/Documents/Clinical_Trail/results/reviewer_experiments/exp2_protocol_id_robustness/config_B/phase_II/test_stack_probs.json",
+        "vs_config_A": {
+          "delong": {
+            "auc_a": 0.7476,
+            "auc_b": 0.7355,
+            "delta_auc": -0.012,
+            "se_diff": 0.00335,
+            "z_score": -3.5991,
+            "p_value": 0.0003193,
+            "significance": "***",
+            "ci_95": [
+              -0.0186,
+              -0.0055
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.7908,
+              "obs_b": 0.7843,
+              "delta": -0.0065,
+              "ci_95": [
+                -0.0128,
+                0.0001
+              ],
+              "p_boot": 0.054
+            },
+            "roc_auc": {
+              "obs_a": 0.7476,
+              "obs_b": 0.7355,
+              "delta": -0.012,
+              "ci_95": [
+                -0.0178,
+                -0.0055
+              ],
+              "p_boot": 0.0
+            },
+            "brier_score": {
+              "obs_a": 0.2021,
+              "obs_b": 0.2068,
+              "delta": 0.0047,
+              "ci_95": [
+                0.0024,
+                0.0068
+              ],
+              "p_boot": 0.0
+            }
+          }
+        }
+      },
+      "C": {
+        "label": "Exclude Explicit Trial IDs (No NCT ID)",
+        "protocol_mode": "full",
+        "omit_nctid": true,
+        "zeroshot_metrics": {
+          "pr_auc": 0.7179098460388789,
+          "roc_auc": 0.6769849093018849,
+          "f1_at_0_5": 0.7195851615476665,
+          "precision_at_0_5": 0.5676526117054751,
+          "recall_at_0_5": 0.9825708061002179,
+          "accuracy_at_0_5": 0.5749697702539298,
+          "brier_score": 0.3235696946977025,
+          "ece": 0.3038903869407497
+        },
+        "hybrid_stage3a_metrics": {
+          "pr_auc": 0.7608709286612421,
+          "roc_auc": 0.7081934676044331,
+          "f1_at_0_5": 0.6862955032119915,
+          "precision_at_0_5": 0.6747368421052632,
+          "recall_at_0_5": 0.6982570806100218,
+          "accuracy_at_0_5": 0.6457073760580411,
+          "brier_score": 0.21609807145459373,
+          "ece": 0.033143435308343384
+        },
+        "stack_metrics": {
+          "pr_auc": 0.7878097966952685,
+          "roc_auc": 0.7376429738562091,
+          "f1_at_0_5": 0.6927374301675978,
+          "precision_at_0_5": 0.7110091743119266,
+          "recall_at_0_5": 0.6753812636165577,
+          "accuracy_at_0_5": 0.6674727932285369,
+          "brier_score": 0.2057746610398485,
+          "ece": 0.03604959310785072
+        },
+        "stack_ci_95": {
+          "pr_auc": [
+            0.7599,
+            0.8133
+          ],
+          "roc_auc": [
+            0.712,
+            0.7602
+          ],
+          "f1_at_0_5": [
+            0.667,
+            0.7155
+          ],
+          "precision_at_0_5": [
+            0.679,
+            0.7404
+          ],
+          "recall_at_0_5": [
+            0.643,
+            0.7061
+          ],
+          "accuracy_at_0_5": [
+            0.6433,
+            0.6892
+          ],
+          "brier_score": [
+            0.1981,
+            0.2143
+          ],
+          "ece": [
+            0.0251,
+            0.0612
+          ]
+        },
+        "stack_probs_file": "/home/rizwanqureshi12/Documents/Clinical_Trail/results/reviewer_experiments/exp2_protocol_id_robustness/config_C/phase_II/test_stack_probs.json",
+        "vs_config_A": {
+          "delong": {
+            "auc_a": 0.7476,
+            "auc_b": 0.7376,
+            "delta_auc": -0.0099,
+            "se_diff": 0.00274,
+            "z_score": -3.6321,
+            "p_value": 0.0002811,
+            "significance": "***",
+            "ci_95": [
+              -0.0153,
+              -0.0046
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.7908,
+              "obs_b": 0.7878,
+              "delta": -0.003,
+              "ci_95": [
+                -0.0085,
+                0.0029
+              ],
+              "p_boot": 0.286
+            },
+            "roc_auc": {
+              "obs_a": 0.7476,
+              "obs_b": 0.7376,
+              "delta": -0.0099,
+              "ci_95": [
+                -0.0153,
+                -0.0046
+              ],
+              "p_boot": 0.0
+            },
+            "brier_score": {
+              "obs_a": 0.2021,
+              "obs_b": 0.2058,
+              "delta": 0.0037,
+              "ci_95": [
+                0.0018,
+                0.0056
+              ],
+              "p_boot": 0.0
+            }
+          }
+        }
+      },
+      "D": {
+        "label": "Exclude Both (Immutable Protocol + No NCT ID)",
+        "protocol_mode": "immutable",
+        "omit_nctid": true,
+        "zeroshot_metrics": {
+          "pr_auc": 0.7049927766049408,
+          "roc_auc": 0.6626860436203468,
+          "f1_at_0_5": 0.7185007974481658,
+          "precision_at_0_5": 0.5666666666666667,
+          "recall_at_0_5": 0.9814814814814815,
+          "accuracy_at_0_5": 0.5731559854897219,
+          "brier_score": 0.3277507375392986,
+          "ece": 0.3086057436517533
+        },
+        "hybrid_stage3a_metrics": {
+          "pr_auc": 0.7359831080675384,
+          "roc_auc": 0.6833706308610401,
+          "f1_at_0_5": 0.6619565217391304,
+          "precision_at_0_5": 0.6605206073752712,
+          "recall_at_0_5": 0.6633986928104575,
+          "accuracy_at_0_5": 0.6239419588875453,
+          "brier_score": 0.2240954207054468,
+          "ece": 0.04279028113663846
+        },
+        "stack_metrics": {
+          "pr_auc": 0.7808321554957613,
+          "roc_auc": 0.7249351733447003,
+          "f1_at_0_5": 0.6739505462909718,
+          "precision_at_0_5": 0.7137637028014616,
+          "recall_at_0_5": 0.6383442265795207,
+          "accuracy_at_0_5": 0.6571946795646917,
+          "brier_score": 0.21074343698048248,
+          "ece": 0.047913336433463884
+        },
+        "stack_ci_95": {
+          "pr_auc": [
+            0.7538,
+            0.8059
+          ],
+          "roc_auc": [
+            0.6997,
+            0.7471
+          ],
+          "f1_at_0_5": [
+            0.6478,
+            0.6981
+          ],
+          "precision_at_0_5": [
+            0.6818,
+            0.7449
+          ],
+          "recall_at_0_5": [
+            0.6069,
+            0.6697
+          ],
+          "accuracy_at_0_5": [
+            0.6336,
+            0.6796
+          ],
+          "brier_score": [
+            0.2033,
+            0.2189
+          ],
+          "ece": [
+            0.033,
+            0.0703
+          ]
+        },
+        "stack_probs_file": "/home/rizwanqureshi12/Documents/Clinical_Trail/results/reviewer_experiments/exp2_protocol_id_robustness/config_D/phase_II/test_stack_probs.json",
+        "vs_config_A": {
+          "delong": {
+            "auc_a": 0.7476,
+            "auc_b": 0.7249,
+            "delta_auc": -0.0226,
+            "se_diff": 0.00432,
+            "z_score": -5.2386,
+            "p_value": 1.618e-07,
+            "significance": "***",
+            "ci_95": [
+              -0.0311,
+              -0.0142
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.7908,
+              "obs_b": 0.7808,
+              "delta": -0.0099,
+              "ci_95": [
+                -0.0187,
+                -0.0009
+              ],
+              "p_boot": 0.024
+            },
+            "roc_auc": {
+              "obs_a": 0.7476,
+              "obs_b": 0.7249,
+              "delta": -0.0226,
+              "ci_95": [
+                -0.0312,
+                -0.0141
+              ],
+              "p_boot": 0.0
+            },
+            "brier_score": {
+              "obs_a": 0.2021,
+              "obs_b": 0.2107,
+              "delta": 0.0086,
+              "ci_95": [
+                0.0054,
+                0.0118
+              ],
+              "p_boot": 0.0
+            }
+          }
+        }
+      },
+      "B0": {
+        "label": "Exclude All CT.gov Protocol Fields (No Protocol)",
+        "protocol_mode": "none",
+        "omit_nctid": true,
+        "zeroshot_metrics": {
+          "pr_auc": 0.6858292044401689,
+          "roc_auc": 0.6317187351993938,
+          "f1_at_0_5": 0.7199007033512619,
+          "precision_at_0_5": 0.580386924616411,
+          "recall_at_0_5": 0.9477124183006536,
+          "accuracy_at_0_5": 0.590689238210399,
+          "brier_score": 0.29317200756952844,
+          "ece": 0.23565163240628784
+        },
+        "hybrid_stage3a_metrics": {
+          "pr_auc": 0.7021655368707433,
+          "roc_auc": 0.6526445723216823,
+          "f1_at_0_5": 0.6557894736842105,
+          "precision_at_0_5": 0.6344195519348269,
+          "recall_at_0_5": 0.6786492374727668,
+          "accuracy_at_0_5": 0.6045949214026602,
+          "brier_score": 0.23027074851300847,
+          "ece": 0.03956511608222491
+        },
+        "stack_metrics": {
+          "pr_auc": 0.735998084515401,
+          "roc_auc": 0.6731093705598181,
+          "f1_at_0_5": 0.638150289017341,
+          "precision_at_0_5": 0.6798029556650246,
+          "recall_at_0_5": 0.6013071895424836,
+          "accuracy_at_0_5": 0.6215235792019347,
+          "brier_score": 0.22590144520141386,
+          "ece": 0.04386590130632816
+        },
+        "stack_ci_95": {
+          "pr_auc": [
+            0.7063,
+            0.7645
+          ],
+          "roc_auc": [
+            0.6485,
+            0.6972
+          ],
+          "f1_at_0_5": [
+            0.6094,
+            0.6626
+          ],
+          "precision_at_0_5": [
+            0.6463,
+            0.71
+          ],
+          "recall_at_0_5": [
+            0.5683,
+            0.6328
+          ],
+          "accuracy_at_0_5": [
+            0.5979,
+            0.6439
+          ],
+          "brier_score": [
+            0.2191,
+            0.2331
+          ],
+          "ece": [
+            0.0348,
+            0.0715
+          ]
+        },
+        "stack_probs_file": "/home/rizwanqureshi12/Documents/Clinical_Trail/results/reviewer_experiments/exp2_protocol_id_robustness/config_B0/phase_II/test_stack_probs.json",
+        "vs_config_A": {
+          "delong": {
+            "auc_a": 0.7476,
+            "auc_b": 0.6731,
+            "delta_auc": -0.0745,
+            "se_diff": 0.01031,
+            "z_score": -7.2263,
+            "p_value": 4.965e-13,
+            "significance": "***",
+            "ci_95": [
+              -0.0947,
+              -0.0543
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.7908,
+              "obs_b": 0.736,
+              "delta": -0.0548,
+              "ci_95": [
+                -0.0739,
+                -0.0352
+              ],
+              "p_boot": 0.0
+            },
+            "roc_auc": {
+              "obs_a": 0.7476,
+              "obs_b": 0.6731,
+              "delta": -0.0745,
+              "ci_95": [
+                -0.0951,
+                -0.0556
+              ],
+              "p_boot": 0.0
+            },
+            "brier_score": {
+              "obs_a": 0.2021,
+              "obs_b": 0.2259,
+              "delta": 0.0238,
+              "ci_95": [
+                0.0176,
+                0.0301
+              ],
+              "p_boot": 0.0
+            }
+          }
+        }
+      }
+    },
+    "phase_III": {
+      "A": {
+        "label": "Original Murshid804 (Full Protocol + NCT ID)",
+        "protocol_mode": "full",
+        "omit_nctid": false,
+        "zeroshot_metrics": {
+          "pr_auc": 0.9085261392702753,
+          "roc_auc": 0.788547577809056,
+          "f1_at_0_5": 0.8580152671755726,
+          "precision_at_0_5": 0.7622061482820977,
+          "recall_at_0_5": 0.9813736903376019,
+          "accuracy_at_0_5": 0.756544502617801,
+          "brier_score": 0.18170170429319374,
+          "ece": 0.13830104712041885
+        },
+        "hybrid_stage3a_metrics": {
+          "pr_auc": 0.8930077382014104,
+          "roc_auc": 0.7546940977475632,
+          "f1_at_0_5": 0.8423398328690808,
+          "precision_at_0_5": 0.8076923076923077,
+          "recall_at_0_5": 0.880093131548312,
+          "accuracy_at_0_5": 0.7530541012216405,
+          "brier_score": 0.16429508400973297,
+          "ece": 0.06844533507853409
+        },
+        "stack_metrics": {
+          "pr_auc": 0.9231240046967153,
+          "roc_auc": 0.8233786146276563,
+          "f1_at_0_5": 0.8764415156507414,
+          "precision_at_0_5": 0.8295218295218295,
+          "recall_at_0_5": 0.9289871944121071,
+          "accuracy_at_0_5": 0.8036649214659686,
+          "brier_score": 0.13788191659690266,
+          "ece": 0.035316422346863906
+        },
+        "stack_ci_95": {
+          "pr_auc": [
+            0.9036,
+            0.941
+          ],
+          "roc_auc": [
+            0.795,
+            0.8509
+          ],
+          "f1_at_0_5": [
+            0.8604,
+            0.8921
+          ],
+          "precision_at_0_5": [
+            0.8063,
+            0.8529
+          ],
+          "recall_at_0_5": [
+            0.9108,
+            0.9451
+          ],
+          "accuracy_at_0_5": [
+            0.781,
+            0.8255
+          ],
+          "brier_score": [
+            0.1265,
+            0.1485
+          ],
+          "ece": [
+            0.0262,
+            0.0618
+          ]
+        },
+        "stack_probs_file": "/home/rizwanqureshi12/Documents/Clinical_Trail/results/reviewer_experiments/exp2_protocol_id_robustness/config_A/phase_III/test_stack_probs.json"
+      },
+      "B": {
+        "label": "Exclude Time-Dependent Protocol Fields",
+        "protocol_mode": "immutable",
+        "omit_nctid": false,
+        "zeroshot_metrics": {
+          "pr_auc": 0.8966070188338873,
+          "roc_auc": 0.7696251617430527,
+          "f1_at_0_5": 0.8569989929506545,
+          "precision_at_0_5": 0.7551020408163265,
+          "recall_at_0_5": 0.9906868451688009,
+          "accuracy_at_0_5": 0.7521815008726004,
+          "brier_score": 0.193810775,
+          "ece": 0.15955907504363004
+        },
+        "hybrid_stage3a_metrics": {
+          "pr_auc": 0.8901288438028732,
+          "roc_auc": 0.7454296179416142,
+          "f1_at_0_5": 0.8387458006718925,
+          "precision_at_0_5": 0.807982740021575,
+          "recall_at_0_5": 0.8719441210710128,
+          "accuracy_at_0_5": 0.7486910994764397,
+          "brier_score": 0.1680212378269302,
+          "ece": 0.07739081500872602
+        },
+        "stack_metrics": {
+          "pr_auc": 0.9156082432337066,
+          "roc_auc": 0.8103134266000902,
+          "f1_at_0_5": 0.8712328767123287,
+          "precision_at_0_5": 0.8229813664596274,
+          "recall_at_0_5": 0.9254947613504074,
+          "accuracy_at_0_5": 0.7949389179755671,
+          "brier_score": 0.14183364343127464,
+          "ece": 0.034913060638748925
+        },
+        "stack_ci_95": {
+          "pr_auc": [
+            0.8947,
+            0.935
+          ],
+          "roc_auc": [
+            0.7805,
+            0.8392
+          ],
+          "f1_at_0_5": [
+            0.8554,
+            0.8869
+          ],
+          "precision_at_0_5": [
+            0.7983,
+            0.8459
+          ],
+          "recall_at_0_5": [
+            0.9075,
+            0.9427
+          ],
+          "accuracy_at_0_5": [
+            0.7714,
+            0.8176
+          ],
+          "brier_score": [
+            0.1309,
+            0.1526
+          ],
+          "ece": [
+            0.0263,
+            0.0603
+          ]
+        },
+        "stack_probs_file": "/home/rizwanqureshi12/Documents/Clinical_Trail/results/reviewer_experiments/exp2_protocol_id_robustness/config_B/phase_III/test_stack_probs.json",
+        "vs_config_A": {
+          "delong": {
+            "auc_a": 0.8234,
+            "auc_b": 0.8103,
+            "delta_auc": -0.0131,
+            "se_diff": 0.00363,
+            "z_score": -3.6025,
+            "p_value": 0.0003151,
+            "significance": "***",
+            "ci_95": [
+              -0.0202,
+              -0.006
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.9231,
+              "obs_b": 0.9156,
+              "delta": -0.0075,
+              "ci_95": [
+                -0.0121,
+                -0.0031
+              ],
+              "p_boot": 0.004
+            },
+            "roc_auc": {
+              "obs_a": 0.8234,
+              "obs_b": 0.8103,
+              "delta": -0.0131,
+              "ci_95": [
+                -0.0204,
+                -0.0059
+              ],
+              "p_boot": 0.002
+            },
+            "brier_score": {
+              "obs_a": 0.1379,
+              "obs_b": 0.1418,
+              "delta": 0.004,
+              "ci_95": [
+                0.0019,
+                0.0062
+              ],
+              "p_boot": 0.0
+            }
+          }
+        }
+      },
+      "C": {
+        "label": "Exclude Explicit Trial IDs (No NCT ID)",
+        "protocol_mode": "full",
+        "omit_nctid": true,
+        "zeroshot_metrics": {
+          "pr_auc": 0.8923762057395102,
+          "roc_auc": 0.7576470492794068,
+          "f1_at_0_5": 0.8529560384032339,
+          "precision_at_0_5": 0.7535714285714286,
+          "recall_at_0_5": 0.9825378346915018,
+          "accuracy_at_0_5": 0.7460732984293194,
+          "brier_score": 0.19617987932809774,
+          "ece": 0.1605965968586387
+        },
+        "hybrid_stage3a_metrics": {
+          "pr_auc": 0.8930077382014104,
+          "roc_auc": 0.7546940977475632,
+          "f1_at_0_5": 0.8423398328690808,
+          "precision_at_0_5": 0.8076923076923077,
+          "recall_at_0_5": 0.880093131548312,
+          "accuracy_at_0_5": 0.7530541012216405,
+          "brier_score": 0.16429508400973297,
+          "ece": 0.06844533507853409
+        },
+        "stack_metrics": {
+          "pr_auc": 0.9194194982627436,
+          "roc_auc": 0.8159029419996511,
+          "f1_at_0_5": 0.8702460850111857,
+          "precision_at_0_5": 0.83745963401507,
+          "recall_at_0_5": 0.9057043073341094,
+          "accuracy_at_0_5": 0.7975567190226877,
+          "brier_score": 0.140366469255975,
+          "ece": 0.034187907429004814
+        },
+        "stack_ci_95": {
+          "pr_auc": [
+            0.8991,
+            0.9383
+          ],
+          "roc_auc": [
+            0.7882,
+            0.8442
+          ],
+          "f1_at_0_5": [
+            0.8539,
+            0.886
+          ],
+          "precision_at_0_5": [
+            0.8134,
+            0.8604
+          ],
+          "recall_at_0_5": [
+            0.8861,
+            0.9242
+          ],
+          "accuracy_at_0_5": [
+            0.7749,
+            0.8202
+          ],
+          "brier_score": [
+            0.1291,
+            0.1505
+          ],
+          "ece": [
+            0.0263,
+            0.0608
+          ]
+        },
+        "stack_probs_file": "/home/rizwanqureshi12/Documents/Clinical_Trail/results/reviewer_experiments/exp2_protocol_id_robustness/config_C/phase_III/test_stack_probs.json",
+        "vs_config_A": {
+          "delong": {
+            "auc_a": 0.8234,
+            "auc_b": 0.8159,
+            "delta_auc": -0.0075,
+            "se_diff": 0.00329,
+            "z_score": -2.2714,
+            "p_value": 0.02312,
+            "significance": "*",
+            "ci_95": [
+              -0.0139,
+              -0.001
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.9231,
+              "obs_b": 0.9194,
+              "delta": -0.0037,
+              "ci_95": [
+                -0.008,
+                0.0005
+              ],
+              "p_boot": 0.092
+            },
+            "roc_auc": {
+              "obs_a": 0.8234,
+              "obs_b": 0.8159,
+              "delta": -0.0075,
+              "ci_95": [
+                -0.0135,
+                -0.0012
+              ],
+              "p_boot": 0.024
+            },
+            "brier_score": {
+              "obs_a": 0.1379,
+              "obs_b": 0.1404,
+              "delta": 0.0025,
+              "ci_95": [
+                0.0001,
+                0.0047
+              ],
+              "p_boot": 0.032
+            }
+          }
+        }
+      },
+      "D": {
+        "label": "Exclude Both (Immutable Protocol + No NCT ID)",
+        "protocol_mode": "immutable",
+        "omit_nctid": true,
+        "zeroshot_metrics": {
+          "pr_auc": 0.8799164525651424,
+          "roc_auc": 0.7313199449972214,
+          "f1_at_0_5": 0.8526740665993945,
+          "precision_at_0_5": 0.7524487978628673,
+          "recall_at_0_5": 0.9837019790454016,
+          "accuracy_at_0_5": 0.7452006980802792,
+          "brier_score": 0.20235615995636996,
+          "ece": 0.17013743455497382
+        },
+        "hybrid_stage3a_metrics": {
+          "pr_auc": 0.8901288438028732,
+          "roc_auc": 0.7454296179416142,
+          "f1_at_0_5": 0.8387458006718925,
+          "precision_at_0_5": 0.807982740021575,
+          "recall_at_0_5": 0.8719441210710128,
+          "accuracy_at_0_5": 0.7486910994764397,
+          "brier_score": 0.1680212378269302,
+          "ece": 0.07739081500872602
+        },
+        "stack_metrics": {
+          "pr_auc": 0.9132162323882314,
+          "roc_auc": 0.8047279674526331,
+          "f1_at_0_5": 0.8664058133035215,
+          "precision_at_0_5": 0.8333333333333334,
+          "recall_at_0_5": 0.9022118742724098,
+          "accuracy_at_0_5": 0.7914485165794066,
+          "brier_score": 0.14379307602115715,
+          "ece": 0.02709631421109939
+        },
+        "stack_ci_95": {
+          "pr_auc": [
+            0.8927,
+            0.9333
+          ],
+          "roc_auc": [
+            0.7758,
+            0.8329
+          ],
+          "f1_at_0_5": [
+            0.8495,
+            0.8827
+          ],
+          "precision_at_0_5": [
+            0.8091,
+            0.8562
+          ],
+          "recall_at_0_5": [
+            0.8826,
+            0.9208
+          ],
+          "accuracy_at_0_5": [
+            0.7688,
+            0.8141
+          ],
+          "brier_score": [
+            0.1326,
+            0.1548
+          ],
+          "ece": [
+            0.0216,
+            0.0539
+          ]
+        },
+        "stack_probs_file": "/home/rizwanqureshi12/Documents/Clinical_Trail/results/reviewer_experiments/exp2_protocol_id_robustness/config_D/phase_III/test_stack_probs.json",
+        "vs_config_A": {
+          "delong": {
+            "auc_a": 0.8234,
+            "auc_b": 0.8047,
+            "delta_auc": -0.0187,
+            "se_diff": 0.0052,
+            "z_score": -3.5854,
+            "p_value": 0.0003366,
+            "significance": "***",
+            "ci_95": [
+              -0.0288,
+              -0.0085
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.9231,
+              "obs_b": 0.9132,
+              "delta": -0.0099,
+              "ci_95": [
+                -0.0167,
+                -0.0033
+              ],
+              "p_boot": 0.006
+            },
+            "roc_auc": {
+              "obs_a": 0.8234,
+              "obs_b": 0.8047,
+              "delta": -0.0187,
+              "ci_95": [
+                -0.028,
+                -0.0082
+              ],
+              "p_boot": 0.002
+            },
+            "brier_score": {
+              "obs_a": 0.1379,
+              "obs_b": 0.1438,
+              "delta": 0.0059,
+              "ci_95": [
+                0.0027,
+                0.0091
+              ],
+              "p_boot": 0.002
+            }
+          }
+        }
+      },
+      "B0": {
+        "label": "Exclude All CT.gov Protocol Fields (No Protocol)",
+        "protocol_mode": "none",
+        "omit_nctid": true,
+        "zeroshot_metrics": {
+          "pr_auc": 0.8655239503867569,
+          "roc_auc": 0.6846608770428299,
+          "f1_at_0_5": 0.8469750889679716,
+          "precision_at_0_5": 0.7518050541516246,
+          "recall_at_0_5": 0.969732246798603,
+          "accuracy_at_0_5": 0.7373472949389179,
+          "brier_score": 0.19418023456369982,
+          "ece": 0.13212696335078525
+        },
+        "hybrid_stage3a_metrics": {
+          "pr_auc": 0.8819578905111682,
+          "roc_auc": 0.7269655583633834,
+          "f1_at_0_5": 0.8311688311688311,
+          "precision_at_0_5": 0.8070175438596491,
+          "recall_at_0_5": 0.8568102444703143,
+          "accuracy_at_0_5": 0.7390924956369983,
+          "brier_score": 0.17271830309441885,
+          "ece": 0.07395685689354281
+        },
+        "stack_metrics": {
+          "pr_auc": 0.9078860932872821,
+          "roc_auc": 0.7746508581001326,
+          "f1_at_0_5": 0.8560311284046692,
+          "precision_at_0_5": 0.8191489361702128,
+          "recall_at_0_5": 0.8963911525029103,
+          "accuracy_at_0_5": 0.7739965095986039,
+          "brier_score": 0.15653029850286604,
+          "ece": 0.041571536450381814
+        },
+        "stack_ci_95": {
+          "pr_auc": [
+            0.889,
+            0.9258
+          ],
+          "roc_auc": [
+            0.7461,
+            0.803
+          ],
+          "f1_at_0_5": [
+            0.8372,
+            0.8722
+          ],
+          "precision_at_0_5": [
+            0.7945,
+            0.844
+          ],
+          "recall_at_0_5": [
+            0.8757,
+            0.9156
+          ],
+          "accuracy_at_0_5": [
+            0.7487,
+            0.7976
+          ],
+          "brier_score": [
+            0.1457,
+            0.1672
+          ],
+          "ece": [
+            0.0311,
+            0.0681
+          ]
+        },
+        "stack_probs_file": "/home/rizwanqureshi12/Documents/Clinical_Trail/results/reviewer_experiments/exp2_protocol_id_robustness/config_B0/phase_III/test_stack_probs.json",
+        "vs_config_A": {
+          "delong": {
+            "auc_a": 0.8234,
+            "auc_b": 0.7747,
+            "delta_auc": -0.0487,
+            "se_diff": 0.00882,
+            "z_score": -5.5238,
+            "p_value": 3.317e-08,
+            "significance": "***",
+            "ci_95": [
+              -0.066,
+              -0.0314
+            ]
+          },
+          "bootstrap": {
+            "pr_auc": {
+              "obs_a": 0.9231,
+              "obs_b": 0.9079,
+              "delta": -0.0152,
+              "ci_95": [
+                -0.024,
+                -0.0056
+              ],
+              "p_boot": 0.002
+            },
+            "roc_auc": {
+              "obs_a": 0.8234,
+              "obs_b": 0.7747,
+              "delta": -0.0487,
+              "ci_95": [
+                -0.0656,
+                -0.0316
+              ],
+              "p_boot": 0.0
+            },
+            "brier_score": {
+              "obs_a": 0.1379,
+              "obs_b": 0.1565,
+              "delta": 0.0186,
+              "ci_95": [
+                0.0132,
+                0.0247
+              ],
+              "p_boot": 0.0
+            }
+          }
+        }
+      }
+    }
+  }
+}
