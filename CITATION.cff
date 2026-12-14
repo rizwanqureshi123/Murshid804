@@ -9,5 +9,8 @@ authors:
   - family-names: Muneer
     given-names: Amgad
     affiliation: "The University of Texas MD Anderson Cancer Center"
+  - family-names: Zafar
+    given-names: Aizan
+    affiliation: "University of Central Florida (UCF)"
 repository-code: "https://github.com/rizwanqureshi123/Murshid804"
 license: Apache-2.0
