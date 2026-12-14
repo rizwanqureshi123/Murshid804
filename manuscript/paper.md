@@ -1,7 +1,7 @@
 # Murshid804: Multiscale Biological Reasoning and Calibrated System One Decision Models for Prospective Clinical Trial Outcome Prediction
 
-**Authors:** Rizwan Qureshi$^{1,*}$, Amgad Muneer$^{2}$  
-**Affiliations:** $^{1}$Massachusetts Institute of Technology (MIT), Cambridge, MA, USA; $^{2}$The University of Texas MD Anderson Cancer Center, Houston, TX, USA  
+**Authors:** Rizwan Qureshi$^{1,*}$, Amgad Muneer$^{2}$, Aizan Zafar$^{3}$  
+**Affiliations:** $^{1}$Massachusetts Institute of Technology (MIT), Cambridge, MA, USA; $^{2}$The University of Texas MD Anderson Cancer Center, Houston, TX, USA; $^{3}$University of Central Florida (UCF), Orlando, FL, USA  
 **Target Venues:** *npj Digital Medicine* / *Nature Machine Intelligence*  
 **Code & Benchmark Repository:** [https://github.com/rizwanqureshi123/Murshid804](https://github.com/rizwanqureshi123/Murshid804)
 

@@ -2,7 +2,7 @@
 
 **[Interactive Project Page](https://rizwanqureshi123.github.io/Murshid804/)** · **[Manuscript Draft](manuscript/paper.md)** · **[LaTeX Source](manuscript/main.tex)** · **[Authors & Citation](AUTHORS.md)**
 
-**Authors:** Rizwan Qureshi¹ (MIT) & Amgad Muneer² (The University of Texas MD Anderson Cancer Center)
+**Authors:** Rizwan Qureshi¹ (MIT), Amgad Muneer² (The University of Texas MD Anderson Cancer Center), & Aizan Zafar³ (University of Central Florida, UCF)
 
 An open-source, reproducible extension of **HINT** (*Hierarchical Interaction Network for Clinical-Trial-Outcome Predictions*, Fu et al., *Patterns* 2022, [PMC9024011](https://pmc.ncbi.nlm.nih.gov/articles/PMC9024011/)) evaluated across all three clinical trial phases (**TOP `N = 12,477`**; **`3,427`** held-out test trials) and an uncontaminated **2021–2025 prospective cohort (`N = 322`, `0%` overlap with TOP)**:
 
