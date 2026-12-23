@@ -1,5 +1,15 @@
 # Authors & Contributors — Murshid804
 
-- **Rizwan Qureshi** ([@rizwanqureshi123](https://github.com/rizwanqureshi123)) — Massachusetts Institute of Technology (MIT), Cambridge, MA, USA — Lead Investigator, Architecture, Multiscale Biology & System One Modeling
-- **Amgad Muneer** ([@amgad-muneer](https://github.com/amgad-muneer)) — The University of Texas MD Anderson Cancer Center, Houston, TX, USA — Co-Investigator, Methodological & Statistical Review, Validation Audit
-- **Aizan Zafar** — University of Central Florida (UCF), Orlando, FL, USA — Co-Investigator, Research & Analysis
+**Manuscript:** *Predicting clinical trial outcomes by integrating multiscale biology and protocols with an adapted language model*
+
+- **Rizwan Qureshi**$^{*,\dagger}$ ([@rizwanqureshi123](https://github.com/rizwanqureshi123)) — Massachusetts Institute of Technology (MIT), Cambridge, MA, USA (`rqureshi3@mgh.harvard.edu`) — Conception, data acquisition & processing, model development & implementation, experimental design, statistical analysis, validation, visualisation, and drafting
+- **Amgad Muneer**$^{\dagger}$ ([@amgad-muneer](https://github.com/amgad-muneer)) — Department of Imaging Physics, The University of Texas MD Anderson Cancer Center, Houston, TX, USA — Conception, data acquisition & processing, model development & implementation, experimental design, statistical analysis, validation, visualisation, and drafting
+- **Aizan Zafar** — Independent Researcher — Investigation and data analysis
+- **Jia Wu** — Department of Imaging Physics; Department of Thoracic/Head and Neck Medical Oncology; Institute for Data Science in Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX, USA — Study conception, critical review, and manuscript supervision
+
+$^{\dagger}$Equal contribution. $^{*}$Corresponding author.
+
+## Acknowledgements
+
+The Cancer Prevention and Research Institute of Texas partially supported this work (RP240117). The funder had no role in study design, data collection, analysis, interpretation, or manuscript preparation.
+

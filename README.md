@@ -1,8 +1,9 @@
-# Murshid804 — Multiscale Biological Reasoning & Calibrated System One Decision Models for Clinical Trial Outcome Prediction
+# Murshid804 — Predicting Clinical Trial Outcomes by Integrating Multiscale Biology and Protocols with an Adapted Language Model
 
 **[Interactive Project Page](https://rizwanqureshi123.github.io/Murshid804/)** · **[Manuscript Draft](manuscript/paper.md)** · **[LaTeX Source](manuscript/main.tex)** · **[Authors & Citation](AUTHORS.md)**
 
-**Authors:** Rizwan Qureshi¹ (MIT), Amgad Muneer² (The University of Texas MD Anderson Cancer Center), & Aizan Zafar³ (University of Central Florida, UCF)
+**Authors:** Rizwan Qureshi$^{1,*,\dagger}$ (MIT), Amgad Muneer$^{2,\dagger}$ (MD Anderson Cancer Center), Aizan Zafar$^{5}$ (Independent Researcher), & Jia Wu$^{2,3,4}$ (MD Anderson Cancer Center)  
+<sub>$^{1}$Massachusetts Institute of Technology (MIT), Cambridge, MA, USA · $^{2}$Department of Imaging Physics, $^{3}$Department of Thoracic/Head and Neck Medical Oncology, $^{4}$Institute for Data Science in Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX, USA · $^{5}$Independent Researcher · $^{\dagger}$Equal contribution · $^{*}$Corresponding author (`rqureshi3@mgh.harvard.edu`)</sub>
 
 An open-source, reproducible extension of **HINT** (*Hierarchical Interaction Network for Clinical-Trial-Outcome Predictions*, Fu et al., *Patterns* 2022, [PMC9024011](https://pmc.ncbi.nlm.nih.gov/articles/PMC9024011/)) evaluated across all three clinical trial phases (**TOP `N = 12,477`**; **`3,427`** held-out test trials) and an uncontaminated **2021–2025 prospective cohort (`N = 322`, `0%` overlap with TOP)**:
 
@@ -117,3 +118,19 @@ python scripts/generate_publication_package.py
 - `docs/index.html` — Live interactive GitHub Pages project site
 - `manuscript/` — LaTeX (`main.tex`, `references.bib`) and Markdown (`paper.md`) publication manuscripts
 - `tests/` — 26/26 automated unit tests (`python3 -m unittest discover -s tests -v`)
+
+---
+
+## Citation & Acknowledgements
+
+```bibtex
+@article{qureshi2026murshid804,
+  title={Predicting clinical trial outcomes by integrating multiscale biology and protocols with an adapted language model},
+  author={Qureshi, Rizwan and Muneer, Amgad and Zafar, Aizan and Wu, Jia},
+  year={2026},
+  note={Murshid804 open-source repository: https://github.com/rizwanqureshi123/Murshid804}
+}
+```
+
+The Cancer Prevention and Research Institute of Texas partially supported this work (RP240117).
+
