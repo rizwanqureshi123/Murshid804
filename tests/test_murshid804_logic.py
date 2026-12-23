@@ -1041,7 +1041,56 @@ class TestReviewAuditHardening(unittest.TestCase):
         self.assertNotEqual(compute_state_hash(st_with), compute_state_hash(st_without))
 
 
+class TestExp6AndExp7Helpers(unittest.TestCase):
+    def test_stop_reason_tagging_json_rules_and_kappa(self):
+        scripts_dir = str(Path(__file__).resolve().parents[1] / "scripts")
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        from exp6_stop_reason_tagging import (
+            classify_stop_reason_rules,
+            compute_cohens_kappa,
+            parse_llm_json,
+        )
+
+        # Qwen3 <think> block stripping + JSON extraction
+        lbl, rat = parse_llm_json('<think>Checking toxicity cue...</think>\n{"label": "toxicity_safety", "rationale": "Stopped for grade 4 hepatotoxicity"}')
+        self.assertEqual(lbl, "toxicity_safety")
+        self.assertIn("hepatotoxicity", rat)
+
+        self.assertEqual(classify_stop_reason_rules("Terminated due to poor accrual")[0], "operational_accrual")
+        self.assertEqual(classify_stop_reason_rules("Interim analysis showed lack of efficacy")[0], "efficacy_futility")
+        self.assertEqual(classify_stop_reason_rules("Unacceptable toxicity and adverse events")[0], "toxicity_safety")
+        self.assertEqual(classify_stop_reason_rules("Other")[0], "ambiguous")
+
+        # Exact Cohen's kappa check
+        self.assertAlmostEqual(
+            compute_cohens_kappa(
+                ["toxicity_safety", "efficacy_futility", "operational_accrual", "ambiguous"],
+                ["toxicity_safety", "efficacy_futility", "operational_accrual", "ambiguous"],
+            ),
+            1.0,
+            places=6,
+        )
+
+    def test_borderline_pair_stats(self):
+        scripts_dir = str(Path(__file__).resolve().parents[1] / "scripts")
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        from exp7_borderline_system12_audit import pair_stats
+
+        labels = {"P1": 1, "P2": 1, "N1": 0, "N2": 0}
+        hyb = {"P1": 0.4, "P2": 0.6, "N1": 0.5, "N2": 0.3}
+        stk = {"P1": 0.7, "P2": 0.4, "N1": 0.5, "N2": 0.3}
+        # Pairs: (P1,N1): hyb wrong->stk right (corr); (P1,N2): ok->ok; (P2,N1): right->wrong (rev); (P2,N2): ok->ok
+        tot, corr, rev, auc = pair_stats(["P1", "P2", "N1", "N2"], labels, hyb, stk)
+        self.assertEqual(tot, 4)
+        self.assertEqual(corr, 1)
+        self.assertEqual(rev, 1)
+        self.assertAlmostEqual(auc, 0.75, places=6)
+
+
 if __name__ == "__main__":
     unittest.main()
+
 
 
