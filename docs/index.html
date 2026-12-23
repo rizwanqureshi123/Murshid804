@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Murshid804 — Multiscale Biological Reasoning &amp; Calibrated System One Clinical Trial Prediction</title>
-  <meta name="description" content="Murshid804: Open-source multiscale biological reasoning, pre-start protocol enrichment, System One Kev-4B / Clinical-Kev-4B decision models, and prospective 2021-2025 clinical trial validation." />
+  <title>Murshid804 — Predicting Clinical Trial Outcomes by Integrating Multiscale Biology and Protocols with an Adapted Language Model</title>
+  <meta name="description" content="Murshid804: Predicting clinical trial outcomes by integrating multiscale biology and protocols with an adapted language model (TOP Phases I–III, clean validation refit, Configs A–D & B0 robustness audit, and 2021–2025 evaluation)." />
   <style>
     :root {
       --bg: #070b16;
@@ -95,21 +95,23 @@
       <div class="pill-row">
         <span class="pill primary">Murshid804 · Open-Source Translational AI</span>
         <span class="pill">TOP Phases I–III (N = 12,477)</span>
-        <span class="pill">Prospective 2021–2025 (N = 322)</span>
+        <span class="pill">Later-Period 2021–2025 (N = 322)</span>
         <span class="pill">Local System One Kev-4B ($0 API Cost)</span>
       </div>
-      <h1>Murshid804: Multiscale Biological Reasoning &amp; Calibrated System One Decision Models for Prospective Clinical Trial Outcome Prediction</h1>
+      <h1>Predicting clinical trial outcomes by integrating multiscale biology and protocols with an adapted language model</h1>
       <p class="sub">
-        Integrating five orthogonal biological scales (molecular ADMET, ESM-2 protein targets, Reactome/STRING pathways, Open Targets organ safety &amp; gnomAD LoF constraint, target–disease genetics) and strictly pre-start ClinicalTrials.gov v2 protocol design with open-source System One (<span class="mono">Kev-4B</span> / LoRA <span class="mono">Clinical-Kev-4B</span>) and grounded System Two clinical reasoning.
+        <strong>Murshid804</strong> integrates five orthogonal biological scales (molecular ADMET, ESM-2 protein targets, Reactome/STRING pathways, Open Targets organ safety &amp; gnomAD LoF constraint, target–disease genetics) and ClinicalTrials.gov v2 protocol design with a domain-adapted open-source language model (<span class="mono">Clinical-Kev-4B</span>) and calibrated logistic stacking.
       </p>
       <div class="hero-bar">
         <div style="font-size:14px;">
-          <strong>Rizwan Qureshi</strong><sup>1</sup>, <strong>Amgad Muneer</strong><sup>2</sup> &amp; <strong>Aizan Zafar</strong><sup>3</sup>
-          <div style="font-size:12px;color:var(--muted);">1. Massachusetts Institute of Technology (MIT), Cambridge, MA · 2. The University of Texas MD Anderson Cancer Center, Houston, TX · 3. University of Central Florida (UCF), Orlando, FL</div>
+          <strong>Rizwan Qureshi</strong><sup>1,*,&dagger;</sup>, <strong>Amgad Muneer</strong><sup>2,&dagger;</sup>, <strong>Aizan Zafar</strong><sup>5</sup> &amp; <strong>Jia Wu</strong><sup>2,3,4</sup>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px;">
+            1. Massachusetts Institute of Technology (MIT), Cambridge, MA · 2. Dept. of Imaging Physics, 3. Dept. of Thoracic/Head &amp; Neck Medical Oncology, 4. Institute for Data Science in Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX · 5. Independent Researcher · &dagger;Equal contribution · *<a href="mailto:rqureshi3@mgh.harvard.edu">rqureshi3@mgh.harvard.edu</a>
+          </div>
         </div>
         <div class="btn-row">
           <a class="btn primary" href="https://github.com/rizwanqureshi123/Murshid804" target="_blank" rel="noopener">GitHub Repository</a>
-          <a class="btn" href="https://github.com/rizwanqureshi123/Murshid804/blob/main/manuscript/main.tex" target="_blank" rel="noopener">LaTeX Manuscript</a>
+          <a class="btn" href="https://github.com/rizwanqureshi123/Murshid804/blob/main/manuscript/main.tex" target="_blank" rel="noopener">LaTeX Source</a>
           <a class="btn" href="https://github.com/rizwanqureshi123/Murshid804/tree/main/results/reviewer_experiments" target="_blank" rel="noopener">Robustness Audit</a>
           <button class="btn" id="bibBtn" onclick="copyBibtex()">Copy BibTeX</button>
         </div>
@@ -118,22 +120,22 @@
         <div class="kpi">
           <div class="k">Phase III Held-Out TOP (Clean Val)</div>
           <div class="v" style="color:var(--accent);">0.8234</div>
-          <div class="d">ROC-AUC · <span class="mono">0.9231</span> PR-AUC (+10.0% vs HINT, <span class="mono">p = 2.5e-28</span> vs LLM; Config D <span class="mono">0.8047</span>)</div>
+          <div class="d">AUROC · <span class="mono">0.9231</span> AP (+0.103 vs matched HINT <span class="mono">0.721</span>; Config D <span class="mono">0.8047</span>)</div>
         </div>
         <div class="kpi">
-          <div class="k">Phase II Calibration &amp; AUC</div>
+          <div class="k">Phase II Calibration &amp; AUROC</div>
           <div class="v" style="color:var(--accent-2);">0.7476</div>
-          <div class="d">ROC-AUC · <span class="mono">0.7908</span> PR-AUC · <span class="mono">0.0182</span> ECE (+12.2% on unseen targets, <span class="mono">p = 0.049*</span>)</div>
+          <div class="d">AUROC · <span class="mono">0.7908</span> AP · <span class="mono">0.0182</span> ECE (+0.102 vs matched HINT <span class="mono">0.646</span>)</div>
         </div>
         <div class="kpi">
-          <div class="k">Prospective 2021–2025 Ph III</div>
+          <div class="k">Later-Period 2021–2025 Ph III</div>
           <div class="v" style="color:var(--accent-3);">0.7722</div>
-          <div class="d">LoRA Clinical-Kev Stack vs <span class="mono" style="color:var(--danger);">0.6159</span> Base LLM (0% TOP overlap)</div>
+          <div class="d">Reduced stack vs <span class="mono">0.7024</span> tabular &amp; <span class="mono" style="color:var(--danger);">0.6159</span> base LLM (0% TOP overlap)</div>
         </div>
         <div class="kpi">
-          <div class="k">Phase III Selective Triage</div>
-          <div class="v" style="color:var(--warn);">95.69%</div>
-          <div class="d">Accuracy (F1 <span class="mono">0.9780</span>) on top <span class="mono">22.2%</span> · <span class="mono">92.39%</span> on <span class="mono">51.6%</span></div>
+          <div class="k">Phase III Failure Enrichment</div>
+          <div class="v" style="color:var(--warn);">59.6%</div>
+          <div class="d"><span class="mono">171/287</span> labelled failures in bottom quarter (vs <span class="mono">136/287</span> hybrid, +12.2 pp)</div>
         </div>
       </div>
     </header>
@@ -215,13 +217,13 @@
         <button class="btn" onclick="copyBibtex()">Copy BibTeX</button>
       </div>
       <pre id="bibtexBlock">@article{qureshi2026murshid804,
-  title={Murshid804: Multiscale Biological Reasoning and Calibrated System One Decision Models for Prospective Clinical Trial Outcome Prediction},
-  author={Qureshi, Rizwan and Muneer, Amgad and Zafar, Aizan},
+  title={Predicting clinical trial outcomes by integrating multiscale biology and protocols with an adapted language model},
+  author={Qureshi, Rizwan and Muneer, Amgad and Zafar, Aizan and Wu, Jia},
   year={2026},
-  note={Open-source repository: https://github.com/rizwanqureshi123/Murshid804}
+  note={Murshid804 open-source repository: https://github.com/rizwanqureshi123/Murshid804}
 }</pre>
       <p style="font-size:12.5px;color:var(--muted);margin:12px 0 0;">
-        Run the local Dual-Process Copilot UI: <span class="mono">python scripts/murshid804_copilot.py --serve --port 8080</span> · 26/26 unit tests passing · Apache-2.0 / MIT.
+        Run the local Dual-Process Copilot UI: <span class="mono">python scripts/murshid804_copilot.py --serve --port 8080</span> · 26/26 unit tests passing · Apache-2.0 · Partially supported by CPRIT (RP240117).
       </p>
     </section>
   </div>

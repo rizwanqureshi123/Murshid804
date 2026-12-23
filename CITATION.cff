@@ -1,16 +1,22 @@
 cff-version: 1.2.0
-title: "Murshid804: Multiscale Biological Reasoning and Calibrated System One Decision Models for Prospective Clinical Trial Outcome Prediction"
+title: "Murshid804: Predicting clinical trial outcomes by integrating multiscale biology and protocols with an adapted language model"
 message: "If you use this software or benchmark, please cite it as below."
 type: software
 authors:
   - family-names: Qureshi
     given-names: Rizwan
+    email: "rqureshi3@mgh.harvard.edu"
     affiliation: "Massachusetts Institute of Technology (MIT)"
   - family-names: Muneer
     given-names: Amgad
-    affiliation: "The University of Texas MD Anderson Cancer Center"
+    affiliation: "Department of Imaging Physics, The University of Texas MD Anderson Cancer Center"
   - family-names: Zafar
     given-names: Aizan
-    affiliation: "University of Central Florida (UCF)"
+    affiliation: "Independent Researcher"
+  - family-names: Wu
+    given-names: Jia
+    affiliation: "Department of Imaging Physics; Department of Thoracic/Head and Neck Medical Oncology; Institute for Data Science in Oncology, The University of Texas MD Anderson Cancer Center"
 repository-code: "https://github.com/rizwanqureshi123/Murshid804"
+url: "https://rizwanqureshi123.github.io/Murshid804/"
 license: Apache-2.0
+date-released: "2026-12-23"

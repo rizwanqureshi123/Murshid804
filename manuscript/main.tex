@@ -14,15 +14,19 @@
 \graphicspath{{figures/}{../results/publication_package/}}
 \hypersetup{colorlinks=true, linkcolor=blue!60!black, citecolor=blue!60!black, urlcolor=blue!60!black}
 
-\title{\textbf{Murshid804: Multiscale Biological Reasoning and Calibrated System One Decision Models for Prospective Clinical Trial Outcome Prediction}}
+\title{\textbf{Predicting clinical trial outcomes by integrating multiscale biology and protocols with an adapted language model}}
 
-\author[1,*]{Rizwan Qureshi}
-\author[2]{Amgad Muneer}
-\author[3]{Aizan Zafar}
+\author[1,*,$\dagger$]{Rizwan Qureshi}
+\author[2,$\dagger$]{Amgad Muneer}
+\author[5]{Aizan Zafar}
+\author[2,3,4]{Jia Wu}
 \affil[1]{Massachusetts Institute of Technology (MIT), Cambridge, MA, USA}
-\affil[2]{The University of Texas MD Anderson Cancer Center, Houston, TX, USA}
-\affil[3]{University of Central Florida (UCF), Orlando, FL, USA}
-\affil[*]{Correspondence: \url{https://github.com/rizwanqureshi123/Murshid804} $\cdot$ Project Page: \url{https://rizwanqureshi123.github.io/Murshid804/}}
+\affil[2]{Department of Imaging Physics, The University of Texas MD Anderson Cancer Center, Houston, TX, USA}
+\affil[3]{Department of Thoracic/Head and Neck Medical Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX, USA}
+\affil[4]{Institute for Data Science in Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX, USA}
+\affil[5]{Independent Researcher}
+\affil[$\dagger$]{These authors contributed equally to this work.}
+\affil[*]{Corresponding author: \texttt{rqureshi3@mgh.harvard.edu} $\cdot$ Repository: \url{https://github.com/rizwanqureshi123/Murshid804} $\cdot$ Project Page: \url{https://rizwanqureshi123.github.io/Murshid804/}}
 \date{\today}
 
 \begin{document}
@@ -322,6 +326,15 @@ Open Code \& Verification & Apache-2.0/MIT at \url{https://github.com/rizwanqure
 
 \section{Data and Code Availability}
 All source code, 26 automated unit tests, reproducible CLI pipelines, reviewer stress-test suites (Experiments 1--4), figure generators, and the Dual-Process Copilot are openly released at \url{https://github.com/rizwanqureshi123/Murshid804}, with an interactive companion site at \url{https://rizwanqureshi123.github.io/Murshid804/}. All underlying datasets (TOP, ClinicalTrials.gov v2, ChEMBL, UniProtKB, Open Targets v4, STRING v12, gnomAD v4, NCBI PubMed, ESM-2, PubMedBERT, and \texttt{jaredpalmer/kev-4b}) are publicly available.
+
+\section*{Acknowledgements}
+The Cancer Prevention and Research Institute of Texas partially supported this work (RP240117). The funder had no role in study design, data collection, analysis, interpretation, or manuscript preparation.
+
+\section*{Author Contributions}
+R.Q., A.M., and J.W. conceived the study. R.Q. and A.M. contributed equally to data acquisition and processing, model development and implementation, experimental design, statistical analysis, validation, visualisation, and drafting the manuscript. A.Z. contributed to the investigation and data analysis. J.W. critically reviewed and edited the manuscript. All authors reviewed and approved the final manuscript.
+
+\section*{Competing Interests}
+J.W. reports research funding from Siemens Healthcare. R.Q., A.M., and A.Z. declare no competing interests.
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}
