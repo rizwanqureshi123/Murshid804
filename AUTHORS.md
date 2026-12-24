@@ -2,7 +2,7 @@
 
 **Manuscript:** *Predicting clinical trial outcomes by integrating multiscale biology and protocols with an adapted language model*
 
-- **Rizwan Qureshi**$^{*,\dagger}$ ([@rizwanqureshi123](https://github.com/rizwanqureshi123)) — Massachusetts Institute of Technology (MIT), Cambridge, MA, USA (`rqureshi3@mgh.harvard.edu`) — Conception, data acquisition & processing, model development & implementation, experimental design, statistical analysis, validation, visualisation, and drafting
+- **Rizwan Qureshi**$^{*,\dagger}$ ([@rizwanqureshi123](https://github.com/rizwanqureshi123)) — Pediatric Surgical Research Laboratories, Massachusetts General Hospital, Boston, MA, USA; PRISM (Precision, Sex-Based Medicine), Massachusetts Institute of Technology (MIT), Cambridge, MA, USA (`rqureshi3@mgh.harvard.edu`) — Conception, data acquisition & processing, model development & implementation, experimental design, statistical analysis, validation, visualisation, and drafting
 - **Amgad Muneer**$^{\dagger}$ ([@amgad-muneer](https://github.com/amgad-muneer)) — Department of Imaging Physics, The University of Texas MD Anderson Cancer Center, Houston, TX, USA — Conception, data acquisition & processing, model development & implementation, experimental design, statistical analysis, validation, visualisation, and drafting
 - **Aizan Zafar** — Independent Researcher — Investigation and data analysis
 - **Jia Wu** — Department of Imaging Physics; Department of Thoracic/Head and Neck Medical Oncology; Institute for Data Science in Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX, USA — Study conception, critical review, and manuscript supervision

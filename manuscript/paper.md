@@ -1,7 +1,7 @@
 # Predicting clinical trial outcomes by integrating multiscale biology and protocols with an adapted language model
 
-**Authors:** Rizwan Qureshi$^{1,*,\dagger}$, Amgad Muneer$^{2,\dagger}$, Aizan Zafar$^{5}$, and Jia Wu$^{2,3,4}$  
-**Affiliations:** $^{1}$Massachusetts Institute of Technology (MIT), Cambridge, MA, USA; $^{2}$Department of Imaging Physics, The University of Texas MD Anderson Cancer Center, Houston, TX, USA; $^{3}$Department of Thoracic/Head and Neck Medical Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX, USA; $^{4}$Institute for Data Science in Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX, USA; $^{5}$Independent Researcher  
+**Authors:** Rizwan Qureshi$^{1,2,*,\dagger}$, Amgad Muneer$^{3,\dagger}$, Aizan Zafar$^{6}$, and Jia Wu$^{3,4,5}$  
+**Affiliations:** $^{1}$Pediatric Surgical Research Laboratories, Massachusetts General Hospital, Boston, MA, USA; $^{2}$PRISM (Precision, Sex-Based Medicine), Massachusetts Institute of Technology (MIT), Cambridge, MA, USA; $^{3}$Department of Imaging Physics, The University of Texas MD Anderson Cancer Center, Houston, TX, USA; $^{4}$Department of Thoracic/Head and Neck Medical Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX, USA; $^{5}$Institute for Data Science in Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX, USA; $^{6}$Independent Researcher  
 **Notes:** $^{\dagger}$These authors contributed equally to this work. $^{*}$Corresponding author (`rqureshi3@mgh.harvard.edu`).  
 **Code & Benchmark Repository:** [https://github.com/rizwanqureshi123/Murshid804](https://github.com/rizwanqureshi123/Murshid804) · **Project Page:** [https://rizwanqureshi123.github.io/Murshid804/](https://rizwanqureshi123.github.io/Murshid804/)
 
