@@ -2,8 +2,8 @@
 
 **[Interactive Project Page](https://rizwanqureshi123.github.io/Murshid804/)** · **[Manuscript Draft](manuscript/paper.md)** · **[LaTeX Source](manuscript/main.tex)** · **[Authors & Citation](AUTHORS.md)**
 
-**Authors:** Rizwan Qureshi$^{1,*,\dagger}$ (MIT), Amgad Muneer$^{2,\dagger}$ (MD Anderson Cancer Center), Aizan Zafar$^{5}$ (Independent Researcher), & Jia Wu$^{2,3,4}$ (MD Anderson Cancer Center)  
-<sub>$^{1}$Massachusetts Institute of Technology (MIT), Cambridge, MA, USA · $^{2}$Department of Imaging Physics, $^{3}$Department of Thoracic/Head and Neck Medical Oncology, $^{4}$Institute for Data Science in Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX, USA · $^{5}$Independent Researcher · $^{\dagger}$Equal contribution · $^{*}$Corresponding author (`rqureshi3@mgh.harvard.edu`)</sub>
+**Authors:** Rizwan Qureshi$^{1,2,*,\dagger}$ (MGH / MIT), Amgad Muneer$^{3,\dagger}$ (MD Anderson Cancer Center), Aizan Zafar$^{6}$ (Independent Researcher), & Jia Wu$^{3,4,5}$ (MD Anderson Cancer Center)  
+<sub>$^{1}$Pediatric Surgical Research Laboratories, Massachusetts General Hospital, Boston, MA, USA · $^{2}$PRISM (Precision, Sex-Based Medicine), Massachusetts Institute of Technology (MIT), Cambridge, MA, USA · $^{3}$Department of Imaging Physics, $^{4}$Department of Thoracic/Head and Neck Medical Oncology, $^{5}$Institute for Data Science in Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX, USA · $^{6}$Independent Researcher · $^{\dagger}$Equal contribution · $^{*}$Corresponding author (`rqureshi3@mgh.harvard.edu`)</sub>
 
 An open-source, reproducible extension of **HINT** (*Hierarchical Interaction Network for Clinical-Trial-Outcome Predictions*, Fu et al., *Patterns* 2022, [PMC9024011](https://pmc.ncbi.nlm.nih.gov/articles/PMC9024011/)) evaluated across all three clinical trial phases (**TOP `N = 12,477`**; **`3,427`** held-out test trials) and an uncontaminated **2021–2025 prospective cohort (`N = 322`, `0%` overlap with TOP)**:
 
@@ -117,7 +117,7 @@ python scripts/generate_publication_package.py
 - `scripts/exp1_corrected_calibration_stacking.py`, `exp2_protocol_and_id_robustness.py`, `exp3_blinded_adjudication_kit.py`, `exp4_biological_generalization.py` — Reviewer stress-test suite (Experiments 1–4)
 - `docs/index.html` — Live interactive GitHub Pages project site
 - `manuscript/` — LaTeX (`main.tex`, `references.bib`) and Markdown (`paper.md`) publication manuscripts
-- `tests/` — 26/26 automated unit tests (`python3 -m unittest discover -s tests -v`)
+- `tests/` — 28/28 automated unit tests (`python3 -m unittest discover -s tests -v`)
 
 ---
 
@@ -134,3 +134,10 @@ python scripts/generate_publication_package.py
 
 The Cancer Prevention and Research Institute of Texas partially supported this work (RP240117).
 
+---
+
+## License & Third-Party Data Terms
+
+- **Original Murshid804 code:** Licensed under the [Apache License 2.0](LICENSE).
+- **Third-party benchmark data (`vendor/hint/`):** The Trial Outcome Prediction (TOP) benchmark files redistributed for reproducibility under `vendor/hint/` remain governed by the upstream HINT/TOP license (**Non-Commercial Use Only** — commercial use requires separate upstream authorization).
+- **External public databases & pretrained models:** Full attribution and license terms for ClinicalTrials.gov v2, PubMed, ChEMBL, UniProtKB, Open Targets, Reactome, STRING, gnomAD, ESM-2, PubMedBERT, and Qwen3.5/Kev-4B are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
