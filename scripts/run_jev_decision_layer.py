@@ -115,6 +115,16 @@ def parse_args() -> argparse.Namespace:
         help="Omit explicit NCT identifier from Kev/Jev state JSON (Experiment 2 Configs C/D).",
     )
     parser.add_argument(
+        "--deidentify",
+        action="store_true",
+        help="Mask NCT ID, drug names, sponsor name, trial title, and brief summary in Kev/Jev dossiers (Experiment 8 / Config E).",
+    )
+    parser.add_argument(
+        "--mask-targets",
+        action="store_true",
+        help="When combined with --deidentify, also mask target UniProt/gene/protein names to [TARGET_k] (Config E2).",
+    )
+    parser.add_argument(
         "--exclude-cross-phase-train",
         action="store_true",
         help="Exclude any validation NCT ID appearing in another phase's pre-2014 training CSV when fitting calibration/stacking (Experiment 1).",
@@ -139,6 +149,8 @@ def run_split(
     protocol_cache: Optional[Dict[str, Any]] = None,
     protocol_mode: str = "full",
     omit_nctid: bool = False,
+    deidentify: bool = False,
+    mask_targets: bool = False,
 ) -> List[JevDecisionResult]:
     from murshid804.protocol_enrichment import build_prestart_protocol_text
 
@@ -154,12 +166,14 @@ def run_split(
         nctid = row["nctid"]
         ms_dossier = (multiscale_data.get(nctid) or {}).get("dossier")
         proto_text = None
-        if protocol_cache and protocol_mode != "none":
-            prec = protocol_cache.get(nctid)
-            if prec:
-                proto_text = build_prestart_protocol_text(
-                    prec, strict_immutable_only=(protocol_mode == "immutable")
-                ) or None
+        prec = (protocol_cache or {}).get(nctid)
+        sponsor_name = str((prec or {}).get("lead_sponsor") or row.get("sponsor") or "")
+        if protocol_cache and protocol_mode != "none" and prec:
+            proto_text = build_prestart_protocol_text(
+                prec,
+                strict_immutable_only=(protocol_mode == "immutable"),
+                deidentify=deidentify,
+            ) or None
         res = classifier.classify_trial(
             trial_row=row,
             protein_meta=protein_meta.get(nctid),
@@ -168,6 +182,9 @@ def run_split(
             mode=mode,
             protocol_text=proto_text,
             omit_nctid=omit_nctid,
+            deidentify=deidentify,
+            mask_targets=mask_targets,
+            sponsor_name=sponsor_name,
         )
         results.append(res)
     return results
@@ -263,6 +280,8 @@ def main() -> None:
                 protocol_cache=protocol_cache,
                 protocol_mode=args.protocol_mode,
                 omit_nctid=args.omit_nctid,
+                deidentify=args.deidentify,
+                mask_targets=args.mask_targets,
             )
             summary_reports["Jev Zero-Shot"] = evaluate_predictions_report(
                 phase=args.phase,
@@ -289,6 +308,8 @@ def main() -> None:
                 protocol_cache=protocol_cache,
                 protocol_mode=args.protocol_mode,
                 omit_nctid=args.omit_nctid,
+                deidentify=args.deidentify,
+                mask_targets=args.mask_targets,
             )
             hyb_test = run_split(
                 classifier,
@@ -300,6 +321,8 @@ def main() -> None:
                 protocol_cache=protocol_cache,
                 protocol_mode=args.protocol_mode,
                 omit_nctid=args.omit_nctid,
+                deidentify=args.deidentify,
+                mask_targets=args.mask_targets,
             )
 
             summary_reports["Jev Hybrid Direct"] = evaluate_predictions_report(

@@ -11,10 +11,12 @@ Supports:
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import math
 import os
+import re
 import time
 from dataclasses import dataclass, asdict
 from pathlib import Path
@@ -24,6 +26,64 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 DEFAULT_JEV_MODEL = "jev-latest"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 DEFAULT_LOCAL_KEV_URL = "http://127.0.0.1:8000"
+
+_NCT_PATTERN = re.compile(r"\bNCT\d{8}\b", re.IGNORECASE)
+
+
+def _parse_drug_list(raw_drugs: Any) -> List[str]:
+    """Parse TOP-style stringified drug lists or plain sequences into clean drug strings."""
+    if isinstance(raw_drugs, (list, tuple)):
+        return [str(x).strip() for x in raw_drugs if str(x).strip()]
+    text = str(raw_drugs or "").strip()
+    if not text:
+        return []
+    try:
+        parsed = ast.literal_eval(text)
+        if isinstance(parsed, (list, tuple)):
+            return [str(x).strip() for x in parsed if str(x).strip()]
+    except Exception:
+        pass
+    return [p.strip() for p in re.split(r"[;,|]", text) if p.strip()]
+
+
+def deidentify_text(
+    text: str,
+    drugs: Sequence[str] = (),
+    sponsor: str = "",
+    nctid: str = "",
+    targets: Sequence[str] = (),
+) -> str:
+    """Scrub trial identifiers, drug names, sponsor names, and optional target names from free text."""
+    if not text:
+        return text
+    out = _NCT_PATTERN.sub("[TRIAL_ID]", text)
+    if nctid and len(nctid.strip()) >= 6:
+        out = re.sub(re.escape(nctid.strip()), "[TRIAL_ID]", out, flags=re.IGNORECASE)
+
+    # Mask drug names longest-first so multi-word combinations match before substrings
+    drug_tokens: List[Tuple[str, str]] = []
+    for idx, d in enumerate(drugs, start=1):
+        clean_d = str(d or "").strip()
+        if len(clean_d) >= 3:
+            drug_tokens.append((clean_d, f"[DRUG_{idx}]"))
+            # Also scrub parenthetical or slash-separated sub-names >= 4 chars
+            for sub in re.split(r"[/(),+]+", clean_d):
+                sub_c = sub.strip()
+                if len(sub_c) >= 4 and sub_c.lower() != clean_d.lower():
+                    drug_tokens.append((sub_c, f"[DRUG_{idx}]"))
+    drug_tokens.sort(key=lambda kv: len(kv[0]), reverse=True)
+    for tok, repl in drug_tokens:
+        out = re.sub(rf"(?<!\w){re.escape(tok)}(?!\w)", repl, out, flags=re.IGNORECASE)
+
+    clean_sponsor = str(sponsor or "").strip()
+    if len(clean_sponsor) >= 4:
+        out = re.sub(rf"(?<!\w){re.escape(clean_sponsor)}(?!\w)", "[SPONSOR]", out, flags=re.IGNORECASE)
+
+    tgt_tokens = sorted({str(t).strip() for t in targets if str(t or "").strip() and len(str(t).strip()) >= 3}, key=len, reverse=True)
+    for idx, tok in enumerate(tgt_tokens, start=1):
+        out = re.sub(rf"(?<!\w){re.escape(tok)}(?!\w)", f"[TARGET_{idx}]", out, flags=re.IGNORECASE)
+
+    return out
 
 
 def compute_state_hash(state: Dict[str, Any]) -> str:
@@ -62,32 +122,73 @@ def build_trial_state(
     max_criteria_chars: int = 2400,
     protocol_text: Optional[str] = None,
     omit_nctid: bool = False,
+    deidentify: bool = False,
+    mask_targets: bool = False,
+    sponsor_name: str = "",
 ) -> Dict[str, Any]:
-    """Assemble a concise, structured 5-scale state payload for Jev / Kev evaluation."""
+    """Assemble a concise, structured 5-scale state payload for Jev / Kev evaluation.
+
+    When `deidentify=True` (Experiment 8 / Config E), strips all explicit trial and entity
+    identifiers (`nctid`, drug names -> `[DRUG_k]`, sponsor names -> `[SPONSOR]`, and any
+    matching occurrences in eligibility criteria and protocol text) to test LLM reasoning
+    without trial/drug identity lookup. When `mask_targets=True`, additionally anonymizes
+    target identifiers (`uniprot_id`, `gene_symbol`, `protein_name` -> `[TARGET_k]`).
+    """
+    drugs_list = _parse_drug_list(trial_row.get("drugs", ""))
+    target_names_for_scrub: List[str] = []
+    if mask_targets:
+        for item in (protein_meta or [])[:6]:
+            for k in ("uniprot_id", "gene_symbol", "protein_name"):
+                v = str(item.get(k, "")).strip()
+                if v:
+                    target_names_for_scrub.append(v)
+
     criteria_text = (trial_row.get("criteria") or "").strip()
+    if deidentify:
+        criteria_text = deidentify_text(
+            criteria_text,
+            drugs=drugs_list,
+            sponsor=sponsor_name or str(trial_row.get("sponsor", "")),
+            nctid=str(trial_row.get("nctid", "")),
+            targets=target_names_for_scrub if mask_targets else (),
+        )
     if len(criteria_text) > max_criteria_chars:
         criteria_text = criteria_text[:max_criteria_chars] + " ...[truncated]"
 
     targets_summary: List[Dict[str, str]] = []
-    for item in (protein_meta or [])[:6]:
-        targets_summary.append(
-            {
-                "uniprot_id": str(item.get("uniprot_id", "")),
-                "gene_symbol": str(item.get("gene_symbol", "")),
-                "protein_name": str(item.get("protein_name", "")),
-                "mechanism_of_action": str(item.get("mechanism_of_action", "")),
-            }
-        )
+    for idx, item in enumerate((protein_meta or [])[:6], start=1):
+        if mask_targets:
+            targets_summary.append(
+                {
+                    "target_id": f"[TARGET_{idx}]",
+                    "mechanism_of_action": str(item.get("mechanism_of_action", "")),
+                }
+            )
+        else:
+            targets_summary.append(
+                {
+                    "uniprot_id": str(item.get("uniprot_id", "")),
+                    "gene_symbol": str(item.get("gene_symbol", "")),
+                    "protein_name": str(item.get("protein_name", "")),
+                    "mechanism_of_action": str(item.get("mechanism_of_action", "")),
+                }
+            )
 
     state: Dict[str, Any] = {}
-    if not omit_nctid:
+    if not omit_nctid and not deidentify:
         state["nctid"] = trial_row.get("nctid", "")
+
+    if deidentify:
+        drugs_repr = repr([f"[DRUG_{i}]" for i in range(1, max(len(drugs_list), 1) + 1)]) if drugs_list else "[]"
+    else:
+        drugs_repr = trial_row.get("drugs", "")
+
     state.update(
         {
             "phase": trial_row.get("phase", ""),
             "diseases": trial_row.get("diseases", ""),
             "icdcodes": trial_row.get("icdcodes", ""),
-            "drugs": trial_row.get("drugs", ""),
+            "drugs": drugs_repr,
             "scale2_target_proteins": targets_summary if targets_summary else "unmapped",
             "scale5_eligibility_criteria": criteria_text,
         }
@@ -108,7 +209,16 @@ def build_trial_state(
         }
 
     if protocol_text:
-        state["scale5_prestart_protocol"] = protocol_text[:900]
+        clean_proto = protocol_text
+        if deidentify:
+            clean_proto = deidentify_text(
+                clean_proto,
+                drugs=drugs_list,
+                sponsor=sponsor_name or str(trial_row.get("sponsor", "")),
+                nctid=str(trial_row.get("nctid", "")),
+                targets=target_names_for_scrub if mask_targets else (),
+            )
+        state["scale5_prestart_protocol"] = clean_proto[:900]
 
     if hint_signal is not None:
         p_cal = float(hint_signal.get("prob_calibrated", hint_signal.get("prob_raw", 0.5)))
@@ -333,6 +443,9 @@ class JevTrialClassifier:
         mode: str = "hybrid",
         protocol_text: Optional[str] = None,
         omit_nctid: bool = False,
+        deidentify: bool = False,
+        mask_targets: bool = False,
+        sponsor_name: str = "",
     ) -> JevDecisionResult:
         nctid = trial_row["nctid"]
         effective_model = f"{self.model}-dry-run" if self.dry_run else self.model
@@ -344,6 +457,9 @@ class JevTrialClassifier:
             max_criteria_chars=650 if protocol_text else 2400,
             protocol_text=protocol_text,
             omit_nctid=omit_nctid,
+            deidentify=deidentify,
+            mask_targets=mask_targets,
+            sponsor_name=sponsor_name,
         )
         state_hash = compute_state_hash(state)
         key = self._cache_key(nctid, mode, effective_model, state_hash)
