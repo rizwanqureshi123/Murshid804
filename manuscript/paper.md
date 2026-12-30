@@ -1,8 +1,8 @@
 # Predicting clinical trial outcomes by integrating multiscale biology and protocols with an adapted language model
 
-**Authors:** Rizwan Qureshi$^{1,2,*,\dagger}$, Amgad Muneer$^{3,\dagger}$, Aizan Zafar$^{6}$, and Jia Wu$^{3,4,5}$  
-**Affiliations:** $^{1}$Pediatric Surgical Research Laboratories, Massachusetts General Hospital, Boston, MA, USA; $^{2}$PRISM (Precision, Sex-Based Medicine), Massachusetts Institute of Technology (MIT), Cambridge, MA, USA; $^{3}$Department of Imaging Physics, The University of Texas MD Anderson Cancer Center, Houston, TX, USA; $^{4}$Department of Thoracic/Head and Neck Medical Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX, USA; $^{5}$Institute for Data Science in Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX, USA; $^{6}$Independent Researcher  
-**Notes:** $^{\dagger}$These authors contributed equally to this work. $^{*}$Corresponding author (`rqureshi3@mgh.harvard.edu`).  
+**Authors:** Rizwan Qureshi$^{1,2,*,\dagger}$, Amgad Muneer$^{3,\dagger}$, Aizan Zafar$^{4}$, Sheheryar Khan$^{5}$, and Jia Wu$^{3,6,7,*}$  
+**Affiliations:** $^{1}$Pediatric Surgical Research Laboratories, Massachusetts General Hospital, Boston, MA, USA; $^{2}$PRISM (Precision, Sex-Based Medicine), Massachusetts Institute of Technology (MIT), Cambridge, MA, USA; $^{3}$Department of Imaging Physics, The University of Texas MD Anderson Cancer Center, Houston, TX, USA; $^{4}$University of Central Florida, Orlando, FL, USA; $^{5}$Department of Electrical Engineering, COMSATS University Islamabad, Pakistan; $^{6}$Institute for Data Science in Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX, USA; $^{7}$Department of Thoracic/Head and Neck Medical Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX, USA  
+**Notes:** $^{\dagger}$These authors contributed equally to this work. $^{*}$Corresponding authors (`rqureshi3@mgh.harvard.edu`; `JWu11@mdanderson.org`).  
 **Code & Benchmark Repository:** [https://github.com/rizwanqureshi123/Murshid804](https://github.com/rizwanqureshi123/Murshid804) · **Project Page:** [https://rizwanqureshi123.github.io/Murshid804/](https://rizwanqureshi123.github.io/Murshid804/)
 
 ---

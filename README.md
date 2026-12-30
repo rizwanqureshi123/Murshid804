@@ -2,8 +2,8 @@
 
 **[Interactive Project Page](https://rizwanqureshi123.github.io/Murshid804/)** · **[Manuscript Draft](manuscript/paper.md)** · **[LaTeX Source](manuscript/main.tex)** · **[Authors & Citation](AUTHORS.md)**
 
-**Authors:** Rizwan Qureshi$^{1,2,*,\dagger}$ (MGH / MIT), Amgad Muneer$^{3,\dagger}$ (MD Anderson Cancer Center), Aizan Zafar$^{6}$ (Independent Researcher), & Jia Wu$^{3,4,5}$ (MD Anderson Cancer Center)  
-<sub>$^{1}$Pediatric Surgical Research Laboratories, Massachusetts General Hospital, Boston, MA, USA · $^{2}$PRISM (Precision, Sex-Based Medicine), Massachusetts Institute of Technology (MIT), Cambridge, MA, USA · $^{3}$Department of Imaging Physics, $^{4}$Department of Thoracic/Head and Neck Medical Oncology, $^{5}$Institute for Data Science in Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX, USA · $^{6}$Independent Researcher · $^{\dagger}$Equal contribution · $^{*}$Corresponding author (`rqureshi3@mgh.harvard.edu`)</sub>
+**Authors:** Rizwan Qureshi$^{1,2,*,\dagger}$ (MGH / MIT), Amgad Muneer$^{3,\dagger}$ (MD Anderson), Aizan Zafar$^{4}$ (UCF), Sheheryar Khan$^{5}$ (COMSATS), & Jia Wu$^{3,6,7,*}$ (MD Anderson)  
+<sub>$^{1}$Pediatric Surgical Research Laboratories, Massachusetts General Hospital, Boston, MA, USA · $^{2}$PRISM (Precision, Sex-Based Medicine), Massachusetts Institute of Technology (MIT), Cambridge, MA, USA · $^{3}$Department of Imaging Physics, $^{6}$Institute for Data Science in Oncology, $^{7}$Department of Thoracic/Head and Neck Medical Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX, USA · $^{4}$University of Central Florida, Orlando, FL, USA · $^{5}$Department of Electrical Engineering, COMSATS University Islamabad, Pakistan · $^{\dagger}$Equal contribution · $^{*}$Corresponding authors (`rqureshi3@mgh.harvard.edu`; `JWu11@mdanderson.org`)</sub>
 
 An open-source, reproducible extension of **HINT** (*Hierarchical Interaction Network for Clinical-Trial-Outcome Predictions*, Fu et al., *Patterns* 2022, [PMC9024011](https://pmc.ncbi.nlm.nih.gov/articles/PMC9024011/)) evaluated across all three clinical trial phases (**TOP `N = 12,477`**; **`3,427`** held-out test trials) and an uncontaminated **2021–2025 prospective cohort (`N = 322`, `0%` overlap with TOP)**:
 
@@ -57,6 +57,10 @@ An open-source, reproducible extension of **HINT** (*Hierarchical Interaction Ne
 | **C.** Exclude Explicit Trial IDs (No NCT ID) | **`0.6865 / 0.7108 / 0.0233`** | `0.7376 / 0.7878 / 0.0360` | `0.8159 / 0.9194 / 0.0342` |
 | **D. Exclude Both (Immutable Proto + No NCT ID)** | **`0.6733 / 0.7027 / 0.0355`** | **`0.7249 / 0.7808 / 0.0479`** | **`0.8047 / 0.9132 / 0.0271`** |
 | **B0.** Zero CT.gov Protocol + No NCT ID (Pure TOP+Bio) | `0.6304 / 0.6643 / 0.0748` | `0.6731 / 0.7360 / 0.0439` | `0.7747 / 0.9079 / 0.0416` |
+| **E1.** Strict De-ID (No NCT, Drugs→`[DRUG_k]`, No Title/Summary/Sponsor) | `0.6495 / 0.6826 / 0.0363` | `0.6964 / 0.7471 / 0.0615` (`+0.0131`, `p=0.0011`) | `0.7629 / 0.9003 / 0.0471` (`+0.0175`, `p=0.0056`) |
+| **E2.** Strict De-ID + Masked Targets (E1 + Targets→`[TARGET_k]`) | `0.6461 / 0.6842 / 0.0471` | `0.6965 / 0.7467 / 0.0640` (`+0.0132`, `p=0.0012`) | `0.7689 / 0.9032 / 0.0436` (`+0.0235`, `p=0.00043`) |
+
+- **LLM Temporal Contamination vs. Leakage-Free Reasoning Convergence (Experiments 8 & 9):** Masking entity names on pre-cutoff TOP Phase III drops standalone `Clinical-Kev-4B` from `0.7885 → 0.6529`, while on a strictly **post-`Qwen3.5-4B`-release** cohort (`2026-03-01` to `2026-12-31`, Tier-1 objective CT.gov v2 outcomes only, `0%` TOP overlap, `0%` LLM self-labeling; Phase II `N=122`, Phase III `N=107`), standalone `Clinical-Kev-4B` scores **`0.6601`** (standard) and **`0.6534`** (de-identified) in Phase III — converging with TOP Config E1 (`0.6529`) and lifting frozen Phase III tabular AUROC from `0.6101 → 0.6705` (standard) and **`0.6903`** (de-identified; completed p-value only `N=95`: `0.6210 → 0.6695`).
 
 - **Strict Cold-Start Unseen Molecules & Targets (Full Stack):** Unseen pre-2014 drugs (`N=217`, 0% SMILES overlap): **`0.7897` ROC-AUC** (`p = 2.04e-6***`); unseen pre-2014 targets (`N=112`, 0% UniProt overlap): **`0.7691` ROC-AUC** (Phase III **`0.8692`**).
 - **Stratified Biological Generalization (`GBDT Scales 1–5` vs. `Scale 1+5`, Experiment 4):** Largest biological gains on **Phase II Unseen Protein Targets** (`N=54`, **`+0.1221` ROC-AUC**, `p = 0.0491*`), **Phase II Mapped Targets** (`N=105`, **`+0.0561`**, `p = 0.00031***`), and **Non-Oncology** (`N=2,274`, `+0.0093`, `p = 0.0326*`), with a near-zero negative control on unmapped targets (`+0.0020`, `p = 0.552` ns) and transparent reporting of unfavorable tabular-only strata (Phase I unseen drugs `N=48`, `-0.1699`; Phase III oncology `N=201`, `-0.0386` ns, where the full stack recovers to `0.7324` and `0.7969`).
@@ -114,10 +118,10 @@ python scripts/generate_publication_package.py
 - `src/murshid804/reasoning_interface.py` — Dual-Process System 1 + System 2 grounded LLM reasoning & Q&A engine
 - `src/murshid804/outcome_labeling.py` — Blindly validated ($\kappa = 0.8484$) CT.gov v2 + PubMed + `Kev-4B` outcome labeling & right-censoring
 - `src/murshid804/stats_and_plots.py`, `subgroup_analysis.py`, `evaluation.py` — Exact Sun & Xu DeLong tests, paired bootstrap CIs, tie-safe AP, Oncology deep-dive, DCA, and selective triage
-- `scripts/exp1_corrected_calibration_stacking.py`, `exp2_protocol_and_id_robustness.py`, `exp3_blinded_adjudication_kit.py`, `exp4_biological_generalization.py` — Reviewer stress-test suite (Experiments 1–4)
+- `scripts/exp1_corrected_calibration_stacking.py` … `exp9_post_cutoff_2026_eval.py` — Reviewer stress-test & LLM leakage-audit suite (Experiments 1–9)
 - `docs/index.html` — Live interactive GitHub Pages project site
 - `manuscript/` — LaTeX (`main.tex`, `references.bib`) and Markdown (`paper.md`) publication manuscripts
-- `tests/` — 28/28 automated unit tests (`python3 -m unittest discover -s tests -v`)
+- `tests/` — 30/30 automated unit tests (`python3 -m unittest discover -s tests -v`)
 
 ---
 
@@ -126,7 +130,7 @@ python scripts/generate_publication_package.py
 ```bibtex
 @article{qureshi2026murshid804,
   title={Predicting clinical trial outcomes by integrating multiscale biology and protocols with an adapted language model},
-  author={Qureshi, Rizwan and Muneer, Amgad and Zafar, Aizan and Wu, Jia},
+  author={Qureshi, Rizwan and Muneer, Amgad and Zafar, Aizan and Khan, Sheheryar and Wu, Jia},
   year={2026},
   note={Murshid804 open-source repository: https://github.com/rizwanqureshi123/Murshid804}
 }
