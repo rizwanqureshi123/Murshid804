@@ -291,7 +291,7 @@ def main() -> None:
             md_lines.append(
                 f"| **{code}** | {desc} | {zm.get('roc_auc', 0.0):.4f} | {hm.get('roc_auc', 0.0):.4f} | "
                 f"**{sm.get('roc_auc', 0.0):.4f}** [{ci[0]:.4f}, {ci[1]:.4f}] | "
-                f"{sm.get('pr_auc', 0.0):.4f} | {sm.get('brier', 0.0):.4f} | {sm.get('ece', 0.0):.4f} | "
+                f"{sm.get('pr_auc', 0.0):.4f} | {sm.get('brier_score', sm.get('brier', 0.0)):.4f} | {sm.get('ece', 0.0):.4f} | "
                 f"{vs_s3a_str} | {vs_a_str} | {vs_d_str} |"
             )
 

@@ -1186,7 +1186,7 @@ class TestExp8AndExp9LeakageAudit(unittest.TestCase):
         # Strictly post-cutoff completed p-value readout -> PASS
         ok, tag = passes_strict_post_cutoff(
             {"primary_completion_date": "2026-05-01", "results_first_post_date": "2026-08-12"},
-            "ctgov_primary_pvalue_significant:0.002",
+            "ctgov_primary_efficacy_pvalue_significant:0.002",
             cutoff_date="2026-03-01",
             allow_results_post_only=False,
         )
@@ -1196,7 +1196,7 @@ class TestExp8AndExp9LeakageAudit(unittest.TestCase):
         # Results posted before Qwen3.5-4B release -> REJECT
         ok, _ = passes_strict_post_cutoff(
             {"primary_completion_date": "2025-11-01", "results_first_post_date": "2026-02-10"},
-            "ctgov_primary_pvalue_significant:0.002",
+            "ctgov_primary_efficacy_pvalue_significant:0.002",
             cutoff_date="2026-03-01",
             allow_results_post_only=True,
         )
@@ -1204,8 +1204,8 @@ class TestExp8AndExp9LeakageAudit(unittest.TestCase):
 
         # Primary completion before cutoff, results posted after cutoff -> strict rejects, post-only allows
         d_mixed = {"primary_completion_date": "2025-10-01", "results_first_post_date": "2026-06-01"}
-        self.assertFalse(passes_strict_post_cutoff(d_mixed, "ctgov_primary_pvalue_nonsignificant:0.41", "2026-03-01", False)[0])
-        self.assertTrue(passes_strict_post_cutoff(d_mixed, "ctgov_primary_pvalue_nonsignificant:0.41", "2026-03-01", True)[0])
+        self.assertFalse(passes_strict_post_cutoff(d_mixed, "ctgov_primary_efficacy_pvalue_nonsignificant:0.41", "2026-03-01", False)[0])
+        self.assertTrue(passes_strict_post_cutoff(d_mixed, "ctgov_primary_efficacy_pvalue_nonsignificant:0.41", "2026-03-01", True)[0])
 
         # Strictly post-cutoff stopped trial -> PASS; pre-cutoff stop -> REJECT
         self.assertTrue(
