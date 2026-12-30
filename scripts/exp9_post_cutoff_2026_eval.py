@@ -153,7 +153,7 @@ def passes_strict_post_cutoff(
     res_post = dates.get("results_first_post_date") or ""
     last_upd = dates.get("last_update_post_date") or ""
 
-    if tier1_reason.startswith("ctgov_primary_pvalue"):
+    if tier1_reason.startswith(("ctgov_primary_efficacy_pvalue", "ctgov_primary_pvalue")):
         if not res_post or res_post < cutoff_date:
             return False, "reject_results_posted_before_cutoff"
         if comp and comp >= cutoff_date:
@@ -536,7 +536,11 @@ def eval_post_cutoff_phase(
         )
 
     # Completed-trials-only (`p < 0.05` vs `p >= 0.05`) subgroup check (removes status confound!)
-    comp_ids = {r["nctid"] for r in rows if (r.get("label_reason") or "").startswith("ctgov_primary_pvalue")}
+    comp_ids = {
+        r["nctid"]
+        for r in rows
+        if (r.get("label_reason") or "").startswith(("ctgov_primary_efficacy_pvalue", "ctgov_primary_pvalue"))
+    }
     if sp_std.get("nctids") and comp_ids:
         idx = [i for i, nid in enumerate(sp_std["nctids"]) if nid in comp_ids]
         c_lbls = [int(sp_std["labels"][i]) for i in idx]
