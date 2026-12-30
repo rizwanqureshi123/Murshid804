@@ -12,11 +12,15 @@ authors:
     affiliation: "Department of Imaging Physics, The University of Texas MD Anderson Cancer Center"
   - family-names: Zafar
     given-names: Aizan
-    affiliation: "Independent Researcher"
+    affiliation: "University of Central Florida, Orlando, FL, USA"
+  - family-names: Khan
+    given-names: Sheheryar
+    affiliation: "Department of Electrical Engineering, COMSATS University Islamabad, Pakistan"
   - family-names: Wu
     given-names: Jia
-    affiliation: "Department of Imaging Physics; Department of Thoracic/Head and Neck Medical Oncology; Institute for Data Science in Oncology, The University of Texas MD Anderson Cancer Center"
+    email: "JWu11@mdanderson.org"
+    affiliation: "Department of Imaging Physics; Institute for Data Science in Oncology; Department of Thoracic/Head and Neck Medical Oncology, The University of Texas MD Anderson Cancer Center"
 repository-code: "https://github.com/rizwanqureshi123/Murshid804"
 url: "https://rizwanqureshi123.github.io/Murshid804/"
 license: Apache-2.0
-date-released: "2026-12-23"
+date-released: "2026-12-29"
