@@ -148,14 +148,22 @@ TIME_DEPENDENT_PROTOCOL_FEATURES = {
 }
 
 
-def build_prestart_protocol_text(rec: Dict[str, Any], strict_immutable_only: bool = False) -> str:
+def build_prestart_protocol_text(
+    rec: Dict[str, Any],
+    strict_immutable_only: bool = False,
+    deidentify: bool = False,
+) -> str:
     """Format strictly pre-start protocol text for PubMedBERT / Clinical-Kev.
 
     When `strict_immutable_only=True` (Experiment 2 Configs B/D), omits fields that may be
     amended or grow after registration (`num_arms`, `num_locations`, `brief_summary`).
+    When `deidentify=True` (Experiment 8 / Config E), additionally omits verbatim `title`
+    (which frequently carries study acronyms or drug names) while preserving immutable
+    design class metadata and primary outcome measure structure.
     """
+    hide_mutable = strict_immutable_only or deidentify
     parts = []
-    if rec.get("title"):
+    if not deidentify and rec.get("title"):
         parts.append(f"Title: {rec['title']}")
     design_bits = []
     if rec.get("allocation"):
@@ -166,7 +174,7 @@ def build_prestart_protocol_text(rec: Dict[str, Any], strict_immutable_only: boo
         design_bits.append(rec["intervention_model"].lower())
     if rec.get("sponsor_class"):
         design_bits.append(f"sponsor={rec['sponsor_class'].lower()}")
-    if not strict_immutable_only:
+    if not hide_mutable:
         if rec.get("num_arms"):
             design_bits.append(f"arms={rec['num_arms']}")
         if rec.get("num_locations"):
@@ -175,7 +183,7 @@ def build_prestart_protocol_text(rec: Dict[str, Any], strict_immutable_only: boo
         parts.append("Design: " + ", ".join(design_bits))
     if rec.get("primary_outcomes_text"):
         parts.append(f"Primary Outcome: {rec['primary_outcomes_text']}")
-    if not strict_immutable_only and rec.get("brief_summary"):
+    if not hide_mutable and rec.get("brief_summary"):
         parts.append(f"Summary: {rec['brief_summary'][:700]}")
     return "\n".join(parts)
 

@@ -1089,8 +1089,149 @@ class TestExp6AndExp7Helpers(unittest.TestCase):
         self.assertAlmostEqual(auc, 0.75, places=6)
 
 
+class TestExp8AndExp9LeakageAudit(unittest.TestCase):
+    def test_deidentified_dossier_config_e_and_target_masking(self):
+        from murshid804.jev_classifier import build_trial_state, compute_state_hash, deidentify_text
+        from murshid804.protocol_enrichment import build_prestart_protocol_text
+
+        rec = {
+            "nctid": "NCT02488525",
+            "title": "KEYNOTE-024 Study of Pembrolizumab in NSCLC",
+            "allocation": "RANDOMIZED",
+            "masking": "DOUBLE",
+            "intervention_model": "PARALLEL",
+            "sponsor_class": "INDUSTRY",
+            "lead_sponsor": "Merck Sharp & Dohme",
+            "num_arms": 2,
+            "num_locations": 142,
+            "primary_outcomes_text": "Overall Survival with Pembrolizumab vs Chemotherapy",
+            "brief_summary": "A pivotal study evaluating pembrolizumab sponsored by Merck Sharp & Dohme.",
+        }
+        proto_deid = build_prestart_protocol_text(rec, strict_immutable_only=True, deidentify=True)
+        self.assertNotIn("KEYNOTE-024", proto_deid)
+        self.assertNotIn("Title:", proto_deid)
+        self.assertNotIn("Summary:", proto_deid)
+        self.assertNotIn("sites=142", proto_deid)
+        self.assertIn("randomized", proto_deid)
+        self.assertIn("sponsor=industry", proto_deid)
+
+        row = {
+            "nctid": "NCT02488525",
+            "phase": "phase 3",
+            "diseases": "['non-small cell lung cancer']",
+            "icdcodes": "[['C34.9']]",
+            "drugs": "['pembrolizumab', 'carboplatin']",
+            "criteria": "Patients enrolled in NCT02488525 receiving Pembrolizumab + Carboplatin from Merck Sharp & Dohme targeting PDCD1.",
+        }
+        pmeta = [
+            {
+                "uniprot_id": "Q15116",
+                "gene_symbol": "PDCD1",
+                "protein_name": "Programmed cell death protein 1",
+                "mechanism_of_action": "Inhibitor",
+            }
+        ]
+
+        st_full = build_trial_state(row, protein_meta=pmeta, protocol_text=proto_deid, omit_nctid=False, deidentify=False)
+        st_e1 = build_trial_state(
+            row,
+            protein_meta=pmeta,
+            protocol_text=proto_deid,
+            deidentify=True,
+            mask_targets=False,
+            sponsor_name=rec["lead_sponsor"],
+        )
+        st_e2 = build_trial_state(
+            row,
+            protein_meta=pmeta,
+            protocol_text=proto_deid,
+            deidentify=True,
+            mask_targets=True,
+            sponsor_name=rec["lead_sponsor"],
+        )
+
+        # Config E1 strips NCT ID, drugs, sponsor, title/summary from all fields
+        e1_blob = json.dumps(st_e1)
+        self.assertNotIn("nctid", st_e1)
+        self.assertNotIn("NCT02488525", e1_blob)
+        self.assertNotIn("pembrolizumab", e1_blob.lower())
+        self.assertNotIn("carboplatin", e1_blob.lower())
+        self.assertNotIn("merck sharp", e1_blob.lower())
+        self.assertIn("[DRUG_1]", st_e1["drugs"])
+        self.assertIn("[DRUG_2]", st_e1["drugs"])
+        self.assertIn("[TRIAL_ID]", st_e1["scale5_eligibility_criteria"])
+        self.assertIn("[SPONSOR]", st_e1["scale5_eligibility_criteria"])
+        self.assertIn("PDCD1", e1_blob)  # targets still preserved in E1
+
+        # Config E2 additionally masks target identifiers while keeping MOA
+        e2_blob = json.dumps(st_e2)
+        self.assertNotIn("Q15116", e2_blob)
+        self.assertNotIn("PDCD1", e2_blob)
+        self.assertIn("[TARGET_1]", e2_blob)
+        self.assertIn("Inhibitor", e2_blob)
+
+        # Distinct SHA-256 hashes guarantee zero cache collision with Configs A-D
+        self.assertEqual(len({compute_state_hash(st_full), compute_state_hash(st_e1), compute_state_hash(st_e2)}), 3)
+        self.assertEqual(deidentify_text("Trial NCT12345678 uses DrugAlpha", drugs=["DrugAlpha"]), "Trial [TRIAL_ID] uses [DRUG_1]")
+
+    def test_exp9_strict_post_cutoff_date_audit(self):
+        scripts_dir = str(Path(__file__).resolve().parents[1] / "scripts")
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        from exp9_post_cutoff_2026_eval import normalize_ctgov_date, passes_strict_post_cutoff
+
+        self.assertEqual(normalize_ctgov_date("2026-04"), "2026-04-01")
+        self.assertEqual(normalize_ctgov_date("2026-04-15"), "2026-04-15")
+
+        # Strictly post-cutoff completed p-value readout -> PASS
+        ok, tag = passes_strict_post_cutoff(
+            {"primary_completion_date": "2026-05-01", "results_first_post_date": "2026-08-12"},
+            "ctgov_primary_pvalue_significant:0.002",
+            cutoff_date="2026-03-01",
+            allow_results_post_only=False,
+        )
+        self.assertTrue(ok)
+        self.assertEqual(tag, "strict_comp_and_results_post_cutoff")
+
+        # Results posted before Qwen3.5-4B release -> REJECT
+        ok, _ = passes_strict_post_cutoff(
+            {"primary_completion_date": "2025-11-01", "results_first_post_date": "2026-02-10"},
+            "ctgov_primary_pvalue_significant:0.002",
+            cutoff_date="2026-03-01",
+            allow_results_post_only=True,
+        )
+        self.assertFalse(ok)
+
+        # Primary completion before cutoff, results posted after cutoff -> strict rejects, post-only allows
+        d_mixed = {"primary_completion_date": "2025-10-01", "results_first_post_date": "2026-06-01"}
+        self.assertFalse(passes_strict_post_cutoff(d_mixed, "ctgov_primary_pvalue_nonsignificant:0.41", "2026-03-01", False)[0])
+        self.assertTrue(passes_strict_post_cutoff(d_mixed, "ctgov_primary_pvalue_nonsignificant:0.41", "2026-03-01", True)[0])
+
+        # Strictly post-cutoff stopped trial -> PASS; pre-cutoff stop -> REJECT
+        self.assertTrue(
+            passes_strict_post_cutoff(
+                {"primary_completion_date": "2026-04-20", "last_update_post_date": "2026-05-02"},
+                "why_stopped_efficacy_or_safety_failure",
+                cutoff_date="2026-03-01",
+            )[0]
+        )
+        self.assertFalse(
+            passes_strict_post_cutoff(
+                {"primary_completion_date": "2026-01-15", "last_update_post_date": "2026-04-01"},
+                "why_stopped_efficacy_or_safety_failure",
+                cutoff_date="2026-03-01",
+            )[0]
+        )
+
+        # Tier-2 LLM reason must always be rejected
+        self.assertFalse(
+            passes_strict_post_cutoff(
+                {"primary_completion_date": "2026-06-01", "results_first_post_date": "2026-07-01"},
+                "kev_adjudicated_pass:conf=0.91",
+                cutoff_date="2026-03-01",
+            )[0]
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
-
-
-
